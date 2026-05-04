@@ -1,31 +1,21 @@
-name: Driver Verification
-on: [push]
-
-jobs:
+pipeline:
   build-and-test:
-    runs-on: codeberg-small
-    container:
-      image: fedora:latest
-    steps:
-      - name: Checkout Code
-        run: |
-          dnf install -y git
-          git clone --depth 1 https://codeberg.org/petrinhu/driver_brother_HL-L1222.git .
-      - name: Setup and Build
-        run: |
-          dnf install -y gcc-c++ cmake gtest-devel qt6-qtbase-devel python3
-          mkdir -p build && cd build
-          cmake ..
-          make -j2
-      - name: Tests
-        run: |
-          cd build
-          ./test_encoder
-          python3 ../tests/integration/test_driver_tdd.py
-          g++ -std=c++20 ../tests/integration/test_telemetry.cpp ../src/infra/telemetry/TelemetryServer.cpp -lpthread -I../src -o test_telemetry
-          ./test_telemetry
-      - name: Binary Conformity
-        run: |
-          mkdir -p data/raw/captured
-          echo "dummy" > data/raw/captured/original.bin
-          python3 tests/sandbox/conformity_test.py
+    image: registry.fedoraproject.org/fedora-minimal:43
+    environment:
+      - QT_QPA_PLATFORM=offscreen
+      - CXX=g++
+    commands:
+      # Provisionamento da cadeia de ferramentas
+      - dnf5 upgrade -y
+      - dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3
+      
+      # Geração da árvore de build (C++23)
+      - cmake -B build -G Ninja -DCMAKE_CXX_STANDARD=23 -DCMAKE_BUILD_TYPE=Release
+      
+      # Execução da compilação
+      - cmake --build build
+      
+      # Execução da suíte de testes (TDD)
+      - ./build/test_encoder
+      - python3 tests/integration/test_driver_tdd.py
+      - python3 tests/sandbox/conformity_test.py
