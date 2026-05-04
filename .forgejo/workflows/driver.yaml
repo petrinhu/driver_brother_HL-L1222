@@ -13,10 +13,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup and Build
         run: |
-          dnf5 upgrade -y
-          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3
-          cmake -B build -G Ninja -DCMAKE_CXX_STANDARD=23 -DCMAKE_BUILD_TYPE=Release
-          cmake --build build
+          dnf5 install -y --setopt=install_weak_deps=False gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3
+          mkdir -p build && cd build
+          cmake .. -GNinja -DCMAKE_BUILD_TYPE=Release
+          cmake --build .
+          dnf5 clean all
       - name: Tests
         run: |
           ./build/test_encoder
