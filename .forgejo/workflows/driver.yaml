@@ -3,15 +3,17 @@ on: [push]
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: docker
+    container:
+      image: fedora:latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup and Build
         run: |
-          sudo apt-get update && sudo apt-get install -y cmake g++ libgtest-dev python3
+          dnf install -y gcc-c++ cmake gtest-devel qt6-qtbase-devel python3
           mkdir -p build && cd build
           cmake ..
-          make
+          make -j$(nproc)
       - name: Tests
         run: |
           cd build
