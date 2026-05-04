@@ -7,11 +7,13 @@ jobs:
     container:
       image: fedora:latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Code
+        run: |
+          dnf install -y git
+          git clone --depth 1 https://codeberg.org/petrinhu/driver_brother_HL-L1222.git .
       - name: Setup and Build
         run: |
-          # Instalação rápida e otimizada
-          dnf install -y gcc-c++ cmake gtest-devel qt6-qtbase-devel python3 nodejs
+          dnf install -y gcc-c++ cmake gtest-devel qt6-qtbase-devel python3
           mkdir -p build && cd build
           cmake ..
           make -j2
