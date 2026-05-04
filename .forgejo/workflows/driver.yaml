@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup and Build
         run: |
-          dnf install -y gcc-c++ cmake gtest-devel qt6-qtbase-devel python3
+          dnf install -y gcc-c++ cmake gtest-devel qt6-qtbase-devel python3 nodejs
           mkdir -p build && cd build
           cmake ..
           make -j$(nproc)
