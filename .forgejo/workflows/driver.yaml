@@ -3,7 +3,7 @@ on: [push]
 
 jobs:
   build-and-test:
-    runs-on: docker
+    runs-on: codeberg-small
     container:
       image: fedora:latest
     steps:
