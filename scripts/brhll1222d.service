@@ -1,0 +1,11 @@
+[Unit]
+Description=Brother HL-L1222 Print Daemon
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/brhll1222d
+Restart=always
+User=root
+
+[Install]
+WantedBy=multi-user.target

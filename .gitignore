@@ -1,0 +1,29 @@
+# Build directories
+build/
+bin/
+out/
+
+# C++ object files
+*.o
+*.obj
+*.so
+*.a
+
+# Executables
+driver_daemon
+test_encoder
+test_telemetry
+test_telemetry_msg
+brhll1222gui
+
+# Temp/logs/data
+*.json
+*.log
+*.bin
+/tmp/*.sock
+.DS_Store
+
+# IDE configs
+.vscode/
+.idea/
+.cache/
