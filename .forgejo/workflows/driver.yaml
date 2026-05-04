@@ -10,19 +10,14 @@ jobs:
     container:
       image: registry.fedoraproject.org/fedora-minimal:43
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Code
+        run: |
+          dnf5 install -y git
+          git clone --depth 1 https://codeberg.org/petrinhu/driver_brother_HL-L1222.git .
       
-      - name: Cache DNF Packages
-        uses: actions/cache@v4
-        with:
-          path: /var/cache/dnf
-          key: ${{ runner.os }}-dnf-${{ hashFiles('**/CMakeLists.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-dnf-
-
       - name: Setup and Build
         run: |
-          dnf5 install -y --setopt=install_weak_deps=False gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3
+          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3
           mkdir -p build && cd build
           cmake .. -GNinja -DCMAKE_BUILD_TYPE=Release
           cmake --build .
