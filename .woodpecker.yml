@@ -3,21 +3,21 @@ name: driver-verification
 
 steps:
   setup-and-build:
-    image: debian:bookworm
+    image: fedora:latest
     commands:
-      - apt-get update && apt-get install -y build-essential cmake googletest qt6-base-dev python3
+      - dnf install -y gcc-c++ cmake gtest-devel qt6-qtbase-devel python3
       - mkdir -p build && cd build
       - cmake ..
       - make -j$(nproc)
 
   unit-tests:
-    image: debian:bookworm
+    image: fedora:latest
     commands:
       - cd build
       - ./test_encoder
 
   integration-tests:
-    image: debian:bookworm
+    image: fedora:latest
     commands:
       - cd build
       - python3 ../tests/integration/test_driver_tdd.py
@@ -25,10 +25,8 @@ steps:
       - ./test_telemetry
 
   binary-conformity:
-    image: debian:bookworm
+    image: fedora:latest
     commands:
-      # Cria diretório de mocks se necessário
       - mkdir -p data/raw/captured
-      # Mock do original para o teste de sandbox passar no CI
       - echo "dummy" > data/raw/captured/original.bin 
       - python3 tests/sandbox/conformity_test.py
