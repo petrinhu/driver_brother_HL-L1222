@@ -12,7 +12,8 @@ find_package(GTest REQUIRED)
 include_directories(include src)
 
 # Biblioteca de Domínio
-add_library(Domain src/domain/entities/PrintJob.hpp src/domain/interface/IPrinterEncoder.hpp)
+add_library(Domain INTERFACE)
+target_include_directories(Domain INTERFACE src)
 
 # Testes
 enable_testing()
