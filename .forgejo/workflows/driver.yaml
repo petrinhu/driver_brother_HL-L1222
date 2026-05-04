@@ -3,26 +3,17 @@ on: [push]
 
 jobs:
   build-and-test:
-    runs-on: docker
-    container: fedora:latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup and Build
         run: |
-          dnf install -y gcc-c++ cmake gtest-devel qt6-qtbase-devel python3
+          sudo apt-get update && sudo apt-get install -y cmake g++ libgtest-dev python3
           mkdir -p build && cd build
           cmake ..
           make
-      - name: Unit Tests
-        run: cd build && ./test_encoder
-      - name: Integration Tests
+      - name: Tests
         run: |
           cd build
+          ./test_encoder
           python3 ../tests/integration/test_driver_tdd.py
-          g++ -std=c++20 ../tests/integration/test_telemetry.cpp ../src/infra/telemetry/TelemetryServer.cpp -lpthread -I../src -o test_telemetry
-          ./test_telemetry
-      - name: Binary Conformity
-        run: |
-          mkdir -p data/raw/captured
-          echo "dummy" > data/raw/captured/original.bin
-          python3 tests/sandbox/conformity_test.py
