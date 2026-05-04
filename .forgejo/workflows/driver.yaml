@@ -17,7 +17,7 @@ jobs:
       
       - name: Setup and Build
         run: |
-          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3
+          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3 gtest-devel gmock-devel
           mkdir -p build && cd build
           cmake .. -GNinja -DCMAKE_BUILD_TYPE=Release
           cmake --build .
