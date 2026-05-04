@@ -1,21 +1,24 @@
-pipeline:
+name: Driver Verification
+on:
+  push:
+    branches:
+      - main
+
+jobs:
   build-and-test:
-    image: registry.fedoraproject.org/fedora-minimal:43
-    environment:
-      - QT_QPA_PLATFORM=offscreen
-      - CXX=g++
-    commands:
-      # Provisionamento da cadeia de ferramentas
-      - dnf5 upgrade -y
-      - dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3
-      
-      # Geração da árvore de build (C++23)
-      - cmake -B build -G Ninja -DCMAKE_CXX_STANDARD=23 -DCMAKE_BUILD_TYPE=Release
-      
-      # Execução da compilação
-      - cmake --build build
-      
-      # Execução da suíte de testes (TDD)
-      - ./build/test_encoder
-      - python3 tests/integration/test_driver_tdd.py
-      - python3 tests/sandbox/conformity_test.py
+    runs-on: docker
+    container:
+      image: registry.fedoraproject.org/fedora-minimal:43
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup and Build
+        run: |
+          dnf5 upgrade -y
+          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3
+          cmake -B build -G Ninja -DCMAKE_CXX_STANDARD=23 -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Tests
+        run: |
+          ./build/test_encoder
+          python3 tests/integration/test_driver_tdd.py
+          python3 tests/sandbox/conformity_test.py
