@@ -14,10 +14,6 @@ include_directories(include src)
 # Biblioteca de Domínio
 add_library(Domain src/domain/entities/PrintJob.hpp src/domain/interface/IPrinterEncoder.hpp)
 
-# Filtro Raster (Infra)
-add_executable(rastertobrother src/infra/cups/main.cpp src/infra/encoders/BrotherL1222Encoder.cpp)
-target_link_libraries(rastertobrother PRIVATE Domain)
-
 # Testes
 enable_testing()
 add_executable(test_encoder tests/unit/test_encoder.cpp src/infra/encoders/BrotherL1222Encoder.cpp)
