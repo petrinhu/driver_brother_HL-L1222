@@ -26,7 +26,8 @@ Driver nativo de alta performance para a impressora Brother HL-L1222, escrito em
 
 ### Passo 1: Pré-requisitos
 *   Sua impressora Brother HL-L1222 conectada via cabo USB.
-*   Distribuição Linux baseada em Debian/Ubuntu (suporte a `apt` e `systemd`).
+*   Distribuição Linux baseada em Fedora (suporte a `dnf5` e `systemd`). Testado em Fedora 43.
+*   Pacotes de build instalados: `sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3 gtest-devel gmock-devel cppcheck clang-tools-extra lcov`.
 *   Acesso ao terminal e senha de administrador (sudo).
 
 ### Passo 2: Instalação Automática
@@ -43,7 +44,7 @@ Driver nativo de alta performance para a impressora Brother HL-L1222, escrito em
     ```bash
     sudo ./scripts/install.sh
     ```
-    *O instalador irá copiar os arquivos necessários e configurar o serviço da impressora.*
+    *O instalador valida `dnf5`, instala dependências (gcc-c++, cmake, ninja-build, qt6-qtbase-devel, gtest-devel, etc.), compila com `cmake --build` (Ninja, Release), instala `driver_daemon` em `/usr/local/bin/brhll1222d` e ativa a unit systemd `brhll1222d`.*
 
 ### Passo 3: Adicionar a Impressora no Sistema
 1.  Abra o seu navegador de internet e digite na barra de endereços: `http://localhost:631`
@@ -56,14 +57,16 @@ Driver nativo de alta performance para a impressora Brother HL-L1222, escrito em
 ### Solução de Problemas
 *   **Impressora não aparece:** Verifique se o cabo USB está bem conectado e ligue/desligue a impressora.
 *   **Erro de "Permissão Negada":** Certifique-se de que rodou o comando com `sudo` no Passo 2.
-*   **Logs:** Se a impressão falhar, verifique o estado do serviço: `systemctl --user status brhll1222d`.
+*   **Logs:** Se a impressão falhar, verifique o estado do serviço: `sudo systemctl status brhll1222d`. Logs do daemon: `journalctl -u brhll1222d -f`. Logs auditáveis em `saude.json` e `errors.json` no diretório de trabalho do daemon.
 
 ### Como Remover (Desinstalação)
 Para remover o driver, execute:
 ```bash
-sudo rm /usr/lib/cups/filter/brhll1222filter
-# Remova o serviço manualmente se necessário
-systemctl --user stop brhll1222d.service
+sudo systemctl disable --now brhll1222d
+sudo rm -f /etc/systemd/system/brhll1222d.service
+sudo rm -f /usr/local/bin/brhll1222d
+sudo rm -f /usr/lib/cups/filter/brhll1222filter
+sudo systemctl daemon-reload
 ```
 
 ---
