@@ -2,6 +2,16 @@
 
 ## TEMA: Driver Nativo Brother HL-L1222 (C++20 / Qt6)
 
+> Tabela ordenada topologicamente: cada épico aparece após seus pré-requisitos.
+> Dentro de cada épico, tarefas em ordem de dependência interna.
+>
+> **Cadeias de trabalho pendente:**
+> 1. Encoder avançado: E11 → E13 → E20
+> 2. Admin / settings: E11 → E12 → E16 → E18
+> 3. CUPS end-to-end: E9 → E10 → E14
+> 4. Captura/Discovery USB: E15, E17 (independentes)
+> 5. Firmware update: E19 (independente, futuro distante)
+
 | ID | Grupo | Descrição Técnica | Prioridade | Pré-requisito | Dificuldade | Status | Estado Auditado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **E1** | **ÉPICO** | **Engenharia Reversa e Pesquisa de Protocolo** | Crítica | - | Média | ✅ Concluído | 🔍 |
@@ -12,9 +22,9 @@
 | | | | | | | | |
 | **E2** | **ÉPICO** | **Camada de Domínio e Processamento Raster** | Alta | E1 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
-| 2.1 | História | Como sistema, quero uma abstração de encoder (DIP) para isolar lógica de hardware. | Alta | 2 | Média | ✅ Concluído | 🔍 |
+| 2.1 | História | Como sistema, quero uma abstração de encoder (DIP) para isolar lógica de hardware. | Alta | E1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
-| 2.1.1 | Tarefa | Definir `IPrinterEncoder` e entidades `PrintJob` (SOLID/CONTRACT.md). | Alta | 1 | Média | ✅ Concluído | 🔍 |
+| 2.1.1 | Tarefa | Definir `IPrinterEncoder` e entidades `PrintJob` (SOLID/CONTRACT.md). | Alta | 2.1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 2.1.2 | Tarefa | Implementar `BrotherL1222Encoder` com compressão RLE. | Crítica | 2.1.1, 1.1.1 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
@@ -24,9 +34,9 @@
 | | | | | | | | |
 | **E3** | **ÉPICO** | **Camada de Aplicação (Telemetria & Daemon)** | Alta | E2 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
-| 3.1 | História | Como usuário, quero telemetria real-time (Sockets) sem travar a impressão. | Alta | - | Difícil | ✅ Concluído | 🔍 |
+| 3.1 | História | Como usuário, quero telemetria real-time (Sockets) sem travar a impressão. | Alta | E2 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
-| 3.1.1 | Tarefa | Implementar `brhll1222d` (Unix Socket Server + Polling USB/PJL). | Alta | 2 | Difícil | ✅ Concluído | 🔍 |
+| 3.1.1 | Tarefa | Implementar `brhll1222d` (Unix Socket Server + Polling USB/PJL). | Alta | 3.1 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 3.1.3 | Tarefa | Implementar persistência auditável em `errors.json` e `saude.json`. | Alta | 3.1.1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
@@ -37,13 +47,12 @@
 | 3.2.2 | Tarefa | Migrar Daemon para loop de leitura/escrita em buffers pequenos. | Crítica | 3.2.1 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | **E4** | **ÉPICO** | **Camada de Apresentação (GUI Qt6)** | Média | E3 | Média | ✅ Concluído | 🔍 |
-
 | | | | | | | | |
-| 4.1 | História | Como usuário, quero uma interface MVVM para gerenciar fila e auditoria. | Média | 2 | Média | ✅ Concluído | 🔍 |
+| 4.1 | História | Como usuário, quero uma interface MVVM para gerenciar fila e auditoria. | Média | E3 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 4.1.1 | Tarefa | Setup Qt6 MainWindow e Conector de Telemetria (Live Events). | Alta | 3.1.1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
-| 4.1.2 | Tarefa | Implementar visualizador amigável de Auditoria (Parse JSON). | Média | 3.1.2 | Média | ✅ Concluído | 🔍 |
+| 4.1.2 | Tarefa | Implementar visualizador amigável de Auditoria (Parse JSON). | Média | 3.1.3 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 4.1.3 | Tarefa | Implementar Fila de Impressão (MVVM). | Média | 4.1.1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
@@ -163,9 +172,105 @@
 | | | | | | | | |
 | 8.3.5 | Tarefa | A9-3.2: Substituir `AuditLogger` por logger estruturado (spdlog ou wrapper com níveis + rotação). | Baixa | 8.2.5 | Média | ✅ Concluído | — |
 | | | | | | | | |
+| **E11** | **ÉPICO** | **Comandos PJL avançados — paridade com `rawtobr3` Brother** | Alta | E2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.0 | Contexto | Hoje encoder emite só `JOB NAME` + `ENTER LANGUAGE=PCL` + RLE + footer. `rawtobr3` extrai 30+ comandos `@PJL SET ...`. Ver `docs/HARDWARE_SPEC.md` (lista canônica). | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 11.1 | História | Como usuário, quero opções básicas chegarem na impressora via PJL: cópias, papel, tipo de mídia, bandeja, resolução, margens. | Alta | E2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.1.1 | Tarefa | Estender `BrotherL1222Encoder::begin_stream()` para receber struct `JobConfig{copies, paper, media, source_tray, resolution, right_margin}` e emitir os `@PJL SET COPY=`, `@PJL SET PAPER=`, `@PJL SET MEDIATYPE=`, `@PJL SET SOURCETRAY=`, `@PJL SET RESOLUTION=`, `@PJL SET RIGHTMARGIN=` correspondentes. | Alta | 11.0 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.1.2 | Tarefa | Tests GTest para cada comando: assert que prefix do output bate com o comando esperado. | Alta | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.1.3 | Tarefa | `end_stream()` emitir `@PJL EOJ NAME="..."` antes do footer `\x1B%-12345X` (graceful job termination — atual ausência pode contribuir pra travadas). | Alta | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.2 | História | Como usuário, quero economia de toner e perfis de qualidade. | Média | 11.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.2.1 | Tarefa | Suportar `economode` no `JobConfig` → `@PJL SET ECONOMODE=ON/OFF`. | Média | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.2.2 | Tarefa | Suportar `hqm_mode` (high quality mode) e `paper_feed_speed` (FULL/HALF para papel pesado) no JobConfig + PJL. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.3 | História | Como usuário, quero configurar sleep da impressora pela GUI sem mexer no painel físico. | Baixa | 11.1, E4 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.3.1 | Tarefa | Comando admin `@PJL SET AUTOSLEEP=N` / `@PJL SET TIMEOUTSLEEP=N` em job dedicado de configuração (sem raster). | Baixa | 11.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.3.2 | Tarefa | GUI: aba "Configuração da Impressora" com sliders Sleep/Toner Save/Quality, dispara job admin via daemon. | Baixa | 11.3.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.5 | História | Como auditor, quero `@PJL JOBSETTINGLOG DRIVER=` + `@PJL PRINTLOG ITEM=N,...` para rastrear no firmware quem mandou imprimir. | Baixa | 11.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.5.1 | Tarefa | Encoder emite `JOBSETTINGLOG DRIVER="brhll1222d-vN.M"` + `PRINTLOG ITEM=2,$user`, `=3,$host`, `=4,$timestamp`. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| **E13** | **ÉPICO** | **PCL Compression Mode 9 / BrMode1030 — encoder delta-row** | Crítica | E11 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.0 | Contexto | Encoder oficial Brother descoberto em `ADKCore.dll` na classe `Brooklyn.DataBuilder.BrMode1030Compression` com método `CompressMode9_1030(source, seed, compData)`. Compara linha atual com anterior (delta-row) e codifica deltas com flags `0xFD/0xFE/0xFF`. Reduz volume USB 15-30% vs RLE byte-pair atual → reforça E10 (anti-trave). Ver `docs/research/protocol_brother_full.md` §5. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 13.1 | História | Como dev, quero spec byte-exata do Mode 9 antes de implementar. | Crítica | E13 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ✅ Concluído | — |
+| | | | | | | | |
+| 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2 | História | Como dev, quero `Mode9Encoder` reutilizável via `IPrinterEncoder`. | Crítica | 13.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2.1 | Tarefa | Implementar `src/infra/encoders/Mode9Encoder.{hpp,cpp}` (Strategy pattern, alternativa ao `BrotherL1222Encoder` RLE atual). Mantém estado de seed (linha N-1) entre `process_chunk()` calls. | Crítica | 13.1.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2.2 | Tarefa | Tests: GTest comparando output do `Mode9Encoder` com fixtures golden (13.1.2). TDD red/green. | Crítica | 13.2.1, 13.1.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2.3 | Tarefa | Benchmark Mode9 vs RLE byte-pair em fixtures variadas (sólido, gradiente, texto, ruído). Esperado: redução 15-30% típica. | Alta | 13.2.2 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2.4 | Tarefa | Factory: encoder selecionável via flag `BRHLL1222_ENCODER=rle\|mode9` (env) ou opção PPD `*BrCompression: RLE\|Mode9`. Default Mode9 quando estável. | Média | 13.2.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **E20** | **ÉPICO** | **Validação Mode9 sem hardware — encoder + decoder + roundtrip** | Alta | E13 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 20.0 | Contexto | Spec Mode9 byte-exata em `docs/research/mode9_decompiled.md`. Antes de validar contra impressora real (E17), implementar decoder e validar roundtrip em casos sintéticos. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 20.1 | História | Como dev, quero `Mode9Decoder` (inverso do encoder) para validação sem hardware. | Alta | 13.2.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 20.1.1 | Tarefa | `src/infra/encoders/Mode9Decoder.{hpp,cpp}` que aplica comandos sobre seed e devolve linha reconstruída. | Alta | 20.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 20.1.2 | Tarefa | Property test: para qualquer source/seed válidos, `decode(encode(source, seed), seed) == source`. Cobertura: linha vazia, sólido, alternado, gradiente, ruído. | Crítica | 20.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 20.1.3 | Tarefa | Benchmark vs `BrotherL1222Encoder` RLE atual em fixtures comuns: medir taxa compressão. Documentar resultado em `docs/research/mode9_benchmark.md`. | Alta | 20.1.2 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| **E12** | **ÉPICO** | **BRCUSTOMMODE / BRCM0001 — package binary admin** | Alta | E11 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.0 | Contexto | Sub-protocolo descoberto em `BRAdmin.PF.dll` (`Umbrella.PF.Control.Deploy.SettingNativeConvertHelper.PJLWrapper`). Ver `docs/research/protocol_brother_full.md` §3. Permite read/write de blobs binários via canal PJL — base para configurações avançadas, deploy de settings, secure print, etc. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 12.1 | História | Como dev, quero serializer/deserializer do pacote BRCM0001. | Alta | E11 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.1.1 | Tarefa | Implementar `src/infra/brcustom/PackageEncoder.{hpp,cpp}` que produz: `\x1B%-12345X@PJL\r\n@PJL ENTER LANGUAGE=BRCUSTOMMODE\r\nBRCM0001\r\nbegin_header{command=R\|W,reboot=N,size=N,archive=B,encrypt=B}end_header\r\nbegin_data{<bytes>}end_data\x1B%-12345X`. | Alta | 12.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.1.2 | Tarefa | Implementar `PackageDecoder` que parseia resposta da impressora: localiza marcadores `begin_header{`/`}end_header`, extrai campos, lê data block, retorna `{ErrorCode, ContentBody}`. | Alta | 12.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.1.3 | Tarefa | Enum `BrcmErrorCode` com 13 códigos (None=0..AttributeError=12) conforme `PJLWrapper.ErrorType`. Tests cobrindo round-trip + cada erro. | Alta | 12.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.2 | História | Como ops, quero comando CLI `brhll1222-admin` que envia pacotes BRCM. | Média | 12.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.2.1 | Tarefa | CLI `scripts/brhll1222-admin` (Python ou C++): subcomandos `read <key>`, `write <key> <value>`, `reboot {soft\|hard}`. Usa packagencoder + envia via `/dev/usb/lp0`. | Média | 12.1.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **E16** | **ÉPICO** | **PML opcodes (DMINFO ASCIIHEX) — engenharia reversa** | Média | E12 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 16.0 | Contexto | `@PJL DMINFO ASCIIHEX="<hex>"` carrega payload PML (Printer Management Language). Constants `PJL_SFL_SET_START` / `PJL_SFL_SET_END` em `BRAdmin.PF.dll` diferem em apenas 1 byte. Significado de cada opcode requer engenharia reversa adicional. Ver `docs/research/protocol_brother_full.md` §4. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 16.1 | História | Como dev, quero catálogo de opcodes PML conhecidos. | Média | 16.0 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado: PML é wrapper SNMP MIB com OID flags (Brother enterprise OID `1.3.6.1.4.1.2435.*`). Documentado em `docs/research/protocol_brother_full.md` §4. | Média | 16.1 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 16.1.2 | Tarefa | Captura USB durante operações administrativas do BRAdmin Pro 4 em VM Windows; correlacionar pacotes PML enviados com mudanças no painel da impressora. | Baixa | 16.1.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| **E18** | **ÉPICO** | **MIB Brother — usar SNMP padrão em vez de PML caseiro** | Média | E16 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 18.0 | Contexto | E16 revelou que `DMINFO ASCIIHEX` é wrapper de SNMP MIB. Brother enterprise OID `1.3.6.1.4.1.2435.*` é público. MIB completo provavelmente disponível em `download.brother.com` ou via pacote `brother-cups-wrapper-extra` — investigar. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 18.1 | História | Como dev, quero MIB Brother oficial pra mapear OIDs em nomes legíveis. | Média | 18.0 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/`. | Média | 18.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 18.1.2 | Tarefa | Reescrever `BackchannelReader` (E14.1.1) para usar `snmpwalk`/`snmpget` direto via PJL DMINFO wrapper, expondo OIDs nominados (ex: `printerSupplyLevel.1`) em vez de hex bruto. | Média | 18.1.1, 14.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
 | **E9** | **ÉPICO** | **Pipeline de Impressão End-to-End (driver completo via CUPS)** | Crítica | E5 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 9.1 | História | Como usuário, quero `lpr arquivo.pdf` enviar à HL-L1222 sem invocar `brhll1222d` à mão. | Alta | — | Difícil | ⏳ Pendente | — |
+| 9.1 | História | Como usuário, quero `lpr arquivo.pdf` enviar à HL-L1222 sem invocar `brhll1222d` à mão. | Alta | E5 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
 | 9.1.1 | Tarefa | Implementar filtro CUPS `rastertobrother` (lê CUPS raster do stdin, devolve RLE+PJL no stdout) chamando `IPrinterEncoder` via `process_chunk`. | Alta | 9.1 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -173,13 +278,13 @@
 | | | | | | | | |
 | 9.1.3 | Tarefa | `scripts/install.sh`: instalar filtro em `/usr/lib/cups/filter/`, PPD em `/usr/share/cups/model/`, registrar fila via `lpadmin -p HLL1222 -P PPD -E -v usb://...`. | Alta | 9.1.2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 9.1.4 | Tarefa | Teste de integração end-to-end: `lp -d HLL1222 tests/fixtures/sample.pdf` → comparar bytes USB capturados vs golden via `usbmon`/`tcpdump -i usbmon0`. | Crítica | 9.1.3 | Difícil | ⏳ Pendente | — |
+| 9.1.4 | Tarefa | Teste de integração end-to-end: `lp -d HLL1222 tests/fixtures/sample.pdf` → comparar bytes USB capturados vs golden via `usbmon`/`tcpdump -i usbmon0`. | Crítica | 9.1.3, 17.1.2 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
 | 9.1.5 | Tarefa | Documentar em `README.md` o fluxo "PDF → ghostscript → CUPS raster → rastertobrother → driver_daemon → USB" com diagrama. | Média | 9.1.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | 9.2 | História | Como usuário, quero PPD com opções refletidas pelo hardware: papel (A4/Carta/Ofício/Fólio/Executivo/A5/B5), resolução (300/600 dpi), tipo (comum/reciclado), gramatura 65-105 g/m². Sem duplex (HW simplex). | Média | 9.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 9.2.1 | Tarefa | Mapear `*PageSize`/`*Resolution`/`*MediaType`/`*MediaWeight` do PPD em comandos PJL (`@PJL SET PAPER`, `@PJL SET RESOLUTION`, etc) no filtro. NÃO declarar `*Duplex` (vide HARDWARE_SPEC.md). | Média | 9.1.1 | Média | ⏳ Pendente | — |
+| 9.2.1 | Tarefa | Mapear `*PageSize`/`*Resolution`/`*MediaType`/`*MediaWeight` do PPD em comandos PJL (`@PJL SET PAPER`, `@PJL SET RESOLUTION`, etc) no filtro. NÃO declarar `*Duplex` (vide HARDWARE_SPEC.md). | Média | 9.1.1, 11.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 9.2.2 | Tarefa | Implementar duplex manual no PPD via `*OutputBin` ou plugin: split do job em pares/ímpares + diálogo "vire o papel" entre passes (compensa ausência de duplex HW). | Baixa | 9.2.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -207,78 +312,6 @@
 | | | | | | | | |
 | 10.2.2 | Tarefa | GUI `LogViewerWidget` ganha aba "Pressão USB" mostrando histórico (sparkline) das métricas E10.2.1. | Baixa | 10.2.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| **E11** | **ÉPICO** | **Comandos PJL avançados — paridade com `rawtobr3` Brother** | Alta | E2 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.0 | Contexto | Hoje encoder emite só `JOB NAME` + `ENTER LANGUAGE=PCL` + RLE + footer. `rawtobr3` extrai 30+ comandos `@PJL SET ...`. Ver `docs/HARDWARE_SPEC.md` (lista canônica). | — | — | — | ✅ Concluído | — |
-| | | | | | | | |
-| 11.1 | História | Como usuário, quero opções básicas chegarem na impressora via PJL: cópias, papel, tipo de mídia, bandeja, resolução, margens. | Alta | E2 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.1.1 | Tarefa | Estender `BrotherL1222Encoder::begin_stream()` para receber struct `JobConfig{copies, paper, media, source_tray, resolution, right_margin}` e emitir os `@PJL SET COPY=`, `@PJL SET PAPER=`, `@PJL SET MEDIATYPE=`, `@PJL SET SOURCETRAY=`, `@PJL SET RESOLUTION=`, `@PJL SET RIGHTMARGIN=` correspondentes. | Alta | 11.0 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.1.2 | Tarefa | Tests GTest para cada comando: assert que prefix do output bate com o comando esperado. | Alta | 11.1.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.1.3 | Tarefa | `end_stream()` emitir `@PJL EOJ NAME="..."` antes do footer `\x1B%-12345X` (graceful job termination — atual ausência pode contribuir pra travadas). | Alta | 11.1.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.2 | História | Como usuário, quero economia de toner e perfis de qualidade. | Média | 11.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.2.1 | Tarefa | Suportar `economode` no `JobConfig` → `@PJL SET ECONOMODE=ON/OFF`. | Média | 11.1.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.2.2 | Tarefa | Suportar `hqm_mode` (high quality mode) e `paper_feed_speed` (FULL/HALF para papel pesado) no JobConfig + PJL. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.3 | História | Como usuário, quero configurar sleep da impressora pela GUI sem mexer no painel físico. | Baixa | 11.1, E4 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.3.1 | Tarefa | Comando admin `@PJL SET AUTOSLEEP=N` / `@PJL SET TIMEOUTSLEEP=N` em job dedicado de configuração (sem raster). | Baixa | 11.1.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.3.2 | Tarefa | GUI: aba "Configuração da Impressora" com sliders Sleep/Toner Save/Quality, dispara job admin via daemon. | Baixa | 11.3.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.4 | História | Como dev, quero compressão raster mais eficiente que RLE byte-pair (PCL Mode 9), reduz volume USB → impressora 15-30%. Ajuda diretamente E10. | Média | 11.1, E10 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.4.1 | Tarefa | Pesquisar e documentar `PCLCompressMode9` (delta row / adaptive RLE) em `docs/research/pcl_compression_mode9.md`. | Média | 11.4 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.4.2 | Tarefa | Implementar `Mode9Encoder : IPrinterEncoder` com novo encoder; testes comparam taxa de compressão vs `BrotherL1222Encoder` em fixtures variadas. | Média | 11.4.1 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.4.3 | Tarefa | Strategy/factory: usuário escolhe encoder via flag CLI / config; CUPS PPD oferece "compression: rle/mode9". | Baixa | 11.4.2 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.5 | História | Como auditor, quero `@PJL JOBSETTINGLOG DRIVER=` + `@PJL PRINTLOG ITEM=N,...` para rastrear no firmware quem mandou imprimir. | Baixa | 11.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 11.5.1 | Tarefa | Encoder emite `JOBSETTINGLOG DRIVER="brhll1222d-vN.M"` + `PRINTLOG ITEM=2,$user`, `=3,$host`, `=4,$timestamp`. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| **E12** | **ÉPICO** | **BRCUSTOMMODE / BRCM0001 — package binary admin** | Alta | E11 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 12.0 | Contexto | Sub-protocolo descoberto em `BRAdmin.PF.dll` (`Umbrella.PF.Control.Deploy.SettingNativeConvertHelper.PJLWrapper`). Ver `docs/research/protocol_brother_full.md` §3. Permite read/write de blobs binários via canal PJL — base para configurações avançadas, deploy de settings, secure print, etc. | — | — | — | ✅ Concluído | — |
-| | | | | | | | |
-| 12.1 | História | Como dev, quero serializer/deserializer do pacote BRCM0001. | Alta | E11 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 12.1.1 | Tarefa | Implementar `src/infra/brcustom/PackageEncoder.{hpp,cpp}` que produz: `\x1B%-12345X@PJL\r\n@PJL ENTER LANGUAGE=BRCUSTOMMODE\r\nBRCM0001\r\nbegin_header{command=R\|W,reboot=N,size=N,archive=B,encrypt=B}end_header\r\nbegin_data{<bytes>}end_data\x1B%-12345X`. | Alta | 12.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 12.1.2 | Tarefa | Implementar `PackageDecoder` que parseia resposta da impressora: localiza marcadores `begin_header{`/`}end_header`, extrai campos, lê data block, retorna `{ErrorCode, ContentBody}`. | Alta | 12.1.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 12.1.3 | Tarefa | Enum `BrcmErrorCode` com 13 códigos (None=0..AttributeError=12) conforme `PJLWrapper.ErrorType`. Tests cobrindo round-trip + cada erro. | Alta | 12.1.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 12.2 | História | Como ops, quero comando CLI `brhll1222-admin` que envia pacotes BRCM. | Média | 12.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 12.2.1 | Tarefa | CLI `scripts/brhll1222-admin` (Python ou C++): subcomandos `read <key>`, `write <key> <value>`, `reboot {soft\|hard}`. Usa packagencoder + envia via `/dev/usb/lp0`. | Média | 12.1.2 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| **E13** | **ÉPICO** | **PCL Compression Mode 9 / BrMode1030 — encoder delta-row** | Crítica | E11 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 13.0 | Contexto | Encoder oficial Brother descoberto em `ADKCore.dll` na classe `Brooklyn.DataBuilder.BrMode1030Compression` com método `CompressMode9_1030(source, seed, compData)`. Compara linha atual com anterior (delta-row) e codifica deltas com flags `0xFD/0xFE/0xFF`. Reduz volume USB 15-30% vs RLE byte-pair atual → reforça E10 (anti-trave). Ver `docs/research/protocol_brother_full.md` §5. | — | — | — | ✅ Concluído | — |
-| | | | | | | | |
-| 13.1 | História | Como dev, quero spec byte-exata do Mode 9 antes de implementar. | Crítica | E13 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL (`/tmp/re/disasm/ADKCore.il`) para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ✅ Concluído | — |
-| | | | | | | | |
-| 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 13.2 | História | Como dev, quero `Mode9Encoder` reutilizável via `IPrinterEncoder`. | Crítica | 13.1 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 13.2.1 | Tarefa | Implementar `src/infra/encoders/Mode9Encoder.{hpp,cpp}` (Strategy pattern, alternativa ao `BrotherL1222Encoder` RLE atual). Mantém estado de seed (linha N-1) entre `process_chunk()` calls. | Crítica | 13.1.1 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 13.2.2 | Tarefa | Tests: GTest comparando output do `Mode9Encoder` com fixtures golden (13.1.2). TDD red/green. | Crítica | 13.2.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 13.2.3 | Tarefa | Benchmark Mode9 vs RLE byte-pair em fixtures variadas (sólido, gradiente, texto, ruído). Esperado: redução 15-30% típica. | Alta | 13.2.2 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 13.2.4 | Tarefa | Factory: encoder selecionável via flag `BRHLL1222_ENCODER=rle\|mode9` (env) ou opção PPD `*BrCompression: RLE\|Mode9`. Default Mode9 quando estável. | Média | 13.2.2 | Média | ⏳ Pendente | — |
-| | | | | | | | |
 | **E14** | **ÉPICO** | **Telemetria firmware completa — DINQUIRE / INFO / USTATUS** | Alta | E10 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 14.0 | Contexto | DLLs Brother revelaram 20+ comandos `DINQUIRE`/`INFO BR*` que respondem via Bulk IN. Ver `docs/research/protocol_brother_full.md` §2.2 e §2.3. Backchannel também via `@PJL USTATUS DEVICE=ON` (push UNSOLICITED). Combinação resolve E10 (anti-trave) sem polling. | — | — | — | ✅ Concluído | — |
@@ -305,23 +338,13 @@
 | | | | | | | | |
 | 15.0 | Contexto | `Brooklyn.AppDevKit.Discovery.UsbVendor.Brother = 0x04F9` confirmado. GUIDs de device interface descobertos em `ADKCore.WinDesktop.Win32.dll`. Em Linux substituímos GUID por sysfs class `usblp` + check de `idVendor`/`idProduct`. PID L1222 ainda não descoberto (precisa hardware). | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 15.1 | História | Como ops, quero detecção automática da L1222 (sem hardcoded `/dev/usb/lp0`). | Média | E15 | Fácil | ⏳ Pendente | — |
+| 15.1 | História | Como ops, quero detecção automática da L1222 (sem hardcoded `/dev/usb/lp0`). | Média | 15.0 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | 15.1.1 | Tarefa | Helper `detect_printer_device()` em `src/infra/usb/UsbDiscovery.cpp`: itera `/sys/bus/usb/devices/*/idVendor`, filtra `04f9`, retorna lista `{vid, pid, /dev/usb/lpN, model_string}`. | Média | 15.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 15.1.2 | Tarefa | Quando hardware plugado: confirmar PID via `lsusb -v -d 04f9:` + atualizar `docs/HARDWARE_SPEC.md` + adicionar PID na lista de PIDs suportados em código. | Crítica | 15.1.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | 15.1.3 | Tarefa | Daemon usa `detect_printer_device()` por default; flag `--device /dev/usb/lpN` força override manual. | Média | 15.1.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| **E16** | **ÉPICO** | **PML opcodes (DMINFO ASCIIHEX) — engenharia reversa** | Média | E12 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 16.0 | Contexto | `@PJL DMINFO ASCIIHEX="<hex>"` carrega payload PML (Printer Management Language). Constants `PJL_SFL_SET_START` / `PJL_SFL_SET_END` em `BRAdmin.PF.dll` diferem em apenas 1 byte. Significado de cada opcode requer engenharia reversa adicional. Ver `docs/research/protocol_brother_full.md` §4. | — | — | — | ✅ Concluído | — |
-| | | | | | | | |
-| 16.1 | História | Como dev, quero catálogo de opcodes PML conhecidos. | Média | 16.0 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado: PML é wrapper SNMP MIB com OID flags (Brother enterprise OID `1.3.6.1.4.1.2435.*`). Documentado em `docs/research/protocol_brother_full.md` §4. | Média | 16.1 | Média | ✅ Concluído | — |
-| | | | | | | | |
-| 16.1.2 | Tarefa | Captura USB durante operações administrativas do BRAdmin Pro 4 em VM Windows; correlacionar pacotes PML enviados com mudanças no painel da impressora. | Baixa | 16.1.1 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
 | **E17** | **ÉPICO** | **Captura USB live — fixtures + validação** | Crítica | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -335,19 +358,9 @@
 | | | | | | | | |
 | 17.2 | História | Como QA, quero teste de conformidade `tests/sandbox/conformity_test.py` enriquecido com fixtures USB reais (não só `expected.bin` sintético). | Alta | 17.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 17.2.1 | Tarefa | Capturar print de página simples (texto "HELLO") via driver Brother oficial → fixture `tests/fixtures/usb/hello_print.bin`. Compare contra output do nosso driver. | Alta | 17.1.2 | Média | ⏳ Pendente | — |
+| 17.2.1 | Tarefa | Capturar print de página simples (texto "HELLO") via driver Brother oficial → fixture `tests/fixtures/usb/hello_print.bin`. Compare contra output do nosso driver. | Alta | 17.1.2, 15.1.2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 17.2.2 | Tarefa | Capturar 10+ jobs variados (vazio, sólido, gradiente, multi-página, jam recovery). Cada um vira fixture + caso de teste. | Alta | 17.2.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| **E18** | **ÉPICO** | **MIB Brother — usar SNMP padrão em vez de PML caseiro** | Média | E16 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 18.0 | Contexto | E16 revelou que `DMINFO ASCIIHEX` é wrapper de SNMP MIB. Brother enterprise OID `1.3.6.1.4.1.2435.*` é público. MIB completo provavelmente disponível em `download.brother.com` ou via pacote `brother-cups-wrapper-extra` — investigar. | — | — | — | ✅ Concluído | — |
-| | | | | | | | |
-| 18.1 | História | Como dev, quero MIB Brother oficial pra mapear OIDs em nomes legíveis. | Média | 18.0 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/`. | Média | 18.1 | Fácil | ⏳ Pendente | — |
-| | | | | | | | |
-| 18.1.2 | Tarefa | Reescrever `BackchannelReader` (E14.1.1) para usar `snmpwalk`/`snmpget` direto via PJL DMINFO wrapper, expondo OIDs nominados (ex: `printerSupplyLevel.1`) em vez de hex bruto. | Média | 18.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | **E19** | **ÉPICO** | **Crypto.dll — análise CHALLENGE / Recrypt_PJL** | Baixa | — | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -356,15 +369,3 @@
 | 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
 | 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. | Baixa | 19.1 | Difícil | ⏳ Pendente | — |
-| | | | | | | | |
-| **E20** | **ÉPICO** | **Validação Mode9 sem hardware — encoder + decoder + roundtrip** | Alta | E13 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 20.0 | Contexto | Spec Mode9 byte-exata em `docs/research/mode9_decompiled.md`. Antes de validar contra impressora real (E17), implementar decoder e validar roundtrip em casos sintéticos. | — | — | — | ✅ Concluído | — |
-| | | | | | | | |
-| 20.1 | História | Como dev, quero `Mode9Decoder` (inverso do encoder) para validação sem hardware. | Alta | E13.2.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 20.1.1 | Tarefa | `src/infra/encoders/Mode9Decoder.{hpp,cpp}` que aplica comandos sobre seed e devolve linha reconstruída. | Alta | 20.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 20.1.2 | Tarefa | Property test: para qualquer source/seed válidos, `decode(encode(source, seed), seed) == source`. Cobertura: linha vazia, sólido, alternado, gradiente, ruído. | Crítica | 20.1.1 | Média | ⏳ Pendente | — |
-| | | | | | | | |
-| 20.1.3 | Tarefa | Benchmark vs `BrotherL1222Encoder` RLE atual em fixtures comuns: medir taxa compressão. Documentar resultado em `docs/research/mode9_benchmark.md`. | Alta | 20.1.2 | Fácil | ⏳ Pendente | — |
