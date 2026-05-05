@@ -21,6 +21,22 @@ std::vector<uint8_t> BrotherL1222Encoder::encode(const PrintJob& job) {
     return wrap_pjl(encoded);
 }
 
+std::vector<uint8_t> BrotherL1222Encoder::begin_stream() {
+    return {PJL_HEADER.begin(), PJL_HEADER.end()};
+}
+
+std::vector<uint8_t> BrotherL1222Encoder::end_stream() {
+    std::vector<uint8_t> result;
+    if (last_byte_) {
+        result.push_back(count_);
+        result.push_back(*last_byte_);
+        last_byte_ = std::nullopt;
+        count_ = 0;
+    }
+    result.insert(result.end(), PJL_FOOTER.begin(), PJL_FOOTER.end());
+    return result;
+}
+
 std::vector<uint8_t> BrotherL1222Encoder::process_chunk(const std::vector<uint8_t>& chunk) {
     std::vector<uint8_t> result;
     for (uint8_t b : chunk) {

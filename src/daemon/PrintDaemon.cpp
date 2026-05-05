@@ -31,20 +31,25 @@ PrintDaemon::~PrintDaemon() = default;
 void PrintDaemon::run() {
     constexpr size_t CHUNK_SIZE = 4096;
 
+    auto write_bytes = [](const std::vector<uint8_t>& bytes) {
+        if (!bytes.empty()) {
+            std::cout.write(reinterpret_cast<const char*>(bytes.data()),
+                            static_cast<std::streamsize>(bytes.size()));
+        }
+    };
+
     try {
         telemetry_->broadcast("Daemon started");
+        write_bytes(encoder_->begin_stream());
         while (true) {
             auto chunk = gateway_->read_next_chunk(CHUNK_SIZE);
             if (chunk.empty()) {
                 break;
             }
-
-            auto encoded_chunk = encoder_->process_chunk(chunk);
-            if (!encoded_chunk.empty()) {
-                std::cout.write(reinterpret_cast<const char*>(encoded_chunk.data()),
-                                static_cast<std::streamsize>(encoded_chunk.size()));
-            }
+            write_bytes(encoder_->process_chunk(chunk));
         }
+        write_bytes(encoder_->end_stream());
+        std::cout.flush();
         if (logger_) {
             logger_->info("Job processed successfully via streaming");
         }

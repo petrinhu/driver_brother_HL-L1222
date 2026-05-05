@@ -22,6 +22,8 @@ public:
     std::vector<uint8_t> encode(const PrintJob& /*job*/) override {
         return {};
     }
+    std::vector<uint8_t> begin_stream() override { return {}; }
+    std::vector<uint8_t> end_stream() override { return {}; }
     std::vector<uint8_t> process_chunk(const std::vector<uint8_t>& chunk) override {
         if (throw_on_chunk) {
             throw std::runtime_error("encoder fail");
