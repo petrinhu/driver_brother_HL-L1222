@@ -38,6 +38,7 @@ add_executable(driver_daemon
     src/daemon/PrintDaemon.cpp
     src/infra/encoders/BrotherL1222Encoder.cpp
     src/infra/cups/CupsGateway.cpp
+    src/infra/logging/StructuredLogger.cpp
     src/infra/telemetry/TelemetryServer.cpp
 )
 target_link_libraries(driver_daemon PRIVATE Domain)
@@ -57,6 +58,12 @@ add_executable(test_print_daemon
     src/infra/cups/CupsGateway.cpp
 )
 target_link_libraries(test_print_daemon PRIVATE GTest::gtest_main Domain)
+
+add_executable(test_logger
+    tests/unit/test_logger.cpp
+    src/infra/logging/StructuredLogger.cpp
+)
+target_link_libraries(test_logger PRIVATE GTest::gtest_main Domain)
 
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)

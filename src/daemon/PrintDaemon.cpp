@@ -1,25 +1,27 @@
 #include "PrintDaemon.hpp"
-#include "../infra/config/Config.hpp"
 #include "../infra/cups/CupsGateway.hpp"
-#include "../infra/debug/AuditLogger.hpp"
 #include <exception>
 #include <iostream>
 #include <string>
 #include <utility>
 
 PrintDaemon::PrintDaemon(std::unique_ptr<IPrinterEncoder> encoder,
-                         std::unique_ptr<ITelemetry> telemetry)
+                         std::unique_ptr<ITelemetry> telemetry,
+                         std::unique_ptr<ILogger> logger)
     : encoder_(std::move(encoder)),
       telemetry_(std::move(telemetry)),
+      logger_(std::move(logger)),
       gateway_(std::make_unique<CupsGateway>()) {
     telemetry_->start();
 }
 
 PrintDaemon::PrintDaemon(std::unique_ptr<IPrinterEncoder> encoder,
                          std::unique_ptr<ITelemetry> telemetry,
+                         std::unique_ptr<ILogger> logger,
                          std::unique_ptr<CupsGateway> gateway)
     : encoder_(std::move(encoder)),
       telemetry_(std::move(telemetry)),
+      logger_(std::move(logger)),
       gateway_(std::move(gateway)) {
     telemetry_->start();
 }
@@ -43,13 +45,19 @@ void PrintDaemon::run() {
                                 static_cast<std::streamsize>(encoded_chunk.size()));
             }
         }
-        AuditLogger::log(Config::saude_log_path(), "Job processed successfully via streaming");
+        if (logger_) {
+            logger_->info("Job processed successfully via streaming");
+        }
         telemetry_->broadcast("Job finished");
     } catch (const std::exception& e) {
-        AuditLogger::log(Config::errors_log_path(), std::string("daemon exception: ") + e.what());
+        if (logger_) {
+            logger_->error(std::string("daemon exception: ") + e.what());
+        }
         telemetry_->broadcast("Job failed");
     } catch (...) {
-        AuditLogger::log(Config::errors_log_path(), "daemon unknown exception (non-std::exception)");
+        if (logger_) {
+            logger_->error("daemon unknown exception (non-std::exception)");
+        }
         telemetry_->broadcast("Job failed");
     }
 }

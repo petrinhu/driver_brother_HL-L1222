@@ -1,4 +1,5 @@
 #include "daemon/PrintDaemon.hpp"
+#include "domain/interface/ILogger.hpp"
 #include "domain/interface/IPrinterEncoder.hpp"
 #include "domain/interface/ITelemetry.hpp"
 #include "infra/cups/CupsGateway.hpp"
@@ -9,6 +10,7 @@
 #include <queue>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -42,6 +44,14 @@ public:
     mutable std::vector<std::string> messages;
 };
 
+class FakeLogger : public ILogger {
+public:
+    void log(LogLevel level, std::string_view message) override {
+        records.emplace_back(level, std::string(message));
+    }
+    std::vector<std::pair<LogLevel, std::string>> records;
+};
+
 class FakeGateway : public CupsGateway {
 public:
     void enqueue(std::vector<uint8_t> chunk) {
@@ -66,7 +76,9 @@ TEST(PrintDaemonTest, BroadcastsStartedAndFinishedWhenGatewayDrains) {
 
     auto* telemetry_raw = telemetry.get();
 
-    PrintDaemon daemon(std::move(encoder), std::move(telemetry), std::move(gateway));
+    auto logger = std::make_unique<FakeLogger>();
+    PrintDaemon daemon(std::move(encoder), std::move(telemetry), std::move(logger),
+                       std::move(gateway));
     daemon.run();
 
     EXPECT_TRUE(telemetry_raw->started);
@@ -85,12 +97,41 @@ TEST(PrintDaemonTest, ProcessesChunksUntilGatewayEmpty) {
 
     auto* encoder_raw = encoder.get();
 
-    PrintDaemon daemon(std::move(encoder), std::move(telemetry), std::move(gateway));
+    auto logger = std::make_unique<FakeLogger>();
+    PrintDaemon daemon(std::move(encoder), std::move(telemetry), std::move(logger),
+                       std::move(gateway));
     daemon.run();
 
     ASSERT_EQ(encoder_raw->chunks_seen.size(), 2u);
     EXPECT_EQ(encoder_raw->chunks_seen[0], (std::vector<uint8_t>{0x01, 0x02}));
     EXPECT_EQ(encoder_raw->chunks_seen[1], (std::vector<uint8_t>{0x03}));
+}
+
+TEST(PrintDaemonTest, LogsInfoOnSuccessAndErrorOnException) {
+    auto encoder_ok = std::make_unique<FakeEncoder>();
+    auto telemetry_ok = std::make_unique<FakeTelemetry>();
+    auto gateway_ok = std::make_unique<FakeGateway>();
+    auto logger_ok = std::make_unique<FakeLogger>();
+    auto* logger_ok_raw = logger_ok.get();
+    PrintDaemon daemon_ok(std::move(encoder_ok), std::move(telemetry_ok),
+                          std::move(logger_ok), std::move(gateway_ok));
+    daemon_ok.run();
+    ASSERT_EQ(logger_ok_raw->records.size(), 1U);
+    EXPECT_EQ(logger_ok_raw->records[0].first, LogLevel::Info);
+
+    auto encoder_bad = std::make_unique<FakeEncoder>();
+    encoder_bad->throw_on_chunk = true;
+    auto telemetry_bad = std::make_unique<FakeTelemetry>();
+    auto gateway_bad = std::make_unique<FakeGateway>();
+    gateway_bad->enqueue({0xFF});
+    auto logger_bad = std::make_unique<FakeLogger>();
+    auto* logger_bad_raw = logger_bad.get();
+    PrintDaemon daemon_bad(std::move(encoder_bad), std::move(telemetry_bad),
+                           std::move(logger_bad), std::move(gateway_bad));
+    daemon_bad.run();
+    ASSERT_EQ(logger_bad_raw->records.size(), 1U);
+    EXPECT_EQ(logger_bad_raw->records[0].first, LogLevel::Error);
+    EXPECT_NE(logger_bad_raw->records[0].second.find("encoder fail"), std::string::npos);
 }
 
 TEST(PrintDaemonTest, BroadcastsFailedOnEncoderException) {
@@ -103,7 +144,9 @@ TEST(PrintDaemonTest, BroadcastsFailedOnEncoderException) {
 
     auto* telemetry_raw = telemetry.get();
 
-    PrintDaemon daemon(std::move(encoder), std::move(telemetry), std::move(gateway));
+    auto logger = std::make_unique<FakeLogger>();
+    PrintDaemon daemon(std::move(encoder), std::move(telemetry), std::move(logger),
+                       std::move(gateway));
     daemon.run();
 
     EXPECT_TRUE(telemetry_raw->started);
