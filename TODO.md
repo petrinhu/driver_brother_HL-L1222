@@ -30,16 +30,16 @@
 | | | | | | | | |
 | 3.1.3 | Tarefa | Implementar persistência auditável em `errors.json` e `saude.json`. | Alta | 3.1.1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
-| **E3.2** | **Tarefa** | **Refatoração para Processamento via Streams (Escalabilidade)** | Crítica | E3 | Difícil | ⏳ Pendente | 🔍 |
+| **E3.2** | **Tarefa** | **Refatoração para Processamento via Streams (Escalabilidade)** | Crítica | E3 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 3.2.1 | Tarefa | Refatorar `IPrinterEncoder` para suporte a `process_chunk()`. | Crítica | E3.2 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 3.2.2 | Tarefa | Migrar Daemon para loop de leitura/escrita em buffers pequenos. | Crítica | 3.2.1 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
-| **E4** | **ÉPICO** | **Camada de Apresentação (GUI Qt6)** | Média | E3 | Média | ⏳ Pendente | 🔍 |
+| **E4** | **ÉPICO** | **Camada de Apresentação (GUI Qt6)** | Média | E3 | Média | ✅ Concluído | 🔍 |
 
 | | | | | | | | |
-| 4.1 | História | Como usuário, quero uma interface MVVM para gerenciar fila e auditoria. | Média | 2 | Média | ⏳ Pendente | 🔍 |
+| 4.1 | História | Como usuário, quero uma interface MVVM para gerenciar fila e auditoria. | Média | 2 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 4.1.1 | Tarefa | Setup Qt6 MainWindow e Conector de Telemetria (Live Events). | Alta | 3.1.1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
@@ -47,7 +47,7 @@
 | | | | | | | | |
 | 4.1.3 | Tarefa | Implementar Fila de Impressão (MVVM). | Média | 4.1.1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
-| **E5** | **ÉPICO** | **Integração e Qualidade Final** | Crítica | E1, E2, E3 | Difícil | ⏳ Pendente | 🔍 |
+| **E5** | **ÉPICO** | **Integração e Qualidade Final** | Crítica | E1, E2, E3 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 5.1 | História | Como engenheiro, quero um Sandbox (T14) para garantir conformidade binária. | Crítica | 2.2.1 | Difícil | ✅ Concluído | 🔍 |
 | | | | | | | | |
@@ -56,3 +56,109 @@
 | 5.2 | História | Como usuário, quero um instalador automatizado com systemd units. | Alta | 5.1.1, 4.1.1 | Média | ✅ Concluído | 🔍 |
 | | | | | | | | |
 | 5.2.1 | Tarefa | Criar script de deploy e empacotamento. | Alta | 5.2 | Média | ✅ Concluído | 🔍 |
+| | | | | | | | |
+| **E6** | **ÉPICO** | **Suíte de Testes Completa (TESTES.md T1-T14)** | Crítica | E5 | Difícil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.1 | História | Como dev, quero cobertura unitária ≥70% nos módulos críticos (T1). | Alta | 2.2.1 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 6.1.1 | Tarefa | Expandir GTest para `PrintDaemon`, `CupsGateway`, `TelemetryServer`. | Alta | 6.1 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 6.1.2 | Tarefa | Integrar `lcov`/`gcovr` no CMake e gerar relatório HTML em `build/coverage/`. | Alta | 6.1.1 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 6.2 | História | Como dev, quero análise estática limpa (T2) — `cppcheck` + `clang-tidy`. | Alta | E5 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.2.1 | Tarefa | Adicionar target `make lint` (cppcheck + clang-tidy) e rodar no CI. | Alta | 6.2 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.3 | História | Como dev, quero build instrumentado com ASan/UBSan (T4) para detectar UB e leaks. | Alta | E5 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 6.3.1 | Tarefa | Adicionar `-DCMAKE_BUILD_TYPE=Sanitize` com `-fsanitize=address,undefined`. | Alta | 6.3 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 6.3.2 | Tarefa | Rodar test_encoder + integration tests sob ASan no CI. | Alta | 6.3.1 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 6.4 | História | Como dev, quero fuzzing do encoder RLE (T3) contra inputs malformados. | Média | 6.1.1 | Difícil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.4.1 | Tarefa | Setup libFuzzer harness em `tests/fuzz/encoder_fuzz.cpp`. | Média | 6.4 | Difícil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.5 | História | Como dev, quero scanning de secrets (T8) e CVEs em deps (T12). | Crítica | E5 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.5.1 | Tarefa | Adicionar `gitleaks` + `trufflehog` ao pipeline CI. | Crítica | 6.5 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.5.2 | Tarefa | Adicionar `trivy fs .` ao pipeline CI (CVE scanner). | Alta | 6.5 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.6 | História | Como dev, quero scanning de binário (T7) — `checksec` + `strings`. | Média | 5.2.1 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 6.6.1 | Tarefa | Validar `driver_daemon` com PIE/RELRO/canary/NX habilitados. | Média | 6.6 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| **E7** | **ÉPICO** | **Auditoria Completa (AUDITORIAS.md A1-A10)** | Crítica | E6 | Difícil | ✅ Concluído | — |
+| | | | | | | | |
+| 7.1 | História | Como auditor, quero relatório de descoberta e modelagem (A1) do projeto. | Alta | E6 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.1.1 | Tarefa | Gerar diagrama de componentes (camadas + dependências) e salvar em `docs/auditoria/A1_modelagem.md`. | Alta | 7.1 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.2 | História | Como auditor, quero validação de arquitetura (A2) — zero violações de camada. | Crítica | 7.1.1 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.2.1 | Tarefa | Auditar dependências cruzadas (Qt em domain, CUPS em daemon, SQL em GUI). | Crítica | 7.2 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.2.2 | Tarefa | Documentar achados em `docs/auditoria/A2_camadas.md` com classificação (🔴/🟠/🟢). | Crítica | 7.2.1 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 7.3 | História | Como auditor, quero auditoria de UI/UX e acessibilidade (A3) na GUI Qt6. | Média | 4.1.3 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.3.1 | Tarefa | Verificar contraste, navegação por teclado, i18n e tema Breeze embarcado. | Média | 7.3 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.4 | História | Como auditor, quero QA C++ geral (A4) — RAII, smart pointers, `[[nodiscard]]`. | Alta | E6 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.4.1 | Tarefa | Grep por `new`/`delete` cru, raw pointers, missing `noexcept` em destrutores. | Alta | 7.4 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 7.5 | História | Como auditor, quero análise estática+dinâmica consolidada (A5) C++. | Alta | 6.2.1, 6.3.2 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.6 | História | Como auditor, quero relatório de cobertura de testes (A6). | Alta | 6.1.2 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 7.7 | História | Como auditor, quero análise de dependências e acoplamento (A7). | Média | 7.2.2 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.7.1 | Tarefa | Rodar `cpp-dependencies` e gerar grafo de includes. | Média | 7.7 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.8 | História | Como auditor, quero validar consistência `.hpp` vs `.cpp` (A8). | Média | 7.4.1 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 7.9 | História | Como auditor, quero análise arquitetural geral (A9) cruzando achados. | Alta | 7.5, 7.7 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.10 | História | Como stakeholder, quero relatório final consolidado (A10) com score 0-100. | Crítica | 7.1.1, 7.2.2, 7.3.1, 7.4.1, 7.5, 7.6, 7.7.1, 7.8, 7.9 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 7.10.1 | Tarefa | Consolidar todos achados em `docs/auditoria/A10_relatorio_final.md` com patches unificados. | Crítica | 7.10 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| **E8** | **ÉPICO** | **Aplicação dos Patches da Auditoria A10 (Dívida Técnica)** | Alta | E7 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| **8.1** | **História** | **P1 — Patches críticos pré-release** | Alta | E7 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 8.1.1 | Tarefa | A2-06/A7-01: DIP completo — `PrintDaemon.hpp` incluir só `IPrinterEncoder.hpp` (não o concrete). | Alta | E7 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 8.1.2 | Tarefa | A4-05: Adicionar `[[nodiscard]]` em `encode()`, `process_chunk()`, `read_next_chunk()`. | Alta | E7 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 8.1.3 | Tarefa | A4-07: Logar `std::exception&` antes do `catch(...)` em `PrintDaemon.cpp:30`. | Alta | E7 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 8.1.4 | Tarefa | A4-06: Rule of 5 em `TelemetryServer` (`= delete` copy/move ctors+assigns). | Alta | E7 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 8.1.5 | Tarefa | A6/A9-3.3: Refatorar `PrintDaemon` para injetar `ITelemetry` + criar testes unit (gmock). | Alta | 8.1.1 | Difícil | ✅ Concluído | — |
+| | | | | | | | |
+| **8.2** | **História** | **P2 — Patches de qualidade pré-1.1** | Média | 8.1 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 8.2.1 | Tarefa | A2-08/A7-02: PIMPL em `TelemetryServer.hpp` (esconder `<sys/socket.h>` etc do header público). | Média | 8.1.4 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 8.2.2 | Tarefa | A3-01: Embarcar tema Breeze em `:/temas/breeze/breeze.qss` + `setStyleSheet` no `main.cpp`. | Média | E7 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 8.2.3 | Tarefa | A3-02: i18n — substituir literais por `tr()` + setup `lupdate` no build. | Média | E7 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| 8.2.4 | Tarefa | A3-04: `LogViewerWidget` usar `QFileSystemWatcher` event-driven em vez de polling 2s síncrono. | Média | E7 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 8.2.5 | Tarefa | A9-3.1: Criar `src/infra/config/Config.hpp` centralizando paths/socket (XDG_RUNTIME_DIR). | Média | E7 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| **8.3** | **História** | **P3 — Backlog cosmético** | Baixa | 8.2 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 8.3.1 | Tarefa | A4-09: Default member init em `TelemetryServer` (`int server_fd_{-1}` etc). | Baixa | E7 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 8.3.2 | Tarefa | A4-12: `noexcept` explícito em destrutores (`~TelemetryServer() noexcept`). | Baixa | E7 | Fácil | ✅ Concluído | — |
+| | | | | | | | |
+| 8.3.3 | Tarefa | A4-14: Marcar `TelemetryServer::broadcast` como `const` (mover `last_client_` para `mutable`). | Baixa | E7 | Fácil | 💡 Decisão tomada | — |
+| | | | | | | | |
+| 8.3.4 | Tarefa | A8-04: Refatorar widgets Qt all-inline para par `.hpp`/`.cpp` quando crescerem (regra 50 LOC). | Baixa | E7 | Média | 💡 Decisão tomada | — |
+| | | | | | | | |
+| 8.3.5 | Tarefa | A9-3.2: Substituir `AuditLogger` por logger estruturado (spdlog ou wrapper com níveis + rotação). | Baixa | 8.2.5 | Média | ⏳ Pendente | — |
