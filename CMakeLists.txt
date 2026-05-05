@@ -3,9 +3,26 @@ project(BrotherHLL1222Driver LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Build type Sanitize (T4 — ASan + UBSan)
+if(CMAKE_BUILD_TYPE STREQUAL "Sanitize")
+    set(SANITIZE_FLAGS "-fsanitize=address,undefined -fno-omit-frame-pointer -g -O1")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${SANITIZE_FLAGS}")
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${SANITIZE_FLAGS}")
+    message(STATUS "Sanitize build: ASan + UBSan enabled")
+endif()
+
+# Build type Coverage (A6 / T1 — lcov + gcovr)
+option(ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
+if(ENABLE_COVERAGE)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} --coverage -O0 -g")
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
+    message(STATUS "Coverage instrumentation enabled (--coverage)")
+endif()
 
 # Encontrar Qt6 e GTest
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network)
 find_package(GTest REQUIRED)
 
 # Includes
@@ -15,11 +32,161 @@ include_directories(include src)
 add_library(Domain INTERFACE)
 target_include_directories(Domain INTERFACE src)
 
+# Daemon (executável principal)
+add_executable(driver_daemon
+    src/main.cpp
+    src/daemon/PrintDaemon.cpp
+    src/infra/encoders/BrotherL1222Encoder.cpp
+    src/infra/cups/CupsGateway.cpp
+    src/infra/telemetry/TelemetryServer.cpp
+)
+target_link_libraries(driver_daemon PRIVATE Domain)
+# Hardening: PIE+RELRO+canary+NX (T7)
+target_compile_options(driver_daemon PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
+target_link_options(driver_daemon PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
+
 # Testes
 enable_testing()
+find_package(GTest REQUIRED)
 add_executable(test_encoder tests/unit/test_encoder.cpp src/infra/encoders/BrotherL1222Encoder.cpp)
 target_link_libraries(test_encoder PRIVATE GTest::gtest_main Domain)
+
+add_executable(test_print_daemon
+    tests/unit/test_print_daemon.cpp
+    src/daemon/PrintDaemon.cpp
+    src/infra/cups/CupsGateway.cpp
+)
+target_link_libraries(test_print_daemon PRIVATE GTest::gtest_main Domain)
+
+# Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
+option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
+if(ENABLE_FUZZ)
+    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        message(FATAL_ERROR "ENABLE_FUZZ requires Clang (CMAKE_CXX_COMPILER=clang++)")
+    endif()
+    add_executable(encoder_fuzz
+        tests/fuzz/encoder_fuzz.cpp
+        src/infra/encoders/BrotherL1222Encoder.cpp
+    )
+    target_link_libraries(encoder_fuzz PRIVATE Domain)
+    target_compile_options(encoder_fuzz PRIVATE -fsanitize=fuzzer,address,undefined -g -O1)
+    target_link_options(encoder_fuzz PRIVATE -fsanitize=fuzzer,address,undefined)
+endif()
+
 # GUI
-add_executable(brhll1222gui src/gui/main.cpp src/gui/MainWindow.cpp)
-target_link_libraries(brhll1222gui PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+qt6_add_resources(GUI_RESOURCES
+    assets/temas/breeze/breeze.qrc
+)
+
+add_executable(brhll1222gui
+    src/gui/main.cpp
+    src/gui/MainWindow.cpp
+    src/gui/MainWindow.hpp
+    src/gui/TelemetryClient.hpp
+    src/gui/LogViewerWidget.hpp
+    src/gui/PrintQueueModel.hpp
+    ${GUI_RESOURCES}
+)
+target_link_libraries(brhll1222gui PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
 set_target_properties(brhll1222gui PROPERTIES AUTOMOC ON)
+
+# i18n — translations (lupdate / lrelease)
+find_package(Qt6 OPTIONAL_COMPONENTS LinguistTools)
+if(Qt6LinguistTools_FOUND)
+    set(TS_FILES translations/brhll1222_pt_BR.ts translations/brhll1222_en.ts)
+    qt6_add_translations(brhll1222gui TS_FILES ${TS_FILES})
+endif()
+
+# Lint targets (T2 — análise estática)
+find_program(CPPCHECK_EXE NAMES cppcheck)
+find_program(CLANG_TIDY_EXE NAMES clang-tidy)
+
+if(CPPCHECK_EXE)
+    add_custom_target(cppcheck
+        COMMAND ${CPPCHECK_EXE}
+            --enable=warning,performance,portability
+            --error-exitcode=1
+            --inline-suppr
+            --suppress=missingIncludeSystem
+            --suppress=unusedFunction
+            --suppress=unknownMacro
+            --suppress=*:${CMAKE_SOURCE_DIR}/src/gui/*
+            --std=c++20
+            --quiet
+            -I${CMAKE_SOURCE_DIR}/src
+            ${CMAKE_SOURCE_DIR}/src
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Running cppcheck"
+        VERBATIM
+    )
+endif()
+
+if(CLANG_TIDY_EXE)
+    # Foco em domínio + infra (GUI Qt-heavy fica fora; rodar manual quando refatorar)
+    set(TIDY_SOURCES
+        ${CMAKE_SOURCE_DIR}/src/main.cpp
+        ${CMAKE_SOURCE_DIR}/src/daemon/PrintDaemon.cpp
+        ${CMAKE_SOURCE_DIR}/src/infra/encoders/BrotherL1222Encoder.cpp
+        ${CMAKE_SOURCE_DIR}/src/infra/cups/CupsGateway.cpp
+        ${CMAKE_SOURCE_DIR}/src/infra/telemetry/TelemetryServer.cpp
+    )
+    add_custom_target(clang-tidy
+        COMMAND ${CLANG_TIDY_EXE}
+            -p=${CMAKE_BINARY_DIR}
+            --quiet
+            ${TIDY_SOURCES}
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        COMMENT "Running clang-tidy (report only — see .clang-tidy for checks)"
+        VERBATIM
+    )
+endif()
+
+if(CPPCHECK_EXE AND CLANG_TIDY_EXE)
+    add_custom_target(lint DEPENDS cppcheck clang-tidy)
+endif()
+
+# Coverage report target (requires -DENABLE_COVERAGE=ON build)
+find_program(GCOVR_EXE NAMES gcovr)
+find_program(LCOV_EXE NAMES lcov)
+find_program(GENHTML_EXE NAMES genhtml)
+
+if(ENABLE_COVERAGE AND GCOVR_EXE)
+    add_custom_target(coverage-gcovr
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/coverage
+        COMMAND ./test_encoder
+        COMMAND ${GCOVR_EXE}
+            --root ${CMAKE_SOURCE_DIR}
+            --filter ${CMAKE_SOURCE_DIR}/src
+            --exclude ${CMAKE_SOURCE_DIR}/src/gui
+            --html-details ${CMAKE_BINARY_DIR}/coverage/index.html
+            --xml ${CMAKE_BINARY_DIR}/coverage/coverage.xml
+            --print-summary
+            --fail-under-line 30
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "gcovr coverage report → build/coverage/"
+        VERBATIM
+    )
+endif()
+
+if(ENABLE_COVERAGE AND LCOV_EXE AND GENHTML_EXE)
+    add_custom_target(coverage-lcov
+        COMMAND ${LCOV_EXE} --zerocounters --directory ${CMAKE_BINARY_DIR}
+        COMMAND ./test_encoder
+        COMMAND ./test_print_daemon
+        COMMAND ${LCOV_EXE} --capture --directory ${CMAKE_BINARY_DIR}
+            --output-file ${CMAKE_BINARY_DIR}/coverage.info
+            --no-external
+            --base-directory ${CMAKE_SOURCE_DIR}
+            --ignore-errors mismatch,unused
+        COMMAND ${LCOV_EXE} --remove ${CMAKE_BINARY_DIR}/coverage.info
+            "*/tests/*" "*/gui/*" "*/build/*"
+            --output-file ${CMAKE_BINARY_DIR}/coverage.info
+            --ignore-errors unused
+        COMMAND ${GENHTML_EXE} ${CMAKE_BINARY_DIR}/coverage.info
+            --output-directory ${CMAKE_BINARY_DIR}/coverage-lcov
+            --ignore-errors source
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "lcov coverage report → build/coverage-lcov/"
+        VERBATIM
+    )
+endif()
