@@ -177,11 +177,15 @@
 | | | | | | | | |
 | 9.1.5 | Tarefa | Documentar em `README.md` o fluxo "PDF → ghostscript → CUPS raster → rastertobrother → driver_daemon → USB" com diagrama. | Média | 9.1.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| 9.2 | História | Como usuário, quero PPD com opções comuns (papel A4/Letter, duplex, qualidade) refletidas em PJL. | Média | 9.1 | Média | ⏳ Pendente | — |
+| 9.2 | História | Como usuário, quero PPD com opções refletidas pelo hardware: papel (A4/Carta/Ofício/Fólio/Executivo/A5/B5), resolução (300/600 dpi), tipo (comum/reciclado), gramatura 65-105 g/m². Sem duplex (HW simplex). | Média | 9.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 9.2.1 | Tarefa | Mapear `*PageSize`/`*Resolution`/`*Duplex`/`*MediaType` do PPD em comandos PJL (`@PJL SET PAPER`, `@PJL SET RESOLUTION`, etc) no filtro. | Média | 9.1.1 | Média | ⏳ Pendente | — |
+| 9.2.1 | Tarefa | Mapear `*PageSize`/`*Resolution`/`*MediaType`/`*MediaWeight` do PPD em comandos PJL (`@PJL SET PAPER`, `@PJL SET RESOLUTION`, etc) no filtro. NÃO declarar `*Duplex` (vide HARDWARE_SPEC.md). | Média | 9.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.2.2 | Tarefa | Implementar duplex manual no PPD via `*OutputBin` ou plugin: split do job em pares/ímpares + diálogo "vire o papel" entre passes (compensa ausência de duplex HW). | Baixa | 9.2.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | **E10** | **ÉPICO** | **Robustez com Arquivos Grandes (anti-trave da impressora)** | Crítica | E9 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.0 | Contexto | Hardware tem **1 MB RAM** + **USB 2.0 Full-Speed (1.5 MB/s)**: página A4 600dpi raster cru = ~8.7 MB → impossível buffer sem RLE + chunking + ack. Vide `docs/HARDWARE_SPEC.md`. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
 | 10.1 | História | Como usuário, quero imprimir PDF de 100+ páginas / raster >100MB sem travar a fila ou desligar a impressora. | Alta | E9 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -193,7 +197,7 @@
 | | | | | | | | |
 | 10.1.4 | Tarefa | Watchdog do daemon: timeout configurável de inatividade USB (default 30s); se exceder, abort + log estruturado + `@PJL CANCEL` enviado. | Alta | 10.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 10.1.5 | Tarefa | Stress test em `tests/integration/test_large_print.py`: gera raster sintético 500MB, mede pico de memória do daemon (deve ficar <50MB pelo streaming) e tempo total. | Crítica | 10.1.3 | Média | ⏳ Pendente | — |
+| 10.1.5 | Tarefa | Stress test em `tests/integration/test_large_print.py`: gera raster sintético 500MB, mede pico de memória do daemon (deve ficar <50MB pelo streaming) e tempo total. Calibra throughput esperado ao teto USB 2.0 Full-Speed (~1.5 MB/s). | Crítica | 10.1.3 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 10.1.6 | Tarefa | Stress test físico (`tests/manual/`) com PDF real 100 páginas; instrumenta `lpstat` + `dmesg` + status PJL durante execução; documenta resultado em `docs/stress/E10_resultado.md`. | Crítica | 10.1.5, 9.1.4 | Média | ⏳ Pendente | — |
 | | | | | | | | |
