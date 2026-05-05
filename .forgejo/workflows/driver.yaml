@@ -67,6 +67,7 @@ jobs:
           echo "Coverage report → build-cov/coverage-lcov/index.html"
 
       - name: Fuzz Smoke (T3 — libFuzzer 60s)
+        shell: bash
         run: |
           dnf5 install -y clang compiler-rt file
           mkdir -p build-fuzz && cd build-fuzz
