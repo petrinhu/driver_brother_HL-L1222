@@ -1,4 +1,5 @@
 #include "CupsGateway.hpp"
+#include <iostream>
 #include <iterator>
 
 std::vector<uint8_t> CupsGateway::read_job_data() {

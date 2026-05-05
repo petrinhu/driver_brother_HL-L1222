@@ -1,34 +1,55 @@
 #include "PrintDaemon.hpp"
+#include "../infra/config/Config.hpp"
 #include "../infra/cups/CupsGateway.hpp"
 #include "../infra/debug/AuditLogger.hpp"
-#include "../infra/telemetry/TelemetryServer.hpp"
-#include "../domain/entities/PrintJob.hpp"
+#include <exception>
 #include <iostream>
+#include <string>
+#include <utility>
 
-PrintDaemon::PrintDaemon(std::unique_ptr<IPrinterEncoder> encoder) 
-    : encoder_(std::move(encoder)), telemetry_("/tmp/brhll1222.sock") {
-    telemetry_.start();
+PrintDaemon::PrintDaemon(std::unique_ptr<IPrinterEncoder> encoder,
+                         std::unique_ptr<ITelemetry> telemetry)
+    : encoder_(std::move(encoder)),
+      telemetry_(std::move(telemetry)),
+      gateway_(std::make_unique<CupsGateway>()) {
+    telemetry_->start();
 }
 
+PrintDaemon::PrintDaemon(std::unique_ptr<IPrinterEncoder> encoder,
+                         std::unique_ptr<ITelemetry> telemetry,
+                         std::unique_ptr<CupsGateway> gateway)
+    : encoder_(std::move(encoder)),
+      telemetry_(std::move(telemetry)),
+      gateway_(std::move(gateway)) {
+    telemetry_->start();
+}
+
+PrintDaemon::~PrintDaemon() = default;
+
 void PrintDaemon::run() {
-    CupsGateway gateway;
-    const size_t CHUNK_SIZE = 4096;
-    
+    constexpr size_t CHUNK_SIZE = 4096;
+
     try {
-        telemetry_.broadcast("Daemon started");
+        telemetry_->broadcast("Daemon started");
         while (true) {
-            auto chunk = gateway.read_next_chunk(CHUNK_SIZE);
-            if (chunk.empty()) break;
-            
+            auto chunk = gateway_->read_next_chunk(CHUNK_SIZE);
+            if (chunk.empty()) {
+                break;
+            }
+
             auto encoded_chunk = encoder_->process_chunk(chunk);
             if (!encoded_chunk.empty()) {
-                std::cout.write(reinterpret_cast<const char*>(encoded_chunk.data()), encoded_chunk.size());
+                std::cout.write(reinterpret_cast<const char*>(encoded_chunk.data()),
+                                static_cast<std::streamsize>(encoded_chunk.size()));
             }
         }
-        AuditLogger::log("saude.json", "Job processed successfully via streaming");
-        telemetry_.broadcast("Job finished");
+        AuditLogger::log(Config::saude_log_path(), "Job processed successfully via streaming");
+        telemetry_->broadcast("Job finished");
+    } catch (const std::exception& e) {
+        AuditLogger::log(Config::errors_log_path(), std::string("daemon exception: ") + e.what());
+        telemetry_->broadcast("Job failed");
     } catch (...) {
-        AuditLogger::log("errors.json", "Failed to process job");
-        telemetry_.broadcast("Job failed");
+        AuditLogger::log(Config::errors_log_path(), "daemon unknown exception (non-std::exception)");
+        telemetry_->broadcast("Job failed");
     }
 }

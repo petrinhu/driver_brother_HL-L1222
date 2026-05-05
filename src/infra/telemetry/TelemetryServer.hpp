@@ -1,24 +1,27 @@
 #ifndef TELEMETRY_SERVER_HPP
 #define TELEMETRY_SERVER_HPP
 
+#include "../../domain/interface/ITelemetry.hpp"
+#include <memory>
 #include <string>
-#include <sys/socket.h>
-#include <sys/un.h>
-#include <unistd.h>
-#include <thread>
 
-class TelemetryServer {
+class TelemetryServer : public ITelemetry {
 public:
-    TelemetryServer(const std::string& socket_path);
-    ~TelemetryServer();
-    void start();
-    void broadcast(const std::string& message);
+    explicit TelemetryServer(const std::string& socket_path);
+    ~TelemetryServer() noexcept override;
+
+    TelemetryServer(const TelemetryServer&) = delete;
+    TelemetryServer& operator=(const TelemetryServer&) = delete;
+    TelemetryServer(TelemetryServer&&) = delete;
+    TelemetryServer& operator=(TelemetryServer&&) = delete;
+
+    void start() override;
+    void broadcast(const std::string& message) override;
+    [[nodiscard]] bool is_running() const;
 
 private:
-    std::string path_;
-    int server_fd_;
-    int last_client_;
-    bool running_;
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
 };
 
 #endif

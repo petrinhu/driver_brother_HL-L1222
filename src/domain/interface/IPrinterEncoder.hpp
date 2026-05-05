@@ -7,8 +7,8 @@
 class IPrinterEncoder {
 public:
     virtual ~IPrinterEncoder() = default;
-    virtual std::vector<uint8_t> encode(const PrintJob& job) = 0;
-    virtual std::vector<uint8_t> process_chunk(const std::vector<uint8_t>& chunk) = 0;
+    [[nodiscard]] virtual std::vector<uint8_t> encode(const PrintJob& job) = 0;
+    [[nodiscard]] virtual std::vector<uint8_t> process_chunk(const std::vector<uint8_t>& chunk) = 0;
 };
 
 #endif // IPRINTER_ENCODER_HPP

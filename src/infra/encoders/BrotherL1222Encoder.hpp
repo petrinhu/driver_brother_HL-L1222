@@ -8,8 +8,8 @@
 
 class BrotherL1222Encoder : public IPrinterEncoder {
 public:
-    std::vector<uint8_t> encode(const PrintJob& job) override;
-    std::vector<uint8_t> process_chunk(const std::vector<uint8_t>& chunk) override;
+    [[nodiscard]] std::vector<uint8_t> encode(const PrintJob& job) override;
+    [[nodiscard]] std::vector<uint8_t> process_chunk(const std::vector<uint8_t>& chunk) override;
 
 private:
     const std::string PJL_HEADER = "\x1B%-12345X@PJL JOB NAME=\"DRV_JOB\"\n@PJL ENTER LANGUAGE=PCL\n";

@@ -1,18 +1,32 @@
 #ifndef PRINT_DAEMON_HPP
 #define PRINT_DAEMON_HPP
 
-#include "../infra/encoders/BrotherL1222Encoder.hpp"
-#include "../infra/telemetry/TelemetryServer.hpp"
+#include "../domain/interface/IPrinterEncoder.hpp"
+#include "../domain/interface/ITelemetry.hpp"
 #include <memory>
+
+class CupsGateway;
 
 class PrintDaemon {
 public:
-    PrintDaemon(std::unique_ptr<IPrinterEncoder> encoder);
+    PrintDaemon(std::unique_ptr<IPrinterEncoder> encoder,
+                std::unique_ptr<ITelemetry> telemetry);
+    PrintDaemon(std::unique_ptr<IPrinterEncoder> encoder,
+                std::unique_ptr<ITelemetry> telemetry,
+                std::unique_ptr<CupsGateway> gateway);
+    ~PrintDaemon();
+
+    PrintDaemon(const PrintDaemon&) = delete;
+    PrintDaemon& operator=(const PrintDaemon&) = delete;
+    PrintDaemon(PrintDaemon&&) = delete;
+    PrintDaemon& operator=(PrintDaemon&&) = delete;
+
     void run();
 
 private:
     std::unique_ptr<IPrinterEncoder> encoder_;
-    TelemetryServer telemetry_;
+    std::unique_ptr<ITelemetry> telemetry_;
+    std::unique_ptr<CupsGateway> gateway_;
 };
 
 #endif // PRINT_DAEMON_HPP
