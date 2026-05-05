@@ -162,3 +162,43 @@
 | 8.3.4 | Tarefa | A8-04: Refatorar widgets Qt all-inline para par `.hpp`/`.cpp` quando crescerem (regra 50 LOC). | Baixa | E7 | Média | ✅ Concluído | — |
 | | | | | | | | |
 | 8.3.5 | Tarefa | A9-3.2: Substituir `AuditLogger` por logger estruturado (spdlog ou wrapper com níveis + rotação). | Baixa | 8.2.5 | Média | ✅ Concluído | — |
+| | | | | | | | |
+| **E9** | **ÉPICO** | **Pipeline de Impressão End-to-End (driver completo via CUPS)** | Crítica | E5 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.1 | História | Como usuário, quero `lpr arquivo.pdf` enviar à HL-L1222 sem invocar `brhll1222d` à mão. | Alta | — | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.1.1 | Tarefa | Implementar filtro CUPS `rastertobrother` (lê CUPS raster do stdin, devolve RLE+PJL no stdout) chamando `IPrinterEncoder` via `process_chunk`. | Alta | 9.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.1.2 | Tarefa | Atualizar PPD em `exemplos/rpm/cupswrapper/brother-HLL1222-cups-en.ppd` para apontar `rastertobrother` no `*cupsFilter`. | Alta | 9.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.1.3 | Tarefa | `scripts/install.sh`: instalar filtro em `/usr/lib/cups/filter/`, PPD em `/usr/share/cups/model/`, registrar fila via `lpadmin -p HLL1222 -P PPD -E -v usb://...`. | Alta | 9.1.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.1.4 | Tarefa | Teste de integração end-to-end: `lp -d HLL1222 tests/fixtures/sample.pdf` → comparar bytes USB capturados vs golden via `usbmon`/`tcpdump -i usbmon0`. | Crítica | 9.1.3 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.1.5 | Tarefa | Documentar em `README.md` o fluxo "PDF → ghostscript → CUPS raster → rastertobrother → driver_daemon → USB" com diagrama. | Média | 9.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.2 | História | Como usuário, quero PPD com opções comuns (papel A4/Letter, duplex, qualidade) refletidas em PJL. | Média | 9.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 9.2.1 | Tarefa | Mapear `*PageSize`/`*Resolution`/`*Duplex`/`*MediaType` do PPD em comandos PJL (`@PJL SET PAPER`, `@PJL SET RESOLUTION`, etc) no filtro. | Média | 9.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **E10** | **ÉPICO** | **Robustez com Arquivos Grandes (anti-trave da impressora)** | Crítica | E9 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.1 | História | Como usuário, quero imprimir PDF de 100+ páginas / raster >100MB sem travar a fila ou desligar a impressora. | Alta | E9 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.1.1 | Tarefa | Implementar leitura de status PJL (`@PJL USTATUS DEVICE`/`@PJL INFO STATUS`) via canal USB inverso para detectar buffer cheio / paper jam. | Alta | E9 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.1.2 | Tarefa | Backpressure no `PrintDaemon::run()`: pausar `process_chunk` quando status `BUFFER FULL` ou retornar erro PJL; retomar em `READY`. | Crítica | 10.1.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.1.3 | Tarefa | Page-by-page checkpoint: encoder emite `@PJL EOJ` + reabre job a cada página configurável (default 10) — limita memória da printer e permite retry granular. | Alta | 10.1.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.1.4 | Tarefa | Watchdog do daemon: timeout configurável de inatividade USB (default 30s); se exceder, abort + log estruturado + `@PJL CANCEL` enviado. | Alta | 10.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.1.5 | Tarefa | Stress test em `tests/integration/test_large_print.py`: gera raster sintético 500MB, mede pico de memória do daemon (deve ficar <50MB pelo streaming) e tempo total. | Crítica | 10.1.3 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.1.6 | Tarefa | Stress test físico (`tests/manual/`) com PDF real 100 páginas; instrumenta `lpstat` + `dmesg` + status PJL durante execução; documenta resultado em `docs/stress/E10_resultado.md`. | Crítica | 10.1.5, 9.1.4 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.2 | História | Como dev, quero métricas de pressão USB / buffer expostas via telemetria pra debug. | Média | 10.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.2.1 | Tarefa | Estender `ITelemetry::broadcast` com payload tipado: bytes-in-flight, status PJL atual, retries de backpressure. | Média | 10.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 10.2.2 | Tarefa | GUI `LogViewerWidget` ganha aba "Pressão USB" mostrando histórico (sparkline) das métricas E10.2.1. | Baixa | 10.2.1 | Média | ⏳ Pendente | — |
