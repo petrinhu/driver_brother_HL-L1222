@@ -1,0 +1,14 @@
+.git
+.github
+build
+build-*
+runner
+.claude
+.gemini
+*.original.md
+saude.json
+errors.json
+expected.bin
+test_input.bin
+test_output.bin
+sandbox_output.bin
