@@ -73,7 +73,12 @@ jobs:
           CXX=clang++ cmake .. -GNinja -DENABLE_FUZZ=ON -DCMAKE_BUILD_TYPE=Debug
           cmake --build . --target encoder_fuzz
           mkdir -p /tmp/fuzz-corpus
-          ./encoder_fuzz /tmp/fuzz-corpus -max_total_time=60 -print_final_stats=1
+          # rss_limit_mb=512: codeberg-small runners têm RAM limitada;
+          # libFuzzer chega a ~1GB rapido com inputs <=4KB sem cap.
+          ./encoder_fuzz /tmp/fuzz-corpus \
+            -max_total_time=60 \
+            -rss_limit_mb=512 \
+            -print_final_stats=1
 
       - name: Secrets Scan (T8)
         run: |
