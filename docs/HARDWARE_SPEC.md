@@ -236,6 +236,69 @@ sacrificável.
 - `Recrypt_PJL` em BRAdmin sugere cripto opcional em payloads (related a
   CHALLENGE). Provavelmente exigido só para operações administrativas
   (firmware update, serial change, etc) — não para print jobs.
-- `brlm04a.dll` (~2 MB) em `setup/Install/` do firmware installer é o
-  Brother Printer Language Module 04 — encoder oficial. Análise futura
-  pode revelar layout exato do `PCLCompressMode9` e do RLE.
+- `brlm04a.dll` (~2 MB) em `setup/Install/` do firmware installer NÃO é
+  o encoder Brother — é MFC C++ UI framework reutilizado (PropertyPage,
+  PropertySheet). Mesma situação de `brml04DllWrapper.dll`. Sem PJL nem
+  protocolo. Encoder real provavelmente fica em `ADKCore.dll` ou no
+  binário `rawtobr3`.
+
+## Achados das DLLs .NET (BRAdmin Pro 4 + AppDevKit)
+
+Disassembly via `ikdasm` em container mono (Brooklyn é codename interno
+Brother dos SDKs).
+
+### USB confirmado
+```
+Brooklyn.AppDevKit.Discovery.UsbVendor.Brother = 0x04F9
+```
+
+### Comandos PJL adicionais (não vistos em rawtobr3)
+```
+@PJL USTATUS DEVICE                   ← query status
+@PJL USTATUS DEVICE=ON                ← habilita push UNSOLICITED
+@PJL SET NOTIFYBRDEVSTATUS=ON         ← push de status
+@PJL SET NOTIFYBRMAINTENANCE = ON     ← push de manutenção
+@PJL INFO BRDEVSTATUS                 ← status binário
+@PJL INFO BRSUPPLY                    ← níveis toner/drum
+@PJL INFO BRMAINTENANCE               ← alertas
+@PJL INFO BRMAINTENANCE2
+@PJL INFO FUNCCAPABILITY              ← features do firmware (E11)
+@PJL DINQUIRE PAGECNTFUNC             ← contadores por função
+@PJL DINQUIRE SUPPLYTYPE
+@PJL DINQUIRE DATETIME                ← relógio interno
+@PJL DEFAULT DATETIME="..."           ← ajusta relógio
+@PJL DEFAULT DATETIMEOPT="..."
+```
+
+### Modo proprietário Brother BRCUSTOMMODE
+Subprotocolo binário fora do PCL/raster, usado por BRAdmin para queries
+administrativas avançadas:
+
+```
+@PJL ENTER LANGUAGE=BRCUSTOMMODE\r\nBRCM0001\r\n
+@PJL DMINFO ASCIIHEX="<hex-encoded opcodes>"
+```
+
+Exemplo de payload visto em `BRAdmin.PF.dll`:
+`04000C0002000300090004000200` — opcodes Device Manager (cada byte = 2
+chars hex). Significado de cada opcode requer engenharia reversa
+adicional (não documentado em strings).
+
+### Codenames internos Brother
+Útil para reconhecimento de namespaces durante engenharia reversa:
+
+```
+Brooklyn.AppDevKit.*          ← SDK público interno (Discovery, Query2)
+Brooklyn.Common.DeviceControl ← controle de device (BrSnmpClient, etc)
+Brooklyn.Platform.Win32       ← bindings Windows
+ADKCore.dll                   ← core do AppDevKit (suspeita encoder)
+```
+
+### O que NÃO está nas DLLs analisadas
+- Layout binário exato do RLE Brother (formato PCL Compression Mode 9).
+- Significado dos opcodes do `DMINFO ASCIIHEX`.
+- Sequência exata do BRCUSTOMMODE / BRCM0001.
+
+Para isso, próximos passos: análise estática `ADKCore.dll` (não disasm
+porque é o "core" do dev kit), ou captura de tráfego USB durante print
+real do driver Windows oficial.
