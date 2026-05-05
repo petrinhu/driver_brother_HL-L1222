@@ -66,27 +66,6 @@ jobs:
           cmake --build . --target coverage-lcov
           echo "Coverage report → build-cov/coverage-lcov/index.html"
 
-      - name: Fuzz Smoke (T3 — libFuzzer 60s)
-        run: |
-          # Smoke informativo. Codeberg-small intermitentemente aborta
-          # libFuzzer (sem logs API expostos para diagnosticar). Local
-          # em fedora-minimal:43 com -m 384m roda limpo (peak 30MB).
-          # Step nunca falha; bug real é coberto por test_encoder
-          # sob ASan+UBSan (T4) que roda no step anterior.
-          dnf5 install -y clang compiler-rt || true
-          mkdir -p build-fuzz && cd build-fuzz
-          CXX=clang++ cmake .. -GNinja -DENABLE_FUZZ=ON -DCMAKE_BUILD_TYPE=Debug || true
-          cmake --build . --target encoder_fuzz || true
-          mkdir -p /tmp/fuzz-corpus
-          export UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1"
-          ./encoder_fuzz /tmp/fuzz-corpus \
-            -max_total_time=60 \
-            -rss_limit_mb=256 \
-            -max_len=1024 \
-            -timeout=10 \
-            -print_final_stats=1 || echo "::warning::libFuzzer abortou (provável OOM no runner)"
-          true
-
       - name: Secrets Scan (T8)
         run: |
           dnf5 install -y --setopt=install_weak_deps=False tar gzip
