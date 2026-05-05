@@ -73,12 +73,16 @@ jobs:
           CXX=clang++ cmake .. -GNinja -DENABLE_FUZZ=ON -DCMAKE_BUILD_TYPE=Debug
           cmake --build . --target encoder_fuzz
           mkdir -p /tmp/fuzz-corpus
-          # rss_limit_mb=256 + max_len=1024 + timeout=10 contornam runner
-          # codeberg-small (RAM e CPU limitadas).
+          # ASan default quarantine_size_mb=256 + redzones inflam RSS
+          # ~5x sobre o working set real (encoder usa <30MB);
+          # quarantine_size_mb=16 mantém detecção de UAF essencial sem
+          # estourar runner pequeno. rss_limit_mb=512 cobre folga.
+          export ASAN_OPTIONS="quarantine_size_mb=16:max_redzone=64:detect_leaks=1"
+          export UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1"
           set +e
           ./encoder_fuzz /tmp/fuzz-corpus \
             -max_total_time=60 \
-            -rss_limit_mb=256 \
+            -rss_limit_mb=512 \
             -max_len=1024 \
             -timeout=10 \
             -print_final_stats=1 \
@@ -88,13 +92,13 @@ jobs:
           tail -100 /tmp/fuzz.log
           echo "::group::Fuzz exit code = $rc"
           if [ "$rc" -ne 0 ]; then
-            echo "::error::libFuzzer abortou (exit $rc). Listando artifacts:"
+            echo "::error::libFuzzer abortou (exit $rc). Artifacts:"
             ls -la /tmp/fuzz-corpus/ | tail -20
             for f in crash-* leak-* timeout-* oom-*; do
               [ -f "$f" ] || continue
               echo "::group::Artifact: $f"
               file "$f"
-              xxd "$f" | head -40
+              od -An -tx1 -w16 "$f" | head -10
               echo "::endgroup::"
             done
             exit "$rc"
