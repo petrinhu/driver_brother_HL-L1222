@@ -68,17 +68,38 @@ jobs:
 
       - name: Fuzz Smoke (T3 — libFuzzer 60s)
         run: |
-          dnf5 install -y clang compiler-rt
+          dnf5 install -y clang compiler-rt file
           mkdir -p build-fuzz && cd build-fuzz
           CXX=clang++ cmake .. -GNinja -DENABLE_FUZZ=ON -DCMAKE_BUILD_TYPE=Debug
           cmake --build . --target encoder_fuzz
           mkdir -p /tmp/fuzz-corpus
-          # rss_limit_mb=512: codeberg-small runners têm RAM limitada;
-          # libFuzzer chega a ~1GB rapido com inputs <=4KB sem cap.
+          # rss_limit_mb=256 + max_len=1024 + timeout=10 contornam runner
+          # codeberg-small (RAM e CPU limitadas).
+          set +e
           ./encoder_fuzz /tmp/fuzz-corpus \
             -max_total_time=60 \
-            -rss_limit_mb=512 \
-            -print_final_stats=1
+            -rss_limit_mb=256 \
+            -max_len=1024 \
+            -timeout=10 \
+            -print_final_stats=1 \
+            > /tmp/fuzz.log 2>&1
+          rc=$?
+          set -e
+          tail -100 /tmp/fuzz.log
+          echo "::group::Fuzz exit code = $rc"
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::libFuzzer abortou (exit $rc). Listando artifacts:"
+            ls -la /tmp/fuzz-corpus/ | tail -20
+            for f in crash-* leak-* timeout-* oom-*; do
+              [ -f "$f" ] || continue
+              echo "::group::Artifact: $f"
+              file "$f"
+              xxd "$f" | head -40
+              echo "::endgroup::"
+            done
+            exit "$rc"
+          fi
+          echo "::endgroup::"
 
       - name: Secrets Scan (T8)
         run: |
