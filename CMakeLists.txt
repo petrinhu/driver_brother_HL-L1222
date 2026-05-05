@@ -76,8 +76,11 @@ if(ENABLE_FUZZ)
         src/infra/encoders/BrotherL1222Encoder.cpp
     )
     target_link_libraries(encoder_fuzz PRIVATE Domain)
-    target_compile_options(encoder_fuzz PRIVATE -fsanitize=fuzzer,address,undefined -g -O1)
-    target_link_options(encoder_fuzz PRIVATE -fsanitize=fuzzer,address,undefined)
+    # UBSan only (sem ASan): ASan + libFuzzer estoura RSS em runners
+    # pequenos (codeberg-small) por quarentena de heap. UBSan tem
+    # footprint mínimo e cobre integer overflow / null deref.
+    target_compile_options(encoder_fuzz PRIVATE -fsanitize=fuzzer,undefined -g -O1)
+    target_link_options(encoder_fuzz PRIVATE -fsanitize=fuzzer,undefined)
 endif()
 
 # GUI
