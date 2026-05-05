@@ -242,3 +242,99 @@
 | 11.5 | História | Como auditor, quero `@PJL JOBSETTINGLOG DRIVER=` + `@PJL PRINTLOG ITEM=N,...` para rastrear no firmware quem mandou imprimir. | Baixa | 11.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | 11.5.1 | Tarefa | Encoder emite `JOBSETTINGLOG DRIVER="brhll1222d-vN.M"` + `PRINTLOG ITEM=2,$user`, `=3,$host`, `=4,$timestamp`. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| **E12** | **ÉPICO** | **BRCUSTOMMODE / BRCM0001 — package binary admin** | Alta | E11 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.0 | Contexto | Sub-protocolo descoberto em `BRAdmin.PF.dll` (`Umbrella.PF.Control.Deploy.SettingNativeConvertHelper.PJLWrapper`). Ver `docs/research/protocol_brother_full.md` §3. Permite read/write de blobs binários via canal PJL — base para configurações avançadas, deploy de settings, secure print, etc. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 12.1 | História | Como dev, quero serializer/deserializer do pacote BRCM0001. | Alta | E11 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.1.1 | Tarefa | Implementar `src/infra/brcustom/PackageEncoder.{hpp,cpp}` que produz: `\x1B%-12345X@PJL\r\n@PJL ENTER LANGUAGE=BRCUSTOMMODE\r\nBRCM0001\r\nbegin_header{command=R\|W,reboot=N,size=N,archive=B,encrypt=B}end_header\r\nbegin_data{<bytes>}end_data\x1B%-12345X`. | Alta | 12.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.1.2 | Tarefa | Implementar `PackageDecoder` que parseia resposta da impressora: localiza marcadores `begin_header{`/`}end_header`, extrai campos, lê data block, retorna `{ErrorCode, ContentBody}`. | Alta | 12.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.1.3 | Tarefa | Enum `BrcmErrorCode` com 13 códigos (None=0..AttributeError=12) conforme `PJLWrapper.ErrorType`. Tests cobrindo round-trip + cada erro. | Alta | 12.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.2 | História | Como ops, quero comando CLI `brhll1222-admin` que envia pacotes BRCM. | Média | 12.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 12.2.1 | Tarefa | CLI `scripts/brhll1222-admin` (Python ou C++): subcomandos `read <key>`, `write <key> <value>`, `reboot {soft\|hard}`. Usa packagencoder + envia via `/dev/usb/lp0`. | Média | 12.1.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **E13** | **ÉPICO** | **PCL Compression Mode 9 / BrMode1030 — encoder delta-row** | Crítica | E11 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.0 | Contexto | Encoder oficial Brother descoberto em `ADKCore.dll` na classe `Brooklyn.DataBuilder.BrMode1030Compression` com método `CompressMode9_1030(source, seed, compData)`. Compara linha atual com anterior (delta-row) e codifica deltas com flags `0xFD/0xFE/0xFF`. Reduz volume USB 15-30% vs RLE byte-pair atual → reforça E10 (anti-trave). Ver `docs/research/protocol_brother_full.md` §5. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 13.1 | História | Como dev, quero spec byte-exata do Mode 9 antes de implementar. | Crítica | E13 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL (`/tmp/re/disasm/ADKCore.il`) para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2 | História | Como dev, quero `Mode9Encoder` reutilizável via `IPrinterEncoder`. | Crítica | 13.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2.1 | Tarefa | Implementar `src/infra/encoders/Mode9Encoder.{hpp,cpp}` (Strategy pattern, alternativa ao `BrotherL1222Encoder` RLE atual). Mantém estado de seed (linha N-1) entre `process_chunk()` calls. | Crítica | 13.1.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2.2 | Tarefa | Tests: GTest comparando output do `Mode9Encoder` com fixtures golden (13.1.2). TDD red/green. | Crítica | 13.2.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2.3 | Tarefa | Benchmark Mode9 vs RLE byte-pair em fixtures variadas (sólido, gradiente, texto, ruído). Esperado: redução 15-30% típica. | Alta | 13.2.2 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 13.2.4 | Tarefa | Factory: encoder selecionável via flag `BRHLL1222_ENCODER=rle\|mode9` (env) ou opção PPD `*BrCompression: RLE\|Mode9`. Default Mode9 quando estável. | Média | 13.2.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **E14** | **ÉPICO** | **Telemetria firmware completa — DINQUIRE / INFO / USTATUS** | Alta | E10 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.0 | Contexto | DLLs Brother revelaram 20+ comandos `DINQUIRE`/`INFO BR*` que respondem via Bulk IN. Ver `docs/research/protocol_brother_full.md` §2.2 e §2.3. Backchannel também via `@PJL USTATUS DEVICE=ON` (push UNSOLICITED). Combinação resolve E10 (anti-trave) sem polling. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 14.1 | História | Como dev, quero `BackchannelReader` que lê e parseia respostas PJL via Bulk IN. | Alta | E10 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.1.1 | Tarefa | `src/infra/usb/BackchannelReader.{hpp,cpp}`: poll non-blocking de `/dev/usb/lp0` (read-side), tokenizer linha-a-linha, parser de respostas `@PJL ...` em struct tipada. | Alta | 14.0 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.1.2 | Tarefa | `PjlResponseParser`: extrai chave/valor de respostas como `@PJL INFO STATUS\r\nCODE=10001 DISPLAY="Ready"\r\n`. Tests com fixtures sintéticas. | Alta | 14.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.2 | História | Como ops, quero CLI/GUI mostrando status real-time (toner, drum, papel, jams). | Alta | 14.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.2.1 | Tarefa | Daemon dispara `@PJL DEFAULT NOTIFYBRDEVSTATUS=ON` + `@PJL USTATUS DEVICE=ON` no startup; encaminha eventos via `ITelemetry::broadcast` tipado. | Alta | 14.1.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.2.2 | Tarefa | Mapear cada query `BRDEVSTATUS` / `BRSUPPLY` / `BRMAINTENANCE` em método `printer_status()` / `supply_levels()` / `maintenance_alerts()` em `IPrinterStatus`. | Alta | 14.1.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.2.3 | Tarefa | GUI: tab "Diagnóstico" com page count, % toner, % drum, jams totais, próxima manutenção (`BRINFOCOUNTER`, `BRINFOCOVERAGE`, `BRINFOJAMCOUNT`, `BRINFONEXTCARE`). | Média | 14.2.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.3 | História | Como auditor, quero log estruturado de cada evento de status para forense pós-incidente. | Média | 14.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 14.3.1 | Tarefa | `StructuredLogger` ganha categoria `printer_status` com payload JSON (timestamp, código, descrição, supply levels). | Média | 14.2.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| **E15** | **ÉPICO** | **Discovery USB tipada — VID 0x04F9 + GUIDs DEVINTERFACE** | Média | — | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 15.0 | Contexto | `Brooklyn.AppDevKit.Discovery.UsbVendor.Brother = 0x04F9` confirmado. GUIDs de device interface descobertos em `ADKCore.WinDesktop.Win32.dll`. Em Linux substituímos GUID por sysfs class `usblp` + check de `idVendor`/`idProduct`. PID L1222 ainda não descoberto (precisa hardware). | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 15.1 | História | Como ops, quero detecção automática da L1222 (sem hardcoded `/dev/usb/lp0`). | Média | E15 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 15.1.1 | Tarefa | Helper `detect_printer_device()` em `src/infra/usb/UsbDiscovery.cpp`: itera `/sys/bus/usb/devices/*/idVendor`, filtra `04f9`, retorna lista `{vid, pid, /dev/usb/lpN, model_string}`. | Média | 15.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 15.1.2 | Tarefa | Quando hardware plugado: confirmar PID via `lsusb -v -d 04f9:` + atualizar `docs/HARDWARE_SPEC.md` + adicionar PID na lista de PIDs suportados em código. | Crítica | 15.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 15.1.3 | Tarefa | Daemon usa `detect_printer_device()` por default; flag `--device /dev/usb/lpN` força override manual. | Média | 15.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| **E16** | **ÉPICO** | **PML opcodes (DMINFO ASCIIHEX) — engenharia reversa** | Média | E12 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 16.0 | Contexto | `@PJL DMINFO ASCIIHEX="<hex>"` carrega payload PML (Printer Management Language). Constants `PJL_SFL_SET_START` / `PJL_SFL_SET_END` em `BRAdmin.PF.dll` diferem em apenas 1 byte. Significado de cada opcode requer engenharia reversa adicional. Ver `docs/research/protocol_brother_full.md` §4. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 16.1 | História | Como dev, quero catálogo de opcodes PML conhecidos. | Média | 16.0 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado em `docs/research/pml_opcodes.md`. | Média | 16.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 16.1.2 | Tarefa | Captura USB durante operações administrativas do BRAdmin Pro 4 em VM Windows; correlacionar pacotes PML enviados com mudanças no painel da impressora. | Baixa | 16.1.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| **E17** | **ÉPICO** | **Captura USB live — fixtures + validação** | Crítica | — | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 17.0 | Contexto | Toda E10/E13/E14/E16 dependem de fixtures reais de tráfego USB. Plug + capturar via `usbmon`/`tcpdump -i usbmonN` durante operações conhecidas no driver Brother oficial. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 17.1 | História | Como dev, quero scripts repetíveis para capturar tráfego USB. | Crítica | — | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 17.1.1 | Tarefa | `scripts/usb-capture.sh`: ativa `modprobe usbmon`, identifica bus da L1222 via `lsusb`, roda `tcpdump -i usbmonN -U -w out.pcap` enquanto comando customizável é executado. | Crítica | 17.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 17.1.2 | Tarefa | `scripts/usb-decode.py`: lê `.pcap` usbmon, extrai pacotes Bulk OUT/IN, separa em `<request>.bin` / `<response>.bin` por transação. | Crítica | 17.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 17.2 | História | Como QA, quero teste de conformidade `tests/sandbox/conformity_test.py` enriquecido com fixtures USB reais (não só `expected.bin` sintético). | Alta | 17.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 17.2.1 | Tarefa | Capturar print de página simples (texto "HELLO") via driver Brother oficial → fixture `tests/fixtures/usb/hello_print.bin`. Compare contra output do nosso driver. | Alta | 17.1.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 17.2.2 | Tarefa | Capturar 10+ jobs variados (vazio, sólido, gradiente, multi-página, jam recovery). Cada um vira fixture + caso de teste. | Alta | 17.2.1 | Média | ⏳ Pendente | — |
