@@ -265,7 +265,7 @@
 | | | | | | | | |
 | 13.1 | História | Como dev, quero spec byte-exata do Mode 9 antes de implementar. | Crítica | E13 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL (`/tmp/re/disasm/ADKCore.il`) para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ⏳ Pendente | — |
+| 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL (`/tmp/re/disasm/ADKCore.il`) para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ✅ Concluído | — |
 | | | | | | | | |
 | 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -319,7 +319,7 @@
 | | | | | | | | |
 | 16.1 | História | Como dev, quero catálogo de opcodes PML conhecidos. | Média | 16.0 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado em `docs/research/pml_opcodes.md`. | Média | 16.1 | Média | ⏳ Pendente | — |
+| 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado: PML é wrapper SNMP MIB com OID flags (Brother enterprise OID `1.3.6.1.4.1.2435.*`). Documentado em `docs/research/protocol_brother_full.md` §4. | Média | 16.1 | Média | ✅ Concluído | — |
 | | | | | | | | |
 | 16.1.2 | Tarefa | Captura USB durante operações administrativas do BRAdmin Pro 4 em VM Windows; correlacionar pacotes PML enviados com mudanças no painel da impressora. | Baixa | 16.1.1 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -338,3 +338,33 @@
 | 17.2.1 | Tarefa | Capturar print de página simples (texto "HELLO") via driver Brother oficial → fixture `tests/fixtures/usb/hello_print.bin`. Compare contra output do nosso driver. | Alta | 17.1.2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 17.2.2 | Tarefa | Capturar 10+ jobs variados (vazio, sólido, gradiente, multi-página, jam recovery). Cada um vira fixture + caso de teste. | Alta | 17.2.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **E18** | **ÉPICO** | **MIB Brother — usar SNMP padrão em vez de PML caseiro** | Média | E16 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 18.0 | Contexto | E16 revelou que `DMINFO ASCIIHEX` é wrapper de SNMP MIB. Brother enterprise OID `1.3.6.1.4.1.2435.*` é público. MIB completo provavelmente disponível em `download.brother.com` ou via pacote `brother-cups-wrapper-extra` — investigar. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 18.1 | História | Como dev, quero MIB Brother oficial pra mapear OIDs em nomes legíveis. | Média | 18.0 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/`. | Média | 18.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 18.1.2 | Tarefa | Reescrever `BackchannelReader` (E14.1.1) para usar `snmpwalk`/`snmpget` direto via PJL DMINFO wrapper, expondo OIDs nominados (ex: `printerSupplyLevel.1`) em vez de hex bruto. | Média | 18.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **E19** | **ÉPICO** | **Crypto.dll — análise CHALLENGE / Recrypt_PJL** | Baixa | — | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 19.0 | Contexto | DLL nativa `Crypto.dll` (não decompilada) implementa: `New_Crypto_PjlFile`, `Open_Crypto_PjlFile(filename, rProvId)`, `Get_Pjl_Count(challenge)`, `Recrypt_PJL(idx, s)`, `Check_Model_Code`, `Get_Recrypt_Pjl_Size`. Usado para firmware update e secure print. NÃO necessário para print job comum. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. | Baixa | 19.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| **E20** | **ÉPICO** | **Validação Mode9 sem hardware — encoder + decoder + roundtrip** | Alta | E13 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 20.0 | Contexto | Spec Mode9 byte-exata em `docs/research/mode9_decompiled.md`. Antes de validar contra impressora real (E17), implementar decoder e validar roundtrip em casos sintéticos. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 20.1 | História | Como dev, quero `Mode9Decoder` (inverso do encoder) para validação sem hardware. | Alta | E13.2.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 20.1.1 | Tarefa | `src/infra/encoders/Mode9Decoder.{hpp,cpp}` que aplica comandos sobre seed e devolve linha reconstruída. | Alta | 20.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 20.1.2 | Tarefa | Property test: para qualquer source/seed válidos, `decode(encode(source, seed), seed) == source`. Cobertura: linha vazia, sólido, alternado, gradiente, ruído. | Crítica | 20.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 20.1.3 | Tarefa | Benchmark vs `BrotherL1222Encoder` RLE atual em fixtures comuns: medir taxa compressão. Documentar resultado em `docs/research/mode9_benchmark.md`. | Alta | 20.1.2 | Fácil | ⏳ Pendente | — |

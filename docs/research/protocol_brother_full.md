@@ -192,28 +192,97 @@ begin_data{
 | 11 | EncDecError | falha cripto |
 | 12 | AttributeError | atributo inválido |
 
-## 4. PML embutido em PJL DMINFO ASCIIHEX
+## 4. PML embutido em PJL DMINFO ASCIIHEX (decifrado)
 
-Subprotocolo PML (Printer Management Language, herdado da HP) carregado
-dentro do PJL como hex ASCII.
+Subprotocolo PML (Printer Management Language) carrega **SNMP MIB
+queries** encapsuladas em PJL como hex ASCII. Decifrado via
+`Umbrella.PF.Control.Deploy.DmInfoParam` em `BRAdmin.PF.dll`.
 
-```
-@PJL DMINFO ASCIIHEX="<hex bytes>"
-```
-
-Constantes vistas em `BRAdmin.PF.dll`:
+### 4.1 Wrapper PJL
 
 ```
-PJL_SFL_SET_START = @PJL DMINFO ASCIIHEX="04000C000200030009000400020001000500010002003F00010000140130"
-PJL_SFL_SET_END   = @PJL DMINFO ASCIIHEX="04000C000200030009000400020001000500010002003F000A0000140130"
+@PJL DMINFO ASCIIHEX="<hex>"\r\n
 ```
 
-Diferença SFL_SET_START vs SFL_SET_END = um byte na posição 26 (`01` vs
-`0A`). Provável marcador de início/fim de transação SFL (Settings File
-Library).
+Resposta delimitada por `\r\n\f` (`0D 0A 0C`).
 
-Significado de cada par de bytes ainda incógnito; engenharia reversa
-adicional necessária. Padrão típico PML: `<class><id_h><id_l><type><len_h><len_l><value...>`.
+### 4.2 Constants do payload binário
+
+```
+COMMAND_GET = 0x00      ; query value
+COMMAND_SET = 0x04      ; set value
+REPLY_GET   = 0x80      ; resposta a GET
+REPLY_SET   = 0x84      ; resposta a SET
+
+PML_TYPE_SIGNED_INTEGER = 0x08
+PML_TYPE_STRING         = 0x10  (16)
+PML_TYPE_BINARY         = 0x14  (20)
+
+OID flags (compactam OID prefixo conhecido em 1 byte):
+OIDFLAG_BROTHER_MIB  = 0x00 → "1.3.6.1.4.1.2435."   (Brother enterprise)
+OIDFLAG_STANDARD_MIB = 0x01 → "1.3.6.1.2.1."        (RFC standard)
+OIDFLAG_XCD_MIB      = 0x02 → "1.3.6.1.4.1.1240."   (XCD)
+OIDFLAG_HP_MIB       = 0x03 → "1.3.6.1.4.1.11."     (HP)
+```
+
+### 4.3 OIDs Brother enterprise observados
+
+Prefixo `1.3.6.1.4.1.2435.` (Brother Industries Ltd):
+
+| OID sufixo | Família |
+| :--- | :--- |
+| `2.3.9.1.*` | configurações device |
+| `2.3.9.2.101.*` | settings deploy / SFL |
+| `2.3.9.4.2.1.5.1.2.69.1.*` | counters / supply (extensa lista 1..29) |
+| `2.3.9.4.2.1.5.1.2.69.2.*` | maintenance |
+| `2.3.9.4.2.1.5.1.2.70.*` | drum / consumables |
+| `2.3.9.4.2.1.5.1.2.63.*` | network / system |
+| `2.4.3.100.11.1.4.0` | wireless config |
+
+### 4.4 Exemplos canônicos
+
+```
+PJL_SFL_SET_START =
+  @PJL DMINFO ASCIIHEX="04 00 0C00 020003000900040002000100050001000200 3F00 010000 140130"
+                       │  │  │    └─────────── sub-OID ──────────────┘ │    │      └ value 0x30 ('0')
+                       │  │  └ OID len = 12 bytes                       │    └ ?
+                       │  └ OIDFLAG_BROTHER_MIB                          └ ?
+                       └ COMMAND_SET
+
+PJL_SFL_SET_END =
+  @PJL DMINFO ASCIIHEX="04 00 0C00 020003000900040002000100050001000200 3F00 0A0000 140130"
+                                                                              ^^
+                                              valor SET difere: 0x0A em vez de 0x01
+```
+
+Diferença um byte: marca início (0x01) vs fim (0x0A) de transação SFL
+(Settings File Library) — padrão "open/close session".
+
+### 4.5 API de uso
+
+`DmInfoParam` com:
+- `Command` (CommandType: GET=0/SET=1 enum semântico, mapeado pra
+  bytes 0x00/0x04 via `GenerateCommandString`)
+- `Oid` (string SNMP completa, ex: `"1.3.6.1.4.1.2435.2.4.3.100.11.1.4.0"`)
+- `TypeName` (TYPE_BINARY / TYPE_INTSTRING / TYPE_STRING — converte pra
+  PML_TYPE_*)
+- `Value` (object — string, int, byte[])
+
+Métodos:
+- `ToAsciiHex()` → serializa em hex (vai pro ASCIIHEX="...")
+- `FromAsciiHex(string)` → desserializa resposta em DmInfoParam
+- `ErrorDic` — dicionário de error codes na resposta
+
+### 4.6 Implicação
+
+- E16 (PML opcodes) é **redefinido**: não é protocolo Brother caseiro;
+  é wrapper PJL em volta de SNMP-PML padrão com OID flags compactando
+  prefixos.
+- Status / supply / configurações da impressora são acessíveis via
+  qualquer biblioteca SNMP padrão se o transporte for ethernet/wifi.
+  Para USB: encapsular em PJL DMINFO ASCIIHEX (este wrapper).
+- MIB Brother completo provavelmente disponível em
+  https://download.brother.com (público) — confirmar e baixar.
 
 ## 5. Compressão PCL Mode 9 (delta-row) — `BrMode1030Compression`
 
@@ -233,24 +302,20 @@ class Mode9Data {
 }
 ```
 
-### 5.2 Método `CompressMode9_1030`
+### 5.2 Método `CompressMode9_1030` — DECOMPILADO
 
-Assinatura:
-```csharp
-static void CompressMode9_1030(byte[] sourceBuffer, byte[] seedBuffer, Mode9Data compData);
-```
+Spec byte-exata em `docs/research/mode9_decompiled.md`. Resumo:
 
-Princípio (lido do IL, ainda não decompilado completo):
-- Compara `sourceBuffer` (linha N) com `seedBuffer` (linha N-1).
-- Codifica diferenças como sequência de comandos com flags `0xFD`,
-  `0xFE`, `0xFF` (control bytes) seguidos de `(count, byte)` pairs.
-- Helper `CheckOptionalByte(buffer, srcIdx, count, &outIdx)` localiza
-  delta entre seed e source.
-- Helper `SetCommand(buffer, dest, idx, count)` escreve o opcode.
-- Output cresce em chunks; primeiro byte do destino guarda contador
-  de comandos.
-
-Decompilação completa pendente (ver E13.1).
+- Layout output: `[count_byte] [cmd_1] [cmd_2] ... [cmd_K]`, K ≤ 252.
+- Cada comando: `[control_byte] [opt_off_overflow*] [opt_cnt_overflow*] [data]`.
+- 2 modos via bit 7 do control:
+  - REPLACE (`0x80 | (off<<5) | (cnt-2)`): substitui N bytes do seed
+    no offset codificado.
+  - INSERT (`0x00 | (off<<3) | (cnt-1)`): bytes literais no offset.
+- Overflow de offset/count: emit `0xFF` por chunk + byte final.
+- Encoder pad seed com zeros se mais curto que source; emite primeiro
+  comando "REPLACE 0,3" (boilerplate inicial); depois loop greedy
+  procurando runs iguais (offset) + runs diferentes (count).
 
 ## 6. Enums Brooklyn.DataControl (catálogo completo)
 
