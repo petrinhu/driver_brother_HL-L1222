@@ -4,23 +4,33 @@
 #include <QWidget>
 #include <QTextEdit>
 #include <QVBoxLayout>
-#include <QTimer>
+#include <QFileSystemWatcher>
 #include <QFile>
+#include <QFileInfo>
+#include <QDir>
 #include <QTextStream>
 
 class LogViewerWidget : public QWidget {
     Q_OBJECT
 public:
-    explicit LogViewerWidget(const QString& logFile, QWidget* parent = nullptr) 
+    explicit LogViewerWidget(const QString& logFile, QWidget* parent = nullptr)
         : QWidget(parent), logPath(logFile) {
         auto* layout = new QVBoxLayout(this);
         logDisplay = new QTextEdit(this);
         logDisplay->setReadOnly(true);
         layout->addWidget(logDisplay);
 
-        auto* timer = new QTimer(this);
-        connect(timer, &QTimer::timeout, this, &LogViewerWidget::refreshLogs);
-        timer->start(2000);
+        watcher = new QFileSystemWatcher(this);
+        connect(watcher, &QFileSystemWatcher::fileChanged,
+                this, &LogViewerWidget::refreshLogs);
+        connect(watcher, &QFileSystemWatcher::directoryChanged,
+                this, &LogViewerWidget::onDirectoryChanged);
+
+        watcher->addPath(QFileInfo(logPath).absolutePath());
+        if (QFile::exists(logPath)) {
+            watcher->addPath(logPath);
+        }
+        refreshLogs();
     }
 
 private slots:
@@ -30,11 +40,22 @@ private slots:
             QTextStream in(&file);
             logDisplay->setPlainText(in.readAll());
         }
+        if (QFile::exists(logPath) && !watcher->files().contains(logPath)) {
+            watcher->addPath(logPath);
+        }
+    }
+
+    void onDirectoryChanged(const QString&) {
+        if (QFile::exists(logPath) && !watcher->files().contains(logPath)) {
+            watcher->addPath(logPath);
+            refreshLogs();
+        }
     }
 
 private:
     QString logPath;
     QTextEdit* logDisplay;
+    QFileSystemWatcher* watcher;
 };
 
 #endif

@@ -14,6 +14,8 @@ struct PrintJobInfo {
 class PrintQueueModel : public QAbstractListModel {
     Q_OBJECT
 public:
+    explicit PrintQueueModel(QObject *parent = nullptr) : QAbstractListModel(parent) {}
+
     int rowCount(const QModelIndex &parent = QModelIndex()) const override {
         return jobs.size();
     }

@@ -1,0 +1,103 @@
+/* Tema Breeze embarcado — paleta KDE Breeze (light) */
+/* Cores oficiais: https://api.kde.org/frameworks/breeze-icons/ */
+
+* {
+    font-family: "Noto Sans", "Cantarell", sans-serif;
+    font-size: 10pt;
+}
+
+QMainWindow,
+QWidget {
+    background-color: #eff0f1;
+    color: #232629;
+}
+
+QMenuBar,
+QStatusBar {
+    background-color: #eff0f1;
+    color: #232629;
+    border: none;
+}
+
+QMenuBar::item:selected,
+QStatusBar::item:selected {
+    background-color: #3daee9;
+    color: #ffffff;
+}
+
+QTabWidget::pane {
+    background: #fcfcfc;
+    border: 1px solid #bdc3c7;
+    border-radius: 2px;
+}
+
+QTabBar::tab {
+    background: #eff0f1;
+    color: #232629;
+    padding: 6px 14px;
+    border: 1px solid #bdc3c7;
+    border-bottom: none;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    margin-right: 2px;
+}
+
+QTabBar::tab:selected {
+    background: #fcfcfc;
+    color: #3daee9;
+    font-weight: 600;
+}
+
+QTabBar::tab:hover {
+    background: #d8dadc;
+}
+
+QListView,
+QTextEdit,
+QPlainTextEdit {
+    background-color: #fcfcfc;
+    color: #232629;
+    border: 1px solid #bdc3c7;
+    border-radius: 2px;
+    selection-background-color: #3daee9;
+    selection-color: #ffffff;
+}
+
+QPushButton {
+    background-color: #fcfcfc;
+    color: #232629;
+    border: 1px solid #bdc3c7;
+    border-radius: 2px;
+    padding: 4px 12px;
+}
+
+QPushButton:hover {
+    background-color: #d8dadc;
+    border-color: #3daee9;
+}
+
+QPushButton:pressed {
+    background-color: #3daee9;
+    color: #ffffff;
+}
+
+QScrollBar:vertical {
+    background: #eff0f1;
+    width: 12px;
+    margin: 0;
+}
+
+QScrollBar::handle:vertical {
+    background: #bdc3c7;
+    border-radius: 4px;
+    min-height: 20px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #3daee9;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}
