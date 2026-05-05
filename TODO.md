@@ -206,3 +206,39 @@
 | 10.2.1 | Tarefa | Estender `ITelemetry::broadcast` com payload tipado: bytes-in-flight, status PJL atual, retries de backpressure. | Média | 10.2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 10.2.2 | Tarefa | GUI `LogViewerWidget` ganha aba "Pressão USB" mostrando histórico (sparkline) das métricas E10.2.1. | Baixa | 10.2.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **E11** | **ÉPICO** | **Comandos PJL avançados — paridade com `rawtobr3` Brother** | Alta | E2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.0 | Contexto | Hoje encoder emite só `JOB NAME` + `ENTER LANGUAGE=PCL` + RLE + footer. `rawtobr3` extrai 30+ comandos `@PJL SET ...`. Ver `docs/HARDWARE_SPEC.md` (lista canônica). | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| 11.1 | História | Como usuário, quero opções básicas chegarem na impressora via PJL: cópias, papel, tipo de mídia, bandeja, resolução, margens. | Alta | E2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.1.1 | Tarefa | Estender `BrotherL1222Encoder::begin_stream()` para receber struct `JobConfig{copies, paper, media, source_tray, resolution, right_margin}` e emitir os `@PJL SET COPY=`, `@PJL SET PAPER=`, `@PJL SET MEDIATYPE=`, `@PJL SET SOURCETRAY=`, `@PJL SET RESOLUTION=`, `@PJL SET RIGHTMARGIN=` correspondentes. | Alta | 11.0 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.1.2 | Tarefa | Tests GTest para cada comando: assert que prefix do output bate com o comando esperado. | Alta | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.1.3 | Tarefa | `end_stream()` emitir `@PJL EOJ NAME="..."` antes do footer `\x1B%-12345X` (graceful job termination — atual ausência pode contribuir pra travadas). | Alta | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.2 | História | Como usuário, quero economia de toner e perfis de qualidade. | Média | 11.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.2.1 | Tarefa | Suportar `economode` no `JobConfig` → `@PJL SET ECONOMODE=ON/OFF`. | Média | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.2.2 | Tarefa | Suportar `hqm_mode` (high quality mode) e `paper_feed_speed` (FULL/HALF para papel pesado) no JobConfig + PJL. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.3 | História | Como usuário, quero configurar sleep da impressora pela GUI sem mexer no painel físico. | Baixa | 11.1, E4 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.3.1 | Tarefa | Comando admin `@PJL SET AUTOSLEEP=N` / `@PJL SET TIMEOUTSLEEP=N` em job dedicado de configuração (sem raster). | Baixa | 11.1.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.3.2 | Tarefa | GUI: aba "Configuração da Impressora" com sliders Sleep/Toner Save/Quality, dispara job admin via daemon. | Baixa | 11.3.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.4 | História | Como dev, quero compressão raster mais eficiente que RLE byte-pair (PCL Mode 9), reduz volume USB → impressora 15-30%. Ajuda diretamente E10. | Média | 11.1, E10 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.4.1 | Tarefa | Pesquisar e documentar `PCLCompressMode9` (delta row / adaptive RLE) em `docs/research/pcl_compression_mode9.md`. | Média | 11.4 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.4.2 | Tarefa | Implementar `Mode9Encoder : IPrinterEncoder` com novo encoder; testes comparam taxa de compressão vs `BrotherL1222Encoder` em fixtures variadas. | Média | 11.4.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.4.3 | Tarefa | Strategy/factory: usuário escolhe encoder via flag CLI / config; CUPS PPD oferece "compression: rle/mode9". | Baixa | 11.4.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.5 | História | Como auditor, quero `@PJL JOBSETTINGLOG DRIVER=` + `@PJL PRINTLOG ITEM=N,...` para rastrear no firmware quem mandou imprimir. | Baixa | 11.1 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| 11.5.1 | Tarefa | Encoder emite `JOBSETTINGLOG DRIVER="brhll1222d-vN.M"` + `PRINTLOG ITEM=2,$user`, `=3,$host`, `=4,$timestamp`. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |

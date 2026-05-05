@@ -89,3 +89,71 @@ URL pública: https://www.brother.com.br/products/hll1222
 - Raster comprimido em RLE byte-pair: `(count, byte)` repetido até 255.
 - Job termina com `\x1B%-12345X` (footer PJL).
 - Não há suporte a PCL5e/6 nem PostScript no firmware da L1222.
+
+## Comparativo: HL-L1222 (Brasil, USB) vs HL-1222WE (Europa, Wi-Fi)
+
+| Característica | L1222 (BR) | HL-1222WE (EU) | Implementável no driver? |
+| :--- | :---: | :---: | :--- |
+| Wi-Fi | ❌ | ✓ | Hardware-only |
+| Ethernet | ❌ | ❌ | Hardware-only |
+| Duplex automático | ❌ | ❌ | Hardware-only (oferecer duplex manual via prompt UI) |
+| Resolução máx | 600×600 | 2400×600 (HQ1200B) | Hardware-limited |
+| Toner save | ✓ | ✓ | `@PJL SET ECONOMODE=ON` |
+| Sleep configurável | ✓ | ✓ | `@PJL SET AUTOSLEEP=N` |
+| Cópias firmware | ✓ | ✓ | `@PJL SET COPY=N` |
+
+## Comandos PJL aceitos (extraídos de `rawtobr3` Brother oficial)
+
+Lista canônica obtida via `strings exemplos/rpm/lpd/x86_64/rawtobr3`. Driver
+deve emitir o subset relevante para HL-L1222 (sem duplex/wi-fi/output bins
+físicos extras):
+
+```
+@PJL JOB NAME="..."
+@PJL SET JOBNAME="..."
+@PJL SET LOGINUSER=...
+@PJL SET COPY=1..5
+@PJL SET RESOLUTION = 300|600
+@PJL SET PAPER = (A4|LETTER|LEGAL|EXECUTIVE|A5|B5|FOLIO|...)
+@PJL SET MEDIATYPE = (REGULAR|THIN|THICK|THICK2|RECYCLED|ENVELOPES|ENVTHIN|ENVTHICK)
+@PJL SET SOURCETRAY = (AUTO|TRAY1|MPTRAY|MANUAL)
+@PJL SET ECONOMODE = OFF|ON
+@PJL SET HQMMODE = OFF|ON              ; high-quality mode (dithering 1200x600)
+@PJL SET RAS1200MODE = OFF|ON|TRUE     ; raster 1200dpi simulado
+@PJL SET PAPERFEEDSPEED = FULL|HALF    ; papel pesado pede HALF
+@PJL SET RIGHTMARGIN = N
+@PJL SET PAGEPROTECT = AUTO
+@PJL SET AUTOSLEEP = N
+@PJL SET TIMEOUTSLEEP = N
+@PJL SET HOLD = STORE                  ; secure print (firmware-dependent)
+@PJL SET HOLDKEY = NNNN
+@PJL SET HOLDTYPE = PRIVATE
+@PJL SET REPRINT = OFF
+@PJL SET STRINGCODESET = UTF8
+@PJL SET PAGEPROTECT = AUTO
+@PJL JOBSETTINGLOG DRIVER = "..."
+@PJL PRINTLOG ITEM = N,...
+@PJL ENTER LANGUAGE = PCL
+@PJL EOJ NAME="..."
+```
+
+PCL/raster macros internos do binário que valem investigar quando otimizar:
+
+- `PCLCompressMode9` — modo de compressão PCL alternativo ao byte-pair RLE
+  simples; adaptive/delta row compression. Reduz bytes USB 15-30% típico.
+- `PCLStartGraphics`/`PCLEndGraphics` — delimita raster por página.
+- `PCLSetUnitOfMeasure600` — fixa unidade quando resolução = 600.
+- `PCLSetMargins`/`PCLSetTopMargins` — margens hardware.
+- `PCLTransRasterCombine` — combina raster com translucent mode (para
+  watermarks).
+
+## Status conhecido com drivers open-source de terceiros
+
+- **brlaser** (https://github.com/pdewacht/brlaser) NÃO suporta HL-L1222.
+  Issue documentada: LED pisca laranja, nada imprime. Discrepância de
+  protocolo entre L1222 e os modelos suportados (HL-1110/1112/1202/etc).
+  A `flags1=0000000000000500` em `exemplos/rpm/inf/brHLL1222func` codifica
+  particularidades do firmware L1222 que brlaser não envia.
+
+- **HL-1202** (modelo anterior) funciona com brlaser; bom referencial mas
+  não substitui driver L1222-específico.
