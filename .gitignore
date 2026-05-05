@@ -1,5 +1,6 @@
 # Build directories
 build/
+build-*/
 bin/
 out/
 
@@ -32,3 +33,6 @@ TESTES.md
 CONTRACT.md
 AUDITORIAS.md
 AGILE.md
+
+# Vendored Forgejo runner (tem .git/ próprio — submódulo se for versionar)
+runner/
