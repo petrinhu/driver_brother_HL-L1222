@@ -170,7 +170,7 @@
 | | | | | | | | |
 | 8.3.4 | Tarefa | A8-04: Refatorar widgets Qt all-inline para par `.hpp`/`.cpp` quando crescerem (regra 50 LOC). | Baixa | E7 | Média | ✅ Concluído | — |
 | | | | | | | | |
-| 8.3.5 | Tarefa | A9-3.2: Substituir `AuditLogger` por logger estruturado (spdlog ou wrapper com níveis + rotação). | Baixa | 8.2.5 | Média | ✅ Concluído | — |
+| 8.3.5 | Tarefa | A9-3.2: Substituir `AuditLogger` por logger estruturado (spdlog ou wrapper com níveis + rotação). | Baixa | 8.2.5 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | **E11** | **ÉPICO** | **Comandos PJL avançados — paridade com `rawtobr3` Brother** | Alta | E2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -206,7 +206,7 @@
 | | | | | | | | |
 | 13.1 | História | Como dev, quero spec byte-exata do Mode 9 antes de implementar. | Crítica | E13 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ✅ Concluído | — |
+| 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -226,9 +226,9 @@
 | | | | | | | | |
 | 20.1 | História | Como dev, quero `Mode9Decoder` (inverso do encoder) para validação sem hardware. | Alta | 13.2.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 20.1.1 | Tarefa | `src/infra/encoders/Mode9Codec.{hpp,cpp}` (encoder + decoder em uma classe estática) que aplica comandos sobre seed e devolve linha reconstruída. Decoder aceita `expected_length` para casos com seed vazio. | Alta | 20.1 | Média | ✅ Concluído | — |
+| 20.1.1 | Tarefa | `src/infra/encoders/Mode9Codec.{hpp,cpp}` (encoder + decoder em uma classe estática) que aplica comandos sobre seed e devolve linha reconstruída. Decoder aceita `expected_length` para casos com seed vazio. | Alta | 20.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 20.1.2 | Tarefa | Property test em `tests/unit/test_mode9.cpp`: para qualquer source/seed válidos, `decode(encode(source, seed), seed, len) == source`. 11 casos: vazio, idêntico, sólido, alternado, gradiente, overflow offset/count, seed curto, primeira linha vazia, 200 trials random. **Todos passam**. | Crítica | 20.1.1 | Média | ✅ Concluído | — |
+| 20.1.2 | Tarefa | Property test em `tests/unit/test_mode9.cpp`: para qualquer source/seed válidos, `decode(encode(source, seed), seed, len) == source`. 11 casos: vazio, idêntico, sólido, alternado, gradiente, overflow offset/count, seed curto, primeira linha vazia, 200 trials random. **Todos passam**. | Crítica | 20.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 20.1.3 | Tarefa | Benchmark vs `BrotherL1222Encoder` RLE atual em fixtures comuns: medir taxa compressão. Documentar resultado em `docs/research/mode9_benchmark.md`. | Alta | 20.1.2 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -254,7 +254,7 @@
 | | | | | | | | |
 | 16.1 | História | Como dev, quero catálogo de opcodes PML conhecidos. | Média | 16.0 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado: PML é wrapper SNMP MIB com OID flags (Brother enterprise OID `1.3.6.1.4.1.2435.*`). Documentado em `docs/research/protocol_brother_full.md` §4. | Média | 16.1 | Média | ✅ Concluído | — |
+| 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado: PML é wrapper SNMP MIB com OID flags (Brother enterprise OID `1.3.6.1.4.1.2435.*`). Documentado em `docs/research/protocol_brother_full.md` §4. | Média | 16.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 16.1.2 | Tarefa | Captura USB durante operações administrativas do BRAdmin Pro 4 em VM Windows; correlacionar pacotes PML enviados com mudanças no painel da impressora. | Baixa | 16.1.1 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -264,7 +264,7 @@
 | | | | | | | | |
 | 18.1 | História | Como dev, quero MIB Brother oficial pra mapear OIDs em nomes legíveis. | Média | 18.0 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/BROTHER-MIB.txt` (12k linhas, 278KB, 2009-2011 © Brother Industries via richb-intermapper/MIBViewerProbes). Cobre brToner1-4Low, brPrintPages, brJamPlace, brLCDString1-5 + 1000+ OBJECT-TYPEs. | Média | 18.1 | Fácil | ✅ Concluído | — |
+| 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/BROTHER-MIB.txt` (12k linhas, 278KB, 2009-2011 © Brother Industries via richb-intermapper/MIBViewerProbes). Cobre brToner1-4Low, brPrintPages, brJamPlace, brLCDString1-5 + 1000+ OBJECT-TYPEs. | Média | 18.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 18.1.2 | Tarefa | Reescrever `BackchannelReader` (E14.1.1) para usar `snmpwalk`/`snmpget` direto via PJL DMINFO wrapper, expondo OIDs nominados (ex: `printerSupplyLevel.1`) em vez de hex bruto. | Média | 18.1.1, 14.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |

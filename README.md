@@ -9,10 +9,36 @@ Driver nativo de alta performance para a impressora Brother HL-L1222, escrito em
 
 ## Funcionalidades
 - **Core de Compressão:** Algoritmo RLE implementado em C++20 com suporte a PJL headers.
+- **Mode 9 / BrMode1030:** Encoder + decoder delta-row, alternativa ao RLE com redução típica de 15-30% no volume USB.
 - **Daemon de Impressão:** Processamento eficiente via streaming de dados.
-- **Auditoria:** Logs persistentes em formato JSON.
+- **Auditoria:** `StructuredLogger` com timestamp ISO 8601 UTC, JSON escape correto, rotação por tamanho.
 - **Telemetria:** Monitoramento em tempo real via Unix Sockets.
 - **GUI:** Interface Qt6 para gerenciamento de fila e logs.
+
+---
+
+## Documentação
+
+Hub central; cada documento é autossuficiente.
+
+### Engenharia
+- [`CONTRACT.md`](CONTRACT.md): contrato de engenharia (RFC 2119).
+- [`TESTES.md`](TESTES.md): procedimentos de teste e auditoria.
+- [`AGILE.md`](AGILE.md): metodologia, sprints, DoD.
+- [`AUDITORIAS.md`](AUDITORIAS.md): checklists A1 a A10.
+- [`DEPLOY_CHECKLIST.md`](DEPLOY_CHECKLIST.md): gating de mudanças irreversíveis.
+- [`TODO.md`](TODO.md): backlog (épicos, histórias, tarefas).
+
+### Hardware e protocolo (engenharia reversa)
+- [`docs/HARDWARE_SPEC.md`](docs/HARDWARE_SPEC.md): especificações da impressora, comandos PJL Brother BR*, comparativo HL-L1222 vs HL-1222WE.
+- [`docs/research/protocol_brother_full.md`](docs/research/protocol_brother_full.md): protocolo Brother completo (60+ comandos PJL, BRCUSTOMMODE/BRCM0001, PML como wrapper SNMP MIB, 200+ enums Brooklyn).
+- [`docs/research/mode9_decompiled.md`](docs/research/mode9_decompiled.md): spec byte-exata da compressão PCL Mode 9 (BrMode1030), decompilada de `ADKCore.dll`.
+- [`docs/research/mibs/BROTHER-MIB.txt`](docs/research/mibs/BROTHER-MIB.txt): MIB SNMP oficial Brother (1000+ OBJECT-TYPEs).
+- [`docs/research/protocol_mapping.md`](docs/research/protocol_mapping.md): mapeamento inicial dos dumps capturados (E1).
+- [`docs/research/ghidra/`](docs/research/ghidra/): excerpts de decompilação Ghidra de DLLs nativas Brother.
+
+### Auditorias (A1 a A10 concluídas)
+- [`docs/auditoria/`](docs/auditoria/): relatórios A1 a A10, mais relatório consolidado A10.
 
 ---
 
