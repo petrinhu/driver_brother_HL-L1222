@@ -1,0 +1,8 @@
+[allowlist]
+description = "Falsos positivos: exemplos de documentação"
+paths = [
+    '''CONTRACT\.md''',
+]
+regexes = [
+    '''sk-live-abc123xyz789''',
+]
