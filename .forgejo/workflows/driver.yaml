@@ -67,7 +67,6 @@ jobs:
           echo "Coverage report → build-cov/coverage-lcov/index.html"
 
       - name: Fuzz Smoke (T3 — libFuzzer 60s)
-        continue-on-error: true
         run: |
           dnf5 install -y clang compiler-rt file
           mkdir -p build-fuzz && cd build-fuzz
@@ -79,31 +78,33 @@ jobs:
           # codeberg-small com OOM intermitente; continue-on-error
           # mantém o smoke como informativo, sem bloquear merge.
           export UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1"
-          set +e
+          rc=0
           ./encoder_fuzz /tmp/fuzz-corpus \
             -max_total_time=60 \
             -rss_limit_mb=256 \
             -max_len=1024 \
             -timeout=10 \
-            -print_final_stats=1
-          rc=$?
-          set -e
+            -print_final_stats=1 || rc=$?
           echo "FUZZ_EXIT_CODE=$rc"
-          # Bug real (crash/leak/UB) cria artifact no corpus → falha.
-          # OOM puro (oom-*) é runner-bound, mantém step verde.
-          for f in /tmp/fuzz-corpus/crash-* /tmp/fuzz-corpus/leak-* \
-                   /tmp/fuzz-corpus/timeout-* build-fuzz/crash-* \
-                   build-fuzz/leak-* build-fuzz/timeout-*; do
-            [ -f "$f" ] || continue
-            echo "::error::Bug real detectado: $f"
-            file "$f"
-            od -An -tx1 -w16 "$f" | head -10
+          # Bug real (crash/leak/UB) cria artifact no cwd (build-fuzz)
+          # ou no corpus → falha. oom-* é runner-bound; não falha.
+          shopt -s nullglob
+          bug_artifacts=( crash-* leak-* timeout-* /tmp/fuzz-corpus/crash-*
+                          /tmp/fuzz-corpus/leak-* /tmp/fuzz-corpus/timeout-* )
+          shopt -u nullglob
+          if [ "${#bug_artifacts[@]}" -gt 0 ]; then
+            echo "::error::Bug real detectado pelo fuzz:"
+            for f in "${bug_artifacts[@]}"; do
+              echo "--- $f ---"
+              file "$f"
+              od -An -tx1 -w16 "$f" | head -10
+            done
             exit 1
-          done
+          fi
           if [ "$rc" -eq 0 ]; then
-            echo "Fuzz OK"
+            echo "Fuzz OK (60s sem crash)"
           else
-            echo "::warning::Fuzz exit=$rc sem artifact de crash (provável OOM/runner)."
+            echo "::warning::Fuzz exit=$rc sem artifact (OOM/runner-bound, ignorado)."
           fi
 
       - name: Secrets Scan (T8)
