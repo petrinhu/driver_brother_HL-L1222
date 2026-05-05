@@ -226,9 +226,9 @@
 | | | | | | | | |
 | 20.1 | História | Como dev, quero `Mode9Decoder` (inverso do encoder) para validação sem hardware. | Alta | 13.2.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 20.1.1 | Tarefa | `src/infra/encoders/Mode9Decoder.{hpp,cpp}` que aplica comandos sobre seed e devolve linha reconstruída. | Alta | 20.1 | Média | ⏳ Pendente | — |
+| 20.1.1 | Tarefa | `src/infra/encoders/Mode9Codec.{hpp,cpp}` (encoder + decoder em uma classe estática) que aplica comandos sobre seed e devolve linha reconstruída. Decoder aceita `expected_length` para casos com seed vazio. | Alta | 20.1 | Média | ✅ Concluído | — |
 | | | | | | | | |
-| 20.1.2 | Tarefa | Property test: para qualquer source/seed válidos, `decode(encode(source, seed), seed) == source`. Cobertura: linha vazia, sólido, alternado, gradiente, ruído. | Crítica | 20.1.1 | Média | ⏳ Pendente | — |
+| 20.1.2 | Tarefa | Property test em `tests/unit/test_mode9.cpp`: para qualquer source/seed válidos, `decode(encode(source, seed), seed, len) == source`. 11 casos: vazio, idêntico, sólido, alternado, gradiente, overflow offset/count, seed curto, primeira linha vazia, 200 trials random. **Todos passam**. | Crítica | 20.1.1 | Média | ✅ Concluído | — |
 | | | | | | | | |
 | 20.1.3 | Tarefa | Benchmark vs `BrotherL1222Encoder` RLE atual em fixtures comuns: medir taxa compressão. Documentar resultado em `docs/research/mode9_benchmark.md`. | Alta | 20.1.2 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -264,7 +264,7 @@
 | | | | | | | | |
 | 18.1 | História | Como dev, quero MIB Brother oficial pra mapear OIDs em nomes legíveis. | Média | 18.0 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/`. | Média | 18.1 | Fácil | ⏳ Pendente | — |
+| 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/BROTHER-MIB.txt` (12k linhas, 278KB, 2009-2011 © Brother Industries via richb-intermapper/MIBViewerProbes). Cobre brToner1-4Low, brPrintPages, brJamPlace, brLCDString1-5 + 1000+ OBJECT-TYPEs. | Média | 18.1 | Fácil | ✅ Concluído | — |
 | | | | | | | | |
 | 18.1.2 | Tarefa | Reescrever `BackchannelReader` (E14.1.1) para usar `snmpwalk`/`snmpget` direto via PJL DMINFO wrapper, expondo OIDs nominados (ex: `printerSupplyLevel.1`) em vez de hex bruto. | Média | 18.1.1, 14.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -368,4 +368,4 @@
 | | | | | | | | |
 | 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. | Baixa | 19.1 | Difícil | ⏳ Pendente | — |
+| 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. **BLOQUEADO**: Crypto.dll não está empacotado em BRAdmin Pro 4 nem no firmware installer; é P/Invoke target externo (provavelmente baixado runtime ou parte de outro pacote Brother). Pipeline Ghidra validado em `BrMuSNMP.dll` (180KB, x86, decompile excerpt em `docs/research/ghidra/BrMuSNMP_decompile_excerpt.txt`). | Baixa | 19.1 | Difícil | 🟡 Parcial | — |

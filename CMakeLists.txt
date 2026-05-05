@@ -65,6 +65,12 @@ add_executable(test_logger
 )
 target_link_libraries(test_logger PRIVATE GTest::gtest_main Domain)
 
+add_executable(test_mode9
+    tests/unit/test_mode9.cpp
+    src/infra/encoders/Mode9Codec.cpp
+)
+target_link_libraries(test_mode9 PRIVATE GTest::gtest_main Domain)
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)
