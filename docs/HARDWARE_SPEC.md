@@ -157,3 +157,85 @@ PCL/raster macros internos do binário que valem investigar quando otimizar:
 
 - **HL-1202** (modelo anterior) funciona com brlaser; bom referencial mas
   não substitui driver L1222-específico.
+
+## Comandos PJL Brother proprietários (BR*)
+
+Extraídos de `exemplos/win/brmain/BRAdmin.PF.dll` (BRAdmin Pro 4) e
+`exemplos/win/brmain/FirmwareUpdater.exe` (.PDB com símbolos completos).
+Estes comandos têm **resposta via canal USB inverso** — são a chave do
+backchannel necessário para E10 (anti-trave).
+
+### Status / Info / Identidade
+
+```
+@PJL INFO STATUS                      ← READY/BUSY/BUFFER FULL/PAPER OUT/...
+@PJL INFO BRFIRMWARE                  ← versão firmware
+@PJL INFO BRMODELINFO                 ← descrição modelo
+@PJL INFO ALLSSW                      ← features ativas
+@PJL INFO ALLSSWCAPABILITY            ← features disponíveis
+@PJL DINQUIRE BRMODELCODE             ← model code numérico
+@PJL DINQUIRE SERIALNUMPRN            ← número de série
+@PJL DINQUIRE MACADDRESSBR            ← MAC ethernet (n/a no L1222)
+@PJL DINQUIRE WMACADDRESSBR           ← MAC wifi (n/a no L1222)
+@PJL DINQUIRE CHALLENGE               ← desafio cripto (auth)
+@PJL DINQUIRE DEVICEVALIDATIONID
+@PJL DINQUIRE CLOUDMODELNAME
+@PJL DINQUIRE LSACTIVATIONENABLE
+@PJL DINQUIRE LSACTIVATIONVERSION
+```
+
+### Counters / Manutenção (consulta `@PJL INFO BRINFO*`)
+
+```
+BRINFOCOUNTER          ← total de páginas impressas
+BRINFOCOVERAGE         ← % cobertura toner agregada
+BRINFOCOVERAGEDETAIL   ← cobertura por job
+BRINFOFINISHINGCOUNT   ← jobs finalizados
+BRINFOJAMCOUNT         ← número de jams totais
+BRINFOMAINTENANCE      ← alertas de manutenção
+BRINFOMAINTENANCE2     ← alertas adicionais
+BRINFONEXTCARE         ← próxima troca recomendada
+BRINFOREPLACECOUNT     ← trocas de toner/cilindro feitas
+```
+
+### Notificação push (sem polling)
+
+```
+@PJL DEFAULT NOTIFYBRDEVSTATUS=ON     ← push de mudança de status
+@PJL DEFAULT NOTIFYBRMAINTENANCE=ON   ← push de alertas de manutenção
+```
+
+Combinado com o backchannel USB Bulk IN, esses dois comandos eliminam a
+necessidade de polling para detectar buffer cheio / paper jam / paper out.
+
+### Controle remoto
+
+```
+@PJL EXECUTE MFCREBOOT                ← reboot da impressora
+```
+
+### Firmware update (FirmwareUpdater.exe)
+
+```
+@PJL INFO BRFIRMCHECK
+@PJL INFO BRFIRMREADY
+@PJL INFO BRFIRMSTART
+@PJL SET BRFIRMMEMVER="..."
+```
+
+Fluxo: BRMODELCODE → BRFIRMCHECK → se compatível → BRFIRMREADY → BRFIRMSTART
+→ stream do binário → BRFIRMMEMVER. Sequência precisa ser exata; firmware
+errado pode "brickar" o dispositivo. Não implementar até teste em modelo
+sacrificável.
+
+### Notas importantes
+
+- `URL_PJL_PORT` em BRAdmin.PF.dll sugere TCP framing (porta 54921 mencionada
+  em literatura). L1222 USB-only não usa, mas mesmo wrapping de pacote PJL
+  pode aplicar via Bulk OUT/IN.
+- `Recrypt_PJL` em BRAdmin sugere cripto opcional em payloads (related a
+  CHALLENGE). Provavelmente exigido só para operações administrativas
+  (firmware update, serial change, etc) — não para print jobs.
+- `brlm04a.dll` (~2 MB) em `setup/Install/` do firmware installer é o
+  Brother Printer Language Module 04 — encoder oficial. Análise futura
+  pode revelar layout exato do `PCLCompressMode9` e do RLE.
