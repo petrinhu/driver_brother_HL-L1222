@@ -181,6 +181,7 @@ if(ENABLE_COVERAGE AND LCOV_EXE AND GENHTML_EXE)
         COMMAND ${LCOV_EXE} --zerocounters --directory ${CMAKE_BINARY_DIR}
         COMMAND ./test_encoder
         COMMAND ./test_print_daemon
+        COMMAND ./test_logger
         COMMAND ${LCOV_EXE} --capture --directory ${CMAKE_BINARY_DIR}
             --output-file ${CMAKE_BINARY_DIR}/coverage.info
             --no-external

@@ -3,6 +3,10 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
   build-and-test:
@@ -33,23 +37,32 @@ jobs:
         run: |
           ./build/test_encoder
           ./build/test_print_daemon
+          ./build/test_logger
           python3 tests/integration/test_driver_tdd.py
-          python3 tests/sandbox/conformity_test.py
+          if [ -f data/raw/captured/original.bin ]; then
+            python3 tests/sandbox/conformity_test.py
+          else
+            echo "::warning::Sandbox de conformidade pulado (data/raw/captured/original.bin ausente)"
+          fi
 
       - name: Sanitized Build + Tests (T4 — ASan/UBSan)
         run: |
           dnf5 install -y libasan libubsan
           mkdir -p build-san && cd build-san
           cmake .. -GNinja -DCMAKE_BUILD_TYPE=Sanitize
-          cmake --build . --target test_encoder
-          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ./test_encoder
+          cmake --build . --target test_encoder test_print_daemon test_logger
+          export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
+          export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+          ./test_encoder
+          ./test_print_daemon
+          ./test_logger
 
       - name: Coverage Report (A6 / T1 — lcov)
         run: |
           dnf5 install -y lcov
           mkdir -p build-cov && cd build-cov
           cmake .. -GNinja -DENABLE_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug
-          cmake --build . --target test_encoder
+          cmake --build . --target test_encoder test_print_daemon test_logger
           cmake --build . --target coverage-lcov
           echo "Coverage report → build-cov/coverage-lcov/index.html"
 
