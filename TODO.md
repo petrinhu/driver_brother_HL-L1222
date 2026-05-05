@@ -159,6 +159,6 @@
 | | | | | | | | |
 | 8.3.3 | Tarefa | A4-14: Marcar `TelemetryServer::broadcast` como `const` (mover `last_client_` para `mutable`). | Baixa | E7 | Fácil | ✅ Concluído | — |
 | | | | | | | | |
-| 8.3.4 | Tarefa | A8-04: Refatorar widgets Qt all-inline para par `.hpp`/`.cpp` quando crescerem (regra 50 LOC). | Baixa | E7 | Média | 💡 Decisão tomada | — |
+| 8.3.4 | Tarefa | A8-04: Refatorar widgets Qt all-inline para par `.hpp`/`.cpp` quando crescerem (regra 50 LOC). | Baixa | E7 | Média | ✅ Concluído | — |
 | | | | | | | | |
 | 8.3.5 | Tarefa | A9-3.2: Substituir `AuditLogger` por logger estruturado (spdlog ou wrapper com níveis + rotação). | Baixa | 8.2.5 | Média | ✅ Concluído | — |

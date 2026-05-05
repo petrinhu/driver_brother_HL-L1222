@@ -91,6 +91,7 @@ add_executable(brhll1222gui
     src/gui/MainWindow.hpp
     src/gui/TelemetryClient.hpp
     src/gui/LogViewerWidget.hpp
+    src/gui/LogViewerWidget.cpp
     src/gui/PrintQueueModel.hpp
     ${GUI_RESOURCES}
 )
