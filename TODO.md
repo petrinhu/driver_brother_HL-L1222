@@ -157,7 +157,7 @@
 | | | | | | | | |
 | 8.3.2 | Tarefa | A4-12: `noexcept` explícito em destrutores (`~TelemetryServer() noexcept`). | Baixa | E7 | Fácil | ✅ Concluído | — |
 | | | | | | | | |
-| 8.3.3 | Tarefa | A4-14: Marcar `TelemetryServer::broadcast` como `const` (mover `last_client_` para `mutable`). | Baixa | E7 | Fácil | 💡 Decisão tomada | — |
+| 8.3.3 | Tarefa | A4-14: Marcar `TelemetryServer::broadcast` como `const` (mover `last_client_` para `mutable`). | Baixa | E7 | Fácil | ✅ Concluído | — |
 | | | | | | | | |
 | 8.3.4 | Tarefa | A8-04: Refatorar widgets Qt all-inline para par `.hpp`/`.cpp` quando crescerem (regra 50 LOC). | Baixa | E7 | Média | 💡 Decisão tomada | — |
 | | | | | | | | |

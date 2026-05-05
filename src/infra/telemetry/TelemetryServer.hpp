@@ -16,7 +16,7 @@ public:
     TelemetryServer& operator=(TelemetryServer&&) = delete;
 
     void start() override;
-    void broadcast(const std::string& message) override;
+    void broadcast(const std::string& message) const override;
     [[nodiscard]] bool is_running() const;
 
 private:

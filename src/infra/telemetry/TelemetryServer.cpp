@@ -79,7 +79,7 @@ void TelemetryServer::start() {
     }).detach();
 }
 
-void TelemetryServer::broadcast(const std::string& message) {
+void TelemetryServer::broadcast(const std::string& message) const {
     if (impl_->last_client != -1) {
         send(impl_->last_client, message.c_str(), message.size(), 0);
     }

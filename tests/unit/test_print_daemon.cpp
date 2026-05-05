@@ -34,12 +34,12 @@ public:
 class FakeTelemetry : public ITelemetry {
 public:
     void start() override { started = true; }
-    void broadcast(const std::string& message) override {
+    void broadcast(const std::string& message) const override {
         messages.push_back(message);
     }
 
     bool started = false;
-    std::vector<std::string> messages;
+    mutable std::vector<std::string> messages;
 };
 
 class FakeGateway : public CupsGateway {
