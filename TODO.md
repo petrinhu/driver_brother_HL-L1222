@@ -318,9 +318,9 @@
 | | | | | | | | |
 | 14.1 | História | Como dev, quero `BackchannelReader` que lê e parseia respostas PJL via Bulk IN. | Alta | E10 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 14.1.1 | Tarefa | `src/infra/usb/BackchannelReader.{hpp,cpp}`: poll non-blocking de `/dev/usb/lp0` (read-side), tokenizer linha-a-linha, parser de respostas `@PJL ...` em struct tipada. | Alta | 14.0 | Difícil | ⏳ Pendente | — |
+| 14.1.1 | Tarefa | `src/infra/usb/BackchannelReader.{hpp,cpp}`: poll non-blocking de `/dev/usb/lp0`, send_query/drain/poll API, callback-driven. **CONCLUÍDO**: live-test em hardware retornou `PAGECOUNT=7900`, `INFO STATUS CODE=40000 SLEEP ONLINE=TRUE`. 3 unit tests + smoke binary. | Alta | 14.0 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 14.1.2 | Tarefa | `PjlResponseParser`: extrai chave/valor de respostas como `@PJL INFO STATUS\r\nCODE=10001 DISPLAY="Ready"\r\n`. Tests com fixtures sintéticas. | Alta | 14.1.1 | Média | ⏳ Pendente | — |
+| 14.1.2 | Tarefa | `PjlResponseParser`: extrai chave/valor de respostas. **CONCLUÍDO**: 10 testes (vazio, whitespace, INFO STATUS, multi-response separado por \f, INFO ID, INFO BRFIRMWARE, DINQUIRE, LF-without-CR, stray noise, USTATUS event). | Alta | 14.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 14.2 | História | Como ops, quero CLI/GUI mostrando status real-time (toner, drum, papel, jams). | Alta | 14.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
