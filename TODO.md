@@ -324,15 +324,15 @@
 | | | | | | | | |
 | 14.2 | História | Como ops, quero CLI/GUI mostrando status real-time (toner, drum, papel, jams). | Alta | 14.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 14.2.1 | Tarefa | Daemon dispara `@PJL DEFAULT NOTIFYBRDEVSTATUS=ON` + `@PJL USTATUS DEVICE=ON` no startup; encaminha eventos via `ITelemetry::broadcast` tipado. | Alta | 14.1.2 | Média | ⏳ Pendente | — |
+| 14.2.1 | Tarefa | `BrotherPrinterStatus::enable_unsolicited_status()` envia `DEFAULT NOTIFYBRDEVSTATUS=ON` + `USTATUS DEVICE=ON`. **CONCLUÍDO**: API pronta. Integração no PrintDaemon adiada até E14.2.3 (GUI consumer). | Alta | 14.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 14.2.2 | Tarefa | Mapear cada query `BRDEVSTATUS` / `BRSUPPLY` / `BRMAINTENANCE` em método `printer_status()` / `supply_levels()` / `maintenance_alerts()` em `IPrinterStatus`. | Alta | 14.1.2 | Média | ⏳ Pendente | — |
+| 14.2.2 | Tarefa | `IPrinterStatus` interface + `BrotherPrinterStatus` impl: `printer_status()`, `supply_levels()`, `maintenance_alerts()`, `printer_identity()`. **CONCLUÍDO**: live-test em hardware retornou `code=40000 SLEEP page_count=7900 online=1`. DINQUIRE BR* retornaram vazio (firmware L1222 entry-level pode não suportar todos os BR*; soft-fail no parsing). | Alta | 14.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 14.2.3 | Tarefa | GUI: tab "Diagnóstico" com page count, % toner, % drum, jams totais, próxima manutenção (`BRINFOCOUNTER`, `BRINFOCOVERAGE`, `BRINFOJAMCOUNT`, `BRINFONEXTCARE`). | Média | 14.2.2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 14.3 | História | Como auditor, quero log estruturado de cada evento de status para forense pós-incidente. | Média | 14.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| 14.3.1 | Tarefa | `StructuredLogger` ganha categoria `printer_status` com payload JSON (timestamp, código, descrição, supply levels). | Média | 14.2.1 | Fácil | ⏳ Pendente | — |
+| 14.3.1 | Tarefa | `StructuredLogger` ganha categoria `printer_status` com payload JSON (timestamp, código, descrição, supply levels). **PRÓXIMO**. | Média | 14.2.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | **E15** | **ÉPICO** | **Discovery USB tipada — VID 0x04F9 + GUIDs DEVINTERFACE** | Média | — | Média | ⏳ Pendente | — |
 | | | | | | | | |

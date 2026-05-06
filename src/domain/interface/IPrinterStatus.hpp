@@ -1,0 +1,24 @@
+#ifndef I_PRINTER_STATUS_HPP
+#define I_PRINTER_STATUS_HPP
+
+#include "../entities/PrinterStatus.hpp"
+
+// Interface de leitura tipada de status da impressora. Implementação
+// canônica usa BackchannelReader + PjlResponseParser para consultar
+// queries PJL e mapear os fields nas structs.
+class IPrinterStatus {
+public:
+    IPrinterStatus() = default;
+    virtual ~IPrinterStatus() = default;
+    IPrinterStatus(const IPrinterStatus&) = delete;
+    IPrinterStatus& operator=(const IPrinterStatus&) = delete;
+    IPrinterStatus(IPrinterStatus&&) = delete;
+    IPrinterStatus& operator=(IPrinterStatus&&) = delete;
+
+    [[nodiscard]] virtual StatusInfo printer_status() = 0;
+    [[nodiscard]] virtual SupplyLevels supply_levels() = 0;
+    [[nodiscard]] virtual MaintenanceAlerts maintenance_alerts() = 0;
+    [[nodiscard]] virtual PrinterIdentity printer_identity() = 0;
+};
+
+#endif  // I_PRINTER_STATUS_HPP

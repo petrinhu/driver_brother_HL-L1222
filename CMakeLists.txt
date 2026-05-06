@@ -107,6 +107,14 @@ add_executable(test_backchannel_reader
 )
 target_link_libraries(test_backchannel_reader PRIVATE GTest::gtest_main Domain)
 
+add_executable(test_printer_status
+    tests/unit/test_printer_status.cpp
+    src/infra/usb/BrotherPrinterStatus.cpp
+    src/infra/usb/BackchannelReader.cpp
+    src/infra/usb/PjlResponseParser.cpp
+)
+target_link_libraries(test_printer_status PRIVATE GTest::gtest_main Domain)
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)
