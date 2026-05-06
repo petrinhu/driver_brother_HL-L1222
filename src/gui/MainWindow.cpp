@@ -53,7 +53,11 @@ private:
         if (status_) return;
         reader_ = std::make_unique<BackchannelReader>(device_path_);
         if (reader_->is_open()) {
-            status_ = std::make_unique<BrotherPrinterStatus>(*reader_);
+            // Query roda em thread worker (StatusTab usa QThread::create).
+            // Timeout 4s tolera printer em SLEEP que demora warm-up
+            // antes de responder a primeira query.
+            status_ = std::make_unique<BrotherPrinterStatus>(
+                *reader_, std::chrono::milliseconds(4000));
         }
     }
 

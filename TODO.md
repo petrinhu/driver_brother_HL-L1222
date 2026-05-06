@@ -405,3 +405,13 @@
 | CLEANUP.2 | Tarefa | Apagar/restaurar `/etc/modprobe.d/blacklist-usblp.conf` se foi alterado, manter o blacklist padrão Fedora. Driver final acessa o printer via libusb, não via `/dev/usb/lpN`. | Média | — | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | CLEANUP.3 | Tarefa | Auditar `~/.bash_history` e remover qualquer comando `chmod 666 /dev/usb/lp0` ou `dd of=/dev/usb/lp0` deixado durante testes manuais (não é segredo, mas evita confusão futura). | Baixa | — | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| **GUI-LEDS-LIVE** | **BUG** | **LEDs `StatusTab` ficam cinza durante print real (não refletem estado vivo)** | Média | — | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| GUI-LEDS.0 | Contexto | Spec: LED verde fixo=READY, verde piscando=WARMING/PRINTING, ambos cinza=SLEEP, laranja piscando=offline/warning, laranja fixo=erro fatal. Implementação atual: query async via QThread + IPrinterStatus a cada 5s. Sintoma observado em print real (2026-05-06): durante WARMING UP/PRINTING os LEDs permanecem em estado Off (cinza), não verde piscando. Hipóteses: (a) BackchannelReader durante print job concorrente não consegue ler IN bulk (CUPS backend lockou /dev/usb/lpN para WRITE exclusivo, daí IN também bloqueia); (b) printer não responde queries durante PRINTING ativo; (c) LazyPrinterStatus reabre fd a cada poll e perde state; (d) classify_leds() recebe info.code=0 quando query timeouta e mapa para Off. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| GUI-LEDS.1 | Tarefa | Diagnosticar root-cause: instrumentar refresh com log do code/online/page_count recebido durante print. Se vier code=0 sempre → confirmar hipótese (a) ou (b). Logging via `qDebug()` ou `StructuredLogger.printer_status` capturando timestamps. | Média | GUI-LEDS.0 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| GUI-LEDS.2 | Tarefa | Se for hipótese (a/b): trocar polling por consumir USTATUS push do firmware (E14.2.1 enable_unsolicited_status). Daemon escuta o canal IN continuamente e broadcasta evento; GUI consome via TelemetryServer socket em vez de query. Sem competição com job ativo. | Alta | GUI-LEDS.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| GUI-LEDS.3 | Tarefa | Alternativa: estado "transitório" preservado durante print job — quando BackchannelReader falha N vezes seguidas durante print ativo, LED entra em estado "verde piscando lento" (1 Hz) representando "PRINTING (status pollado em background)" até job terminar. UI nunca volta para Off entre polls. | Média | GUI-LEDS.1 | Média | ⏳ Pendente | — |

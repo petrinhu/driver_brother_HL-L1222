@@ -44,6 +44,7 @@ StatusInfo BrotherPrinterStatus::printer_status() {
     PjlResponse last_pgcount;
 
     reader_.drain();
+
     reader_.on_response([&](const PjlResponse& r) {
         if (r.command == "INFO STATUS" || r.command == "USTATUS DEVICE") {
             last_status = r;

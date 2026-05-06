@@ -3,6 +3,7 @@
 
 #include "../domain/interface/IPrinterStatus.hpp"
 
+#include <QFrame>
 #include <QLabel>
 #include <QProgressBar>
 #include <QPushButton>
@@ -35,6 +36,29 @@ public slots:
 private:
     std::unique_ptr<IPrinterStatus> status_;
     QTimer* timer_;
+    QTimer* blink_timer_;
+    bool blink_phase_ = false;
+
+    // LEDs imitando o painel físico da HL-L1222.
+    QFrame* led_green_;
+    QFrame* led_orange_;
+    QLabel* led_state_lbl_;
+
+    enum class LedState : std::uint8_t {
+        Off, GreenSteady, GreenBlink, OrangeSteady, OrangeBlink, BothDim
+    };
+    LedState led_state_ = LedState::Off;
+    void apply_led_state();
+
+    // Resultado da query async; callback no Qt main thread atualiza UI.
+    struct StatusSnapshot {
+        StatusInfo info;
+        PrinterIdentity identity;
+        SupplyLevels supplies;
+        MaintenanceAlerts alerts;
+    };
+    void apply_snapshot(const StatusSnapshot& s);
+    bool query_in_flight_ = false;
 
     QLabel* code_lbl_;
     QLabel* display_lbl_;
@@ -50,6 +74,8 @@ private:
     QLabel* next_care_lbl_;
     QPushButton* refresh_btn_;
     QPushButton* toggle_poll_btn_;
+
+    LedState classify_leds(const StatusInfo& info) const;
 };
 
 #endif  // STATUS_TAB_HPP

@@ -3,7 +3,9 @@
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QMetaObject>
 #include <QString>
+#include <QThread>
 #include <QVBoxLayout>
 
 #include <utility>
@@ -33,6 +35,10 @@ StatusTab::StatusTab(std::unique_ptr<IPrinterStatus> status,
     : QWidget(parent),
       status_(std::move(status)),
       timer_(new QTimer(this)),
+      blink_timer_(new QTimer(this)),
+      led_green_(new QFrame(this)),
+      led_orange_(new QFrame(this)),
+      led_state_lbl_(new QLabel(QStringLiteral("Off"), this)),
       code_lbl_(new QLabel(QStringLiteral("—"), this)),
       display_lbl_(new QLabel(QStringLiteral("—"), this)),
       online_lbl_(new QLabel(QStringLiteral("—"), this)),
@@ -48,12 +54,52 @@ StatusTab::StatusTab(std::unique_ptr<IPrinterStatus> status,
       refresh_btn_(new QPushButton(tr("Atualizar agora"), this)),
       toggle_poll_btn_(new QPushButton(tr("Pausar polling"), this)) {
 
+    // Painel LEDs imitando o hardware da L1222: Ready (verde) + Status
+    // (laranja). Ambos QFrame redondos via stylesheet; estado mapeado
+    // de StatusInfo.code via classify_leds() em apply_led_state().
+    constexpr int LED_SIZE = 28;
+    led_green_->setFixedSize(LED_SIZE, LED_SIZE);
+    led_orange_->setFixedSize(LED_SIZE, LED_SIZE);
+    led_green_->setFrameShape(QFrame::NoFrame);
+    led_orange_->setFrameShape(QFrame::NoFrame);
+    led_green_->setAutoFillBackground(true);
+    led_orange_->setAutoFillBackground(true);
+
     toner_bar_->setRange(0, 100);
     toner_bar_->setFormat(QStringLiteral("%v%"));
     drum_bar_->setRange(0, 100);
     drum_bar_->setFormat(QStringLiteral("%v%"));
 
     auto* layout = new QVBoxLayout(this);
+
+    // Painel LEDs no topo
+    auto* led_box = new QGroupBox(tr("Painel LEDs (espelha hardware)"), this);
+    auto* led_row = new QHBoxLayout(led_box);
+    auto* green_lbl = new QLabel(tr("Ready (verde):"), this);
+    auto* orange_lbl = new QLabel(tr("Erro (laranja):"), this);
+    led_row->addWidget(green_lbl);
+    led_row->addWidget(led_green_);
+    led_row->addSpacing(20);
+    led_row->addWidget(orange_lbl);
+    led_row->addWidget(led_orange_);
+    led_row->addSpacing(20);
+    led_row->addWidget(led_state_lbl_);
+    led_row->addStretch();
+    auto* demo_btn = new QPushButton(tr("Demo cycle"), this);
+    led_row->addWidget(demo_btn);
+    layout->addWidget(led_box);
+
+    // Demo: cicla pelos 6 estados a cada clique. Pausa polling para
+    // estado persistir (do contrário próximo refresh sobrepõe).
+    connect(demo_btn, &QPushButton::clicked, this, [this]() {
+        if (timer_->isActive()) {
+            timer_->stop();
+            toggle_poll_btn_->setText(tr("Retomar polling"));
+        }
+        led_state_ = static_cast<LedState>(
+            (static_cast<int>(led_state_) + 1) % 6);
+        apply_led_state();
+    });
 
     auto* status_box = new QGroupBox(tr("Status atual"), this);
     auto* status_form = new QFormLayout(status_box);
@@ -95,9 +141,74 @@ StatusTab::StatusTab(std::unique_ptr<IPrinterStatus> status,
         set_polling(!timer_->isActive());
     });
     connect(timer_, &QTimer::timeout, this, &StatusTab::refresh);
+    connect(blink_timer_, &QTimer::timeout, this, [this]() {
+        blink_phase_ = !blink_phase_;
+        apply_led_state();
+    });
 
     timer_->start(poll_interval_ms);
+    blink_timer_->start(500);
     refresh();
+}
+
+StatusTab::LedState StatusTab::classify_leds(const StatusInfo& info) const {
+    if (!info.online && info.code == 0) return LedState::Off;
+    if (!info.online) return LedState::OrangeBlink;
+    if (info.code == 0) return LedState::Off;
+    if (info.code == 10001) return LedState::GreenSteady;
+    if (info.code == 10003 || info.code == 10006) return LedState::GreenBlink;
+    if (info.code == 40000) return LedState::BothDim;
+    if (info.code >= 50000) return LedState::OrangeSteady;
+    if (info.code >= 30000) return LedState::OrangeBlink;
+    return LedState::GreenSteady;
+}
+
+void StatusTab::apply_led_state() {
+    // Cores claramente visíveis em qualquer tema (dark/light).
+    const QString off_color = QStringLiteral("#bbbbbb");      // cinza claro
+    const QString bright_green = QStringLiteral("#22dd22");
+    const QString dim_green = QStringLiteral("#449944");
+    const QString bright_orange = QStringLiteral("#ff8c00");
+    const QString dim_orange = QStringLiteral("#cc6600");
+
+    QString green_color = off_color;
+    QString orange_color = off_color;
+    QString state_text;
+
+    switch (led_state_) {
+        case LedState::Off:
+            state_text = tr("Off (sem sinal)");
+            break;
+        case LedState::GreenSteady:
+            green_color = bright_green;
+            state_text = tr("Ready (verde fixo)");
+            break;
+        case LedState::GreenBlink:
+            green_color = blink_phase_ ? bright_green : dim_green;
+            state_text = tr("Warming/Printing (verde piscando)");
+            break;
+        case LedState::OrangeSteady:
+            orange_color = bright_orange;
+            state_text = tr("Erro fatal (laranja fixo)");
+            break;
+        case LedState::OrangeBlink:
+            orange_color = blink_phase_ ? bright_orange : dim_orange;
+            state_text = tr("Aviso/offline (laranja piscando)");
+            break;
+        case LedState::BothDim:
+            green_color = dim_green;
+            orange_color = dim_orange;
+            state_text = tr("Sleep (ambos atenuados)");
+            break;
+    }
+
+    led_green_->setStyleSheet(QStringLiteral(
+        "background-color: %1; border-radius: 14px; border: 2px solid #222;")
+        .arg(green_color));
+    led_orange_->setStyleSheet(QStringLiteral(
+        "background-color: %1; border-radius: 14px; border: 2px solid #222;")
+        .arg(orange_color));
+    led_state_lbl_->setText(state_text);
 }
 
 StatusTab::~StatusTab() = default;
@@ -112,38 +223,60 @@ void StatusTab::set_polling(bool on) {
     }
 }
 
-void StatusTab::refresh() {
-    if (!status_) return;
-
-    auto info = status_->printer_status();
-    code_lbl_->setText(fmt_code(info.code));
-    display_lbl_->setText(QString::fromStdString(info.display));
-    online_lbl_->setText(info.online ? tr("Sim") : tr("Não"));
-    page_count_lbl_->setText(info.page_count
-        ? QString::number(*info.page_count)
+void StatusTab::apply_snapshot(const StatusSnapshot& s) {
+    led_state_ = classify_leds(s.info);
+    apply_led_state();
+    code_lbl_->setText(fmt_code(s.info.code));
+    display_lbl_->setText(QString::fromStdString(s.info.display));
+    online_lbl_->setText(s.info.online ? tr("Sim") : tr("Não"));
+    page_count_lbl_->setText(s.info.page_count
+        ? QString::number(*s.info.page_count)
         : QStringLiteral("—"));
 
-    auto id = status_->printer_identity();
-    model_lbl_->setText(id.model
-        ? QString::fromStdString(*id.model) : QStringLiteral("—"));
-    serial_lbl_->setText(id.serial
-        ? QString::fromStdString(*id.serial) : QStringLiteral("—"));
+    model_lbl_->setText(s.identity.model
+        ? QString::fromStdString(*s.identity.model) : QStringLiteral("—"));
+    serial_lbl_->setText(s.identity.serial
+        ? QString::fromStdString(*s.identity.serial) : QStringLiteral("—"));
     QString fw;
-    if (id.firmware_id) fw += QString::fromStdString(*id.firmware_id);
-    if (id.firmware_ver) fw += QStringLiteral(" v") + QString::fromStdString(*id.firmware_ver);
-    if (id.model_code) fw += QStringLiteral(" / ") + QString::fromStdString(*id.model_code);
+    if (s.identity.firmware_id) fw += QString::fromStdString(*s.identity.firmware_id);
+    if (s.identity.firmware_ver) fw += QStringLiteral(" v") + QString::fromStdString(*s.identity.firmware_ver);
+    if (s.identity.model_code) fw += QStringLiteral(" / ") + QString::fromStdString(*s.identity.model_code);
     firmware_lbl_->setText(fw.isEmpty() ? QStringLiteral("—") : fw);
 
-    auto sup = status_->supply_levels();
-    toner_bar_->setValue(sup.toner_remaining_pct.value_or(0));
-    drum_bar_->setValue(sup.drum_remaining_pct.value_or(0));
-    coverage_lbl_->setText(sup.coverage_pct
-        ? QString::number(*sup.coverage_pct) + QStringLiteral("%")
+    toner_bar_->setValue(s.supplies.toner_remaining_pct.value_or(0));
+    drum_bar_->setValue(s.supplies.drum_remaining_pct.value_or(0));
+    coverage_lbl_->setText(s.supplies.coverage_pct
+        ? QString::number(*s.supplies.coverage_pct) + QStringLiteral("%")
         : QStringLiteral("—"));
 
-    auto alerts = status_->maintenance_alerts();
-    jam_count_lbl_->setText(alerts.jam_count
-        ? QString::number(*alerts.jam_count) : QStringLiteral("—"));
-    next_care_lbl_->setText(alerts.next_care_pages
-        ? QString::number(*alerts.next_care_pages) : QStringLiteral("—"));
+    jam_count_lbl_->setText(s.alerts.jam_count
+        ? QString::number(*s.alerts.jam_count) : QStringLiteral("—"));
+    next_care_lbl_->setText(s.alerts.next_care_pages
+        ? QString::number(*s.alerts.next_care_pages) : QStringLiteral("—"));
+}
+
+void StatusTab::refresh() {
+    if (!status_ || query_in_flight_) return;
+    query_in_flight_ = true;
+
+    // Roda query em thread worker; resultado entregue ao GUI thread via
+    // QMetaObject::invokeMethod (queued connection). Evita bloquear o
+    // event loop e ser morto pelo compositor Wayland (>5s = abort).
+    auto* worker = QThread::create([this]() {
+        StatusSnapshot snap;
+        try {
+            snap.info = status_->printer_status();
+            snap.identity = status_->printer_identity();
+            snap.supplies = status_->supply_levels();
+            snap.alerts = status_->maintenance_alerts();
+        } catch (...) {
+            // Fields ficam vazios.
+        }
+        QMetaObject::invokeMethod(this, [this, snap]() {
+            apply_snapshot(snap);
+            query_in_flight_ = false;
+        }, Qt::QueuedConnection);
+    });
+    connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+    worker->start();
 }
