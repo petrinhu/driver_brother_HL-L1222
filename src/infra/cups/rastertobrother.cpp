@@ -173,6 +173,18 @@ int main(int argc, char* argv[]) {
 
     JobConfig cfg = parse_options(opts, job_name, user);
 
+    // E10.1.3: page-by-page checkpoint. Quando atingido `pages_per_job`,
+    // emite EOJ + UEL + reabre novo PJL JOB para liberar memória da
+    // impressora em jobs longos. Default 0 = unlimited.
+    std::size_t pages_per_job = 0;
+    if (const char* env = std::getenv("BR_PAGES_PER_JOB"); env != nullptr) {
+        try {
+            pages_per_job = std::stoul(env);
+        } catch (...) {
+            pages_per_job = 0;
+        }
+    }
+
     std::unique_ptr<BrotherBlockEncoder> encoder;
     cups_page_header2_t header;
     int page = 0;
@@ -207,6 +219,15 @@ int main(int argc, char* argv[]) {
             if (!cfg.resolution && header.HWResolution[0] > 0) {
                 cfg.resolution = static_cast<std::uint16_t>(header.HWResolution[0]);
             }
+            encoder = std::make_unique<BrotherBlockEncoder>(line_bytes, cfg, 128);
+            write_all(encoder->begin_stream());
+        } else if (pages_per_job > 0
+                   && static_cast<std::size_t>(page - 1) % pages_per_job == 0) {
+            // Checkpoint: fecha job atual e reabre antes desta página.
+            std::fprintf(stderr,
+                         "INFO: rastertobrother: checkpoint at page %d "
+                         "(every %zu pages)\n", page, pages_per_job);
+            write_all(encoder->end_stream());
             encoder = std::make_unique<BrotherBlockEncoder>(line_bytes, cfg, 128);
             write_all(encoder->begin_stream());
         }

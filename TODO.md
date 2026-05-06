@@ -192,7 +192,7 @@
 | | | | | | | | |
 | 11.3 | História | Como usuário, quero configurar sleep da impressora pela GUI sem mexer no painel físico. | Baixa | 11.1, E4 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 11.3.1 | Tarefa | Comando admin `@PJL SET AUTOSLEEP=N` / `@PJL SET TIMEOUTSLEEP=N` em job dedicado de configuração (sem raster). | Baixa | 11.1.1 | Média | ⏳ Pendente | — |
+| 11.3.1 | Tarefa | `BrotherAdminJob` (sem raster, só PJL SET/DEFAULT + EOJ). **CONCLUÍDO**: 8 testes (UEL+PJL framing, no-PCL, persist=DEFAULT vs SET, AUTOSLEEP/TIMEOUTSLEEP/ECONOMODE/HQMMODE, omit-unset, job-name override). | Baixa | 11.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 11.3.2 | Tarefa | GUI: aba "Configuração da Impressora" com sliders Sleep/Toner Save/Quality, dispara job admin via daemon. | Baixa | 11.3.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -280,7 +280,7 @@
 | | | | | | | | |
 | 9.1.4 | Tarefa | Teste end-to-end CUPS: `sudo bash scripts/install.sh && lp -d brhll1222 lorem.txt`. **MOVIDO PARA VAL-FINAL** (não bloqueia sprints; driver standalone já funcional). | Crítica | 9.1.3 | Difícil | 📦 VAL-FINAL | — |
 | | | | | | | | |
-| 9.1.5 | Tarefa | Documentar em `README.md` o fluxo "PDF → ghostscript → CUPS raster → rastertobrother → driver_daemon → USB" com diagrama. | Média | 9.1.1 | Fácil | ⏳ Pendente | — |
+| 9.1.5 | Tarefa | README ganha seção "Pipeline de impressão" com diagrama ASCII end-to-end + descrição componentes + exemplos `lp -d brhll1222`. **CONCLUÍDO**. | Média | 9.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 9.2 | História | Como usuário, quero PPD com opções refletidas pelo hardware: papel (A4/Carta/Ofício/Fólio/Executivo/A5/B5), resolução (300/600 dpi), tipo (comum/reciclado), gramatura 65-105 g/m². Sem duplex (HW simplex). | Média | 9.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -298,7 +298,7 @@
 | | | | | | | | |
 | 10.1.2 | Tarefa | Backpressure: `UsbFlowController::tick()` retorna false em pause/abort. Códigos 30000-49999 = pause; 50000+ = abort; offline = abort. **CONCLUÍDO**: API standalone, integração no PrintDaemon planejada quando daemon migrar para libusb (atualmente daemon emite stdout, downstream pipeline gerencia USB). | Crítica | 10.1.1 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 10.1.3 | Tarefa | Page-by-page checkpoint: encoder emite `@PJL EOJ` + reabre job a cada página configurável (default 10) — limita memória da printer e permite retry granular. | Alta | 10.1.2 | Média | ⏳ Pendente | — |
+| 10.1.3 | Tarefa | Page-by-page checkpoint via env `BR_PAGES_PER_JOB=N`. **CONCLUÍDO**: rastertobrother fecha encoder + reabre fresh PJL JOB a cada N páginas. Smoke 3 páginas com N=2 produz 2 jobs separados (2 EOJ, 6 UELs). | Alta | 10.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 10.1.4 | Tarefa | Watchdog: timeout configurável (default 30s). **CONCLUÍDO**: `UsbFlowController::Config::watchdog_timeout` + `tick()` checa `last_progress_` vs deadline. Teste cobre timeout=0 → abort imediato. | Alta | 10.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |

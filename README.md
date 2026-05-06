@@ -42,6 +42,50 @@ Hub central; cada documento é autossuficiente.
 
 ---
 
+## Pipeline de impressão
+
+Fluxo end-to-end PDF/PostScript até a impressora (E9):
+
+```
++------+      +----------------+      +---------------+      +-----------------+      +---------+
+| User |  ->  | CUPS scheduler |  ->  | pdftoraster   |  ->  | rastertobrother |  ->  |  USB    |
+| lp   |      | + PPD          |      | (ghostscript) |      | (filter C++20)  |      | /dev/   |
+| GUI  |      | brhll1222.ppd  |      | -> PWG raster |      | PJL+PCL Mode9   |      | usb/lp0 |
++------+      +----------------+      +---------------+      +-----------------+      +---------+
+                     ^                                              |
+                     |                                              v
+              +------+------+                                +--------------+
+              | JobConfig:  |                                | HL-L1222     |
+              | papel,      |                                | firmware     |
+              | resolução,  |                                | renderiza    |
+              | mídia,      |                                | + page eject |
+              | cópias,     |                                +--------------+
+              | economode   |                                       |
+              +-------------+                                       v
+                                                              +-------------+
+                                                              | Backchannel |
+                                                              | Bulk IN <-  |
+                                                              | PJL status  |
+                                                              +-------------+
+```
+
+**Componentes**:
+- `cupswrapper/brhll1222.ppd`: PPD nativo. Define opções (papel, resolução, mídia, economode) e aponta filter `rastertobrother` em `*cupsFilter`.
+- `src/infra/cups/rastertobrother.cpp`: filter C++20 lê PWG raster via `libcupsimage`, popula `JobConfig` das CUPS options, configura `BrotherBlockEncoder` por página, emite stdout PJL+PCL+Mode9.
+- `src/infra/encoders/BrotherBlockEncoder`: encoder Brother proprietário (formato decifrado de captura USB oficial). Emite block format `<N>w\x00<L><lines Mode9>` + `1030M\x0C` por página.
+- `src/infra/usb/BackchannelReader` + `BrotherPrinterStatus`: lê respostas PJL via Bulk IN para status real-time (CODE/DISPLAY/PAGECOUNT/supplies).
+
+**Anti-trave (E10)**: env `BR_PAGES_PER_JOB=N` faz filter emitir EOJ e reabrir PJL job a cada N páginas, limitando memória da printer em jobs longos.
+
+**Imprimir**:
+```bash
+lp -d brhll1222 documento.pdf                          # default
+lp -d brhll1222 -o media=A4 -o Resolution=600dpi doc   # opções PPD
+BR_PAGES_PER_JOB=10 lp -d brhll1222 livro_100pgs.pdf   # checkpoint a cada 10
+```
+
+---
+
 ## Guia de Instalação
 
 > **⚠️ AVISO DE SEGURANÇA E RESPONSABILIDADE**

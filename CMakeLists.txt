@@ -133,6 +133,12 @@ add_executable(test_brcm_package
 )
 target_link_libraries(test_brcm_package PRIVATE GTest::gtest_main Domain)
 
+add_executable(test_admin_job
+    tests/unit/test_admin_job.cpp
+    src/infra/encoders/BrotherAdminJob.cpp
+)
+target_link_libraries(test_admin_job PRIVATE GTest::gtest_main Domain)
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)
