@@ -48,6 +48,16 @@ target_link_libraries(driver_daemon PRIVATE Domain)
 target_compile_options(driver_daemon PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
 target_link_options(driver_daemon PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
 
+# CUPS filter rastertobrother (E9.1.2)
+add_executable(rastertobrother
+    src/infra/cups/rastertobrother.cpp
+    src/infra/encoders/BrotherBlockEncoder.cpp
+    src/infra/encoders/Mode9Codec.cpp
+)
+target_link_libraries(rastertobrother PRIVATE Domain cupsimage)
+target_compile_options(rastertobrother PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
+target_link_options(rastertobrother PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
+
 # Testes
 enable_testing()
 find_package(GTest REQUIRED)
