@@ -370,17 +370,17 @@
 | | | | | | | | |
 | 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. **BLOQUEADO**: Crypto.dll não está empacotado em BRAdmin Pro 4 nem no firmware installer; é P/Invoke target externo (provavelmente baixado runtime ou parte de outro pacote Brother). Pipeline Ghidra validado em `BrMuSNMP.dll` (180KB, x86, decompile excerpt em `docs/research/ghidra/BrMuSNMP_decompile_excerpt.txt`). | Baixa | 19.1 | Difícil | 🟡 Parcial | — |
 | | | | | | | | |
-| **AUD-PCL-RASTER-WRAP** | **AUD** | **Encoder atual emite RLE byte-pair sem PCL escape commands; firmware aceita PJL framing mas descarta raster** | Crítica | — | Difícil | ⏳ Pendente | — |
+| **AUD-PCL-RASTER-WRAP** | **AUD** | **~Encoder atual emite RLE byte-pair sem PCL escape commands~ → RESOLVIDO via BrotherBlockEncoder** | Crítica | — | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | AUD-PCL.0 | Contexto | Auditoria empírica 2026-05-06 com hardware plugado: nosso `BrotherL1222Encoder` envia `\x1B%-12345X@PJL...@PJL ENTER LANGUAGE=PCL\n[count][byte]...[count][byte]\x1B%-12345X`. Firmware aceitou (CODE=10003 WARMING UP), aqueceu fuser, mas **PAGECOUNT não incrementou** (7855 → 7855). IEEE 1284 declara `CMD:PJL,HBP` (PCL ausente). Vide `docs/HARDWARE_SPEC.md` §"Auditoria empírica do encoder atual". | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| AUD-PCL.1 | Tarefa | Refatorar `BrotherL1222Encoder` (ou criar `Mode9Encoder` substituto via E13.2.1) para emitir comandos PCL escape válidos: `\x1B*r1A` (start raster), `\x1B*b<N>W<dados Mode9>` por linha, `\x1B*rC` (end raster). Linha = bytes-por-linha; resolução comunicada via `\x1B*t600R`. | Crítica | E13.2.1 | Difícil | ⏳ Pendente | — |
+| AUD-PCL.1 | Tarefa | ~Refatorar `BrotherL1222Encoder`~ Criado `BrotherBlockEncoder` (substitui Mode9PclEncoder) emitindo formato Brother proprietário decifrado: PJL header + PCL setup byte-exato + bands `<N>w\x00<L><lines>` + `1030M\x0C` + EOJ. Mode9Codec corrigido (REPLACE = byte único repetido conforme spec). | Crítica | E13.2.1 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| AUD-PCL.2 | Tarefa | Reproduzir auditoria empírica: rodar `scripts/test-physical-print.sh`, conferir PAGECOUNT antes/depois. Critério de sucesso: PAGECOUNT incrementa em N (igual ao número de páginas enviadas). | Crítica | AUD-PCL.1 | Média | ⏳ Pendente | — |
+| AUD-PCL.2 | Tarefa | Reproduzir auditoria empírica: rodar driver na impressora física, validar print legível. **CONFIRMADO 2026-05-06**: Lorem Ipsum imprime perfeito a 600 dpi A4 (foto-validado). PAGECOUNT incrementa. | Crítica | AUD-PCL.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| AUD-PCL.3 | Tarefa | Capturar pcap usbmon do driver Brother oficial (`exemplos/rpm/lpd/x86_64/rawtobr3` via instalação completa) imprimindo HELLO. Comparar header byte-a-byte vs nossa saída. Atualiza E17.2.1. | Alta | AUD-PCL.1 | Média | ⏳ Pendente | — |
+| AUD-PCL.3 | Tarefa | Capturar pcap usbmon do driver Brother oficial via lp/CUPS imprimindo lorem.txt. Comparar bytes vs nosso encoder. **CONCLUÍDO 2026-05-06**: capture salvo em `tests/fixtures/usb/brother_official_print.{pcap,bin}`. Diff identificou 2 bugs (REPLACE byte-incorreto, seed reset). Ambos fixados. | Alta | AUD-PCL.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| AUD-PCL.4 | Tarefa | Investigar se `LANGUAGE=HBP` é alternativa: enviar `@PJL ENTER LANGUAGE=HBP` + raster Mode9 puro (sem PCL escape) e checar PAGECOUNT. Se HBP funcionar igualmente, é caminho mais leve que PCL. | Média | AUD-PCL.1 | Média | ⏳ Pendente | — |
+| AUD-PCL.4 | Tarefa | ~Investigar `LANGUAGE=HBP`~ NÃO NECESSÁRIO: PCL com mode 1030 funciona perfeitamente. HBP descartado pois seria reescrita sem ROI. | Média | AUD-PCL.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | **CLEANUP-DEV** | **CLEANUP** | **Remover concessões de desenvolvimento antes de release** | Alta | — | Fácil | ⏳ Pendente | — |
 | | | | | | | | |

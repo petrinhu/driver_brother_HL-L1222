@@ -6,6 +6,10 @@ Versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Added (Adicionado)
+- **`BrotherBlockEncoder` (substitui `Mode9PclEncoder`/legacy `BrotherL1222Encoder`)**: encoder funcional validado em hardware físico Brother HL-L1222 plugado, 600 dpi A4. Imprime Lorem Ipsum perfeito (foto-validado 2026-05-06). Emite formato proprietário Brother decifrado: PJL header completo + PCL setup byte-exato (`\x1B"E"\x1B&l26a6d1E\x1B&l1001H\x1B&u600D\x1B*t600R\x1B&l1X\x1B&l0S\x1B*b1030m`) + bands de 128 linhas em layout `<N>w\x00<L><concat lines Mode9>` + footer `1030M\x0C` + `@PJL EOJ` + UEL. Confirmação cronológica: vertical bars (REPLACE bug) → text com artefatos (seed reset bug) → output perfeito (sem reset). Mantém seed contínuo entre bands.
+- 6 tests em `tests/unit/test_brother_block_encoder.cpp` (PJL header, PCL setup, block emission per band, blank band shortcut, block header `<N>w\x00<L>` format, ground-truth framing match).
+- Capture USB ground-truth `tests/fixtures/usb/brother_official_print.{pcap,bin}` + README.md com decodificação byte-a-byte do protocolo Brother proprietário (validado byte-exato vs nosso encoder).
+- Scripts hardware: `scripts/usb-prepare.sh` (modprobe usblp + perms), `scripts/pjl-status.py` (backchannel query), `scripts/usb-capture.sh` + `scripts/usb-decode.py` (pcap usbmon → bin), `scripts/test-physical-print.sh`, `scripts/test-minimal-print.sh`, `scripts/generate-golden.sh`.
 - `Mode9Codec` (`src/infra/encoders/Mode9Codec.{hpp,cpp}`): encoder + decoder PCL Compression Mode 9 / Brother BrMode1030. Algoritmo delta-row com seed/source line, flags REPLACE (`0x80`) e INSERT (`0x00`), overflow de offset/count via chunks `0xFF`. Decompilado byte-exato de `ADKCore.dll` (Brother App Dev Kit).
 - 11 testes property roundtrip em `tests/unit/test_mode9.cpp`: vazio, idêntico, sólido, alternado, gradiente, overflow offset/count, seed curto, primeira linha sem seed, 200 trials random.
 - `StructuredLogger` (`src/infra/logging/`): logger estruturado com timestamp ISO 8601 UTC real, JSON escape correto (quotes, backslash, control chars), rotação por tamanho `.1`..`.N`, mutex thread-safe, filtro por nível Debug/Info/Warn/Error. Substitui `AuditLogger` antigo (timestamp hardcoded, sem rotação).
@@ -44,6 +48,8 @@ Versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 - `IPrinterEncoder` ganha rule of 5 explícito (delete copy/move).
 
 ### Fixed (Corrigido)
+- **Crítico (Mode9 REPLACE byte-incorreto)**: encoder antigo emitia comandos REPLACE com cnt bytes literais (todos diferentes). Brother spec define REPLACE (control bit 7=1) como "1 byte de valor repetido cnt vezes"; INSERT (bit 7=0) é literal cnt bytes. Encoder e decoder estavam internamente consistentes (roundtrip passava) mas divergiam do firmware. Sintoma: barras verticais repetidas no Y na impressora. Fix: REPLACE só para runs de mesmo byte; INSERT para literais.
+- **Crítico (seed reset entre bands)**: implementação inicial zerava o seed no início de cada band. Empiricamente printer L1222 mantém seed contínuo ao longo do job; resetar gerava artefatos visuais (pontos abaixo do baseline) na primeira linha de cada band a cada 128 linhas raster. Fix: seed = linha anterior sempre.
 - **Crítico**: pipeline streaming do `PrintDaemon::run()` não emitia PJL header (`@PJL JOB NAME=...@PJL ENTER LANGUAGE=PCL`) nem footer (`\x1B%-12345X`), nem fazia flush final do RLE byte-pair. Output binário ficava vazio para qualquer entrada não trivial. Detectado pelo `test_driver_tdd.py` no CI.
 - `tests/integration/test_driver_tdd.py` e `tests/sandbox/conformity_test.py`: caminho do binário corrigido para `./build/driver_daemon` (env `DRIVER_DAEMON_BIN` para override). Antes, referenciavam `./driver_daemon`, que só existia como leftover local.
 - CI fuzz step: `BrMuSNMP.dll`/`brlm04a.dll` reconhecidos como UI MFC (não encoders), encoder real foi descoberto em `ADKCore.dll`.
