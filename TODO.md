@@ -358,7 +358,7 @@
 | | | | | | | | |
 | 17.2 | História | Como QA, quero teste de conformidade `tests/sandbox/conformity_test.py` enriquecido com fixtures USB reais (não só `expected.bin` sintético). | Alta | 17.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 17.2.1 | Tarefa | Capturar print de página simples (texto "HELLO") via driver Brother oficial → fixture `tests/fixtures/usb/hello_print.bin`. Compare contra output do nosso driver. | Alta | 17.1.2, 15.1.2 | Média | ⏳ Pendente | — |
+| 17.2.1 | Tarefa | Capturar print via driver Brother oficial → fixture + diff vs nosso driver. **CONCLUÍDO 2026-05-06**: capture `lp -d HL-L1222-SL04 /tmp/lorem.txt` salvo em `tests/fixtures/usb/brother_official_print.{pcap,bin}` (17094 B). Diff byte-a-byte revelou 2 bugs (Mode9 REPLACE byte-incorreto + seed reset entre bands), ambos fixados. Print Lorem Ipsum sai perfeito a 600 dpi A4. | Alta | 17.1.2, 15.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 17.2.2 | Tarefa | Capturar 10+ jobs variados (vazio, sólido, gradiente, multi-página, jam recovery). Cada um vira fixture + caso de teste. | Alta | 17.2.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
