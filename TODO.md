@@ -278,7 +278,7 @@
 | | | | | | | | |
 | 9.1.3 | Tarefa | `scripts/install.sh`: instalar filtro em `/usr/lib/cups/filter/`, PPD em `/usr/share/cups/model/`, registrar fila via `lpadmin -p brhll1222 -E -v usb://Brother/HL-L1222 -P PPD`. **CONCLUÍDO 2026-05-06** (commit 4b4247b): script estendido com detecção URI USB via `lpinfo` + criação automática da fila se hardware presente. | Alta | 9.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 9.1.4 | Tarefa | Teste end-to-end CUPS: `sudo bash scripts/install.sh && lp -d brhll1222 lorem.txt`. **MOVIDO PARA VAL-FINAL** (não bloqueia sprints; driver standalone já funcional). | Crítica | 9.1.3 | Difícil | 📦 VAL-FINAL | — |
+| 9.1.4 | Tarefa | Teste end-to-end CUPS: `sudo bash scripts/install.sh && lp -d brhll1222 lorem.txt`. **CONCLUÍDO 2026-05-06**: install.sh roda limpo (gmock-devel auto-instalado, demais deps já presentes), fila CUPS `brhll1222` criada com URI `usb://Brother/HL-L1222?serial=U67645H4L127295`, `lp -d brhll1222 /tmp/lorem.txt` produz job 1615 que imprime fisicamente. Pipeline `pdftoraster -> rastertobrother -> /dev/usb/lp0` validado em hardware. | Crítica | 9.1.3 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 9.1.5 | Tarefa | README ganha seção "Pipeline de impressão" com diagrama ASCII end-to-end + descrição componentes + exemplos `lp -d brhll1222`. **CONCLUÍDO**. | Média | 9.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -386,7 +386,7 @@
 | | | | | | | | |
 | VAL.0 | Contexto | Bucket de validações que dependem de hardware físico, ambiente CUPS instalado, ou cobertura adicional de fixtures. Nenhuma destas BLOQUEIA o desenvolvimento de features (E11/E12/E14/etc). Executar próximo do release final. Origem: itens migrados (9.1.4, 10.1.6, 17.2.2 + futuros). | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| VAL.1 | Tarefa | Executar 9.1.4 (`lp -d brhll1222 lorem.txt` end-to-end via CUPS instalado). Pré-req: `sudo bash scripts/install.sh`. Critério: PAGECOUNT incrementa, página sai legível. | Alta | 9.1.3 | Fácil | ⏳ Pendente | — |
+| VAL.1 | Tarefa | Executar 9.1.4 (`lp -d brhll1222 lorem.txt` end-to-end via CUPS instalado). **CONCLUÍDO 2026-05-06**: vide 9.1.4. | Alta | 9.1.3 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | VAL.2 | Tarefa | Executar 10.1.6 (stress test 100 páginas físicas, dump de dmesg/lpstat/PJL). Pré-req: E10.1.5 implementado + hardware disponível >30 min. | Crítica | 10.1.5 | Média | ⏳ Pendente | — |
 | | | | | | | | |
