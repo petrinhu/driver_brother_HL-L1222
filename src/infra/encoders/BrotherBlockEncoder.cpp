@@ -192,6 +192,36 @@ std::vector<std::uint8_t> BrotherBlockEncoder::consume_complete_lines() {
     return out;
 }
 
+std::vector<std::uint8_t> BrotherBlockEncoder::page_break() {
+    std::vector<std::uint8_t> out;
+
+    // Flush partial line zero-padded.
+    if (!chunk_buffer_.empty()) {
+        chunk_buffer_.resize(line_bytes_, 0);
+        std::vector<std::uint8_t> line = chunk_buffer_;
+        chunk_buffer_.clear();
+        band_.push_back(encode_one_line(line));
+        seed_ = std::move(line);
+    }
+    if (!band_.empty()) {
+        auto block = flush_band();
+        out.insert(out.end(), block.begin(), block.end());
+    }
+
+    // End raster + form feed (ejeta página) + reabre compression para
+    // próxima página dentro do mesmo PJL JOB.
+    std::string s;
+    s += "1030M\x0C";
+    s += "\x1B*b1030m";
+    out.insert(out.end(), s.begin(), s.end());
+
+    // Reset seed: próxima página começa do zero (não há continuidade
+    // visual entre páginas separadas).
+    std::fill(seed_.begin(), seed_.end(), 0);
+
+    return out;
+}
+
 std::vector<std::uint8_t> BrotherBlockEncoder::end_stream() {
     std::vector<std::uint8_t> out;
 

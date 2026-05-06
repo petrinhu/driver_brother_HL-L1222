@@ -230,6 +230,10 @@ int main(int argc, char* argv[]) {
             write_all(encoder->end_stream());
             encoder = std::make_unique<BrotherBlockEncoder>(line_bytes, cfg, 128);
             write_all(encoder->begin_stream());
+        } else {
+            // Boundary normal entre páginas dentro do mesmo PJL JOB:
+            // form feed + reabrir compression para nova página.
+            write_all(encoder->page_break());
         }
 
         std::vector<std::uint8_t> line(line_bytes, 0);

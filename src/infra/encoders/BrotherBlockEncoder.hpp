@@ -63,6 +63,14 @@ public:
     process_chunk(const std::vector<std::uint8_t>& chunk) override;
     [[nodiscard]] std::vector<std::uint8_t> end_stream() override;
 
+    // Boundary entre páginas dentro do mesmo PJL JOB. Emite:
+    //   - flush band parcial pendente
+    //   - 1030M\x0C        (end raster + form feed = ejeta página)
+    //   - \x1B*b1030m      (reabre compression para próxima página)
+    // Reset do seed para zeros (próxima página começa fresh).
+    // Chamar ENTRE páginas, não no início ou fim.
+    [[nodiscard]] std::vector<std::uint8_t> page_break();
+
 private:
     std::size_t line_bytes_;
     JobConfig config_;
