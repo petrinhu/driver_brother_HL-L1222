@@ -36,3 +36,10 @@ AGILE.md
 
 # Vendored Forgejo runner (tem .git/ próprio — submódulo se for versionar)
 runner/
+
+# Reverse engineering reference materials (large vendored binaries)
+exemplos/win/
+
+# Test fixtures - generated raster bytes (.bit) and binary outputs (.prn)
+tests/fixtures/golden/
+tests/fixtures/usb/

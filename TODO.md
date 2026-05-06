@@ -342,7 +342,7 @@
 | | | | | | | | |
 | 15.1.1 | Tarefa | Helper `detect_printer_device()` em `src/infra/usb/UsbDiscovery.cpp`: itera `/sys/bus/usb/devices/*/idVendor`, filtra `04f9`, retorna lista `{vid, pid, /dev/usb/lpN, model_string}`. | Média | 15.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 15.1.2 | Tarefa | Quando hardware plugado: confirmar PID via `lsusb -v -d 04f9:` + atualizar `docs/HARDWARE_SPEC.md` + adicionar PID na lista de PIDs suportados em código. | Crítica | 15.1.1 | Fácil | ⏳ Pendente | — |
+| 15.1.2 | Tarefa | Quando hardware plugado: confirmar PID via `lsusb -v -d 04f9:` + atualizar `docs/HARDWARE_SPEC.md` + adicionar PID na lista de PIDs suportados em código. | Crítica | 15.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 15.1.3 | Tarefa | Daemon usa `detect_printer_device()` por default; flag `--device /dev/usb/lpN` força override manual. | Média | 15.1.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -352,9 +352,9 @@
 | | | | | | | | |
 | 17.1 | História | Como dev, quero scripts repetíveis para capturar tráfego USB. | Crítica | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 17.1.1 | Tarefa | `scripts/usb-capture.sh`: ativa `modprobe usbmon`, identifica bus da L1222 via `lsusb`, roda `tcpdump -i usbmonN -U -w out.pcap` enquanto comando customizável é executado. | Crítica | 17.1 | Fácil | ⏳ Pendente | — |
+| 17.1.1 | Tarefa | `scripts/usb-capture.sh`: ativa `modprobe usbmon`, identifica bus da L1222 via `lsusb`, roda `tcpdump -i usbmonN -U -w out.pcap` enquanto comando customizável é executado. | Crítica | 17.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 17.1.2 | Tarefa | `scripts/usb-decode.py`: lê `.pcap` usbmon, extrai pacotes Bulk OUT/IN, separa em `<request>.bin` / `<response>.bin` por transação. | Crítica | 17.1.1 | Média | ⏳ Pendente | — |
+| 17.1.2 | Tarefa | `scripts/usb-decode.py`: lê `.pcap` usbmon, extrai pacotes Bulk OUT/IN, separa em `<request>.bin` / `<response>.bin` por transação. | Crítica | 17.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 17.2 | História | Como QA, quero teste de conformidade `tests/sandbox/conformity_test.py` enriquecido com fixtures USB reais (não só `expected.bin` sintético). | Alta | 17.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -369,3 +369,15 @@
 | 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
 | 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. **BLOQUEADO**: Crypto.dll não está empacotado em BRAdmin Pro 4 nem no firmware installer; é P/Invoke target externo (provavelmente baixado runtime ou parte de outro pacote Brother). Pipeline Ghidra validado em `BrMuSNMP.dll` (180KB, x86, decompile excerpt em `docs/research/ghidra/BrMuSNMP_decompile_excerpt.txt`). | Baixa | 19.1 | Difícil | 🟡 Parcial | — |
+| | | | | | | | |
+| **AUD-PCL-RASTER-WRAP** | **AUD** | **Encoder atual emite RLE byte-pair sem PCL escape commands; firmware aceita PJL framing mas descarta raster** | Crítica | — | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| AUD-PCL.0 | Contexto | Auditoria empírica 2026-05-06 com hardware plugado: nosso `BrotherL1222Encoder` envia `\x1B%-12345X@PJL...@PJL ENTER LANGUAGE=PCL\n[count][byte]...[count][byte]\x1B%-12345X`. Firmware aceitou (CODE=10003 WARMING UP), aqueceu fuser, mas **PAGECOUNT não incrementou** (7855 → 7855). IEEE 1284 declara `CMD:PJL,HBP` (PCL ausente). Vide `docs/HARDWARE_SPEC.md` §"Auditoria empírica do encoder atual". | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| AUD-PCL.1 | Tarefa | Refatorar `BrotherL1222Encoder` (ou criar `Mode9Encoder` substituto via E13.2.1) para emitir comandos PCL escape válidos: `\x1B*r1A` (start raster), `\x1B*b<N>W<dados Mode9>` por linha, `\x1B*rC` (end raster). Linha = bytes-por-linha; resolução comunicada via `\x1B*t600R`. | Crítica | E13.2.1 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| AUD-PCL.2 | Tarefa | Reproduzir auditoria empírica: rodar `scripts/test-physical-print.sh`, conferir PAGECOUNT antes/depois. Critério de sucesso: PAGECOUNT incrementa em N (igual ao número de páginas enviadas). | Crítica | AUD-PCL.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| AUD-PCL.3 | Tarefa | Capturar pcap usbmon do driver Brother oficial (`exemplos/rpm/lpd/x86_64/rawtobr3` via instalação completa) imprimindo HELLO. Comparar header byte-a-byte vs nossa saída. Atualiza E17.2.1. | Alta | AUD-PCL.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| AUD-PCL.4 | Tarefa | Investigar se `LANGUAGE=HBP` é alternativa: enviar `@PJL ENTER LANGUAGE=HBP` + raster Mode9 puro (sem PCL escape) e checar PAGECOUNT. Se HBP funcionar igualmente, é caminho mais leve que PCL. | Média | AUD-PCL.1 | Média | ⏳ Pendente | — |

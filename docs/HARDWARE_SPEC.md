@@ -46,6 +46,121 @@ URL pública: https://www.brother.com.br/products/hll1222
 | Rede ethernet | Não |
 | Wi-Fi / Bluetooth | Não |
 
+### USB Device Descriptors (E15.1.2 — confirmado em hardware físico)
+
+Captura via `lsusb -v -d 04f9:0738` em 2026-05-06 com unidade real:
+
+| Campo | Valor |
+| :--- | :--- |
+| `idVendor` | `0x04F9` (Brother Industries, Ltd) |
+| `idProduct` | `0x0738` (HL-L1222) |
+| `iManufacturer` | "Brother" |
+| `iProduct` | "HL-L1222" |
+| `iSerial` | exposto (ex.: `U67645H4L127295`) |
+| `bcdUSB` | 2.00 |
+| `bcdDevice` | 1.00 |
+| `bDeviceClass` | 0 (per-interface) |
+| `bMaxPacketSize0` | 64 |
+| `bNumConfigurations` | 1 |
+
+Configuration Descriptor:
+
+| Campo | Valor |
+| :--- | :--- |
+| `bNumInterfaces` | 1 |
+| `bmAttributes` | `0xC0` (Self Powered) |
+| `MaxPower` | 2 mA (alimentação externa) |
+
+Interface 0 (Printer Class):
+
+| Campo | Valor |
+| :--- | :--- |
+| `bInterfaceClass` | 7 (Printer) |
+| `bInterfaceSubClass` | 1 (Printer) |
+| `bInterfaceProtocol` | **2 (Bidirectional)** — confirma backchannel |
+| `bNumEndpoints` | 2 |
+
+Endpoints:
+
+| EP | Direção | Tipo | wMaxPacketSize |
+| :--- | :--- | :--- | :--- |
+| `0x01` | OUT | Bulk | 64 bytes |
+| `0x82` | IN  | Bulk | 16 bytes (backchannel) |
+
+**Implicações**:
+- Driver MUST whitelist `04F9:0738` em discovery (E15.1.1).
+- Backchannel via EP 0x82 IN bulk com pacotes pequenos (16B); ler iterativamente até timeout para coletar respostas PJL completas (E14.1.1).
+- Self-powered + 2 mA significa que o computador não fornece energia útil; impressora MUST estar plugada na tomada.
+
+### IEEE 1284 Device ID (verbatim do hardware)
+
+```
+MFG:Brother;CMD:PJL,HBP;MDL:HL-L1222;CLS:PRINTER;CID:Brother Laser Type3;
+```
+
+**Achado crítico**: `CMD:PJL,HBP` — firmware **NÃO declara PCL** como linguagem aceita. Somente PJL (controle) + HBP (Host-Based Printing proprietária Brother). Apesar disso, testes empíricos mostram que `@PJL ENTER LANGUAGE=PCL` é aceito sem erro pelo firmware (warming up triggered), mas **raster mal-formado é descartado silenciosamente sem incrementar PAGECOUNT** (vide §"Auditoria empírica do encoder atual" abaixo).
+
+### Identidade firmware (capturada via backchannel)
+
+```
+@PJL INFO ID
+"Brother HL-L1222:84UN11:Ver1.00"
+@PJL INFO BRFIRMWARE
+MODEL="HL-L1222"
+SERIAL="U67645H4L127295"
+SPEC=""
+FIRMID="MAIN"
+FIRMVER="1.00"
+```
+
+| Atributo | Valor |
+| :--- | :--- |
+| Model code | `84UN11` |
+| Firmware ID | `MAIN` |
+| Firmware version | `1.00` |
+| Serial format | `U` + 14 chars alphanum |
+
+### Status codes PJL observados (canal backchannel)
+
+| `CODE=` | `DISPLAY=` | Significado |
+| :--- | :--- | :--- |
+| `10001` | `"READY           "` | Pronta e ociosa |
+| `10003` | `"WARMING UP      "` | Fuser aquecendo (preparando para imprimir) |
+| `40000` | `"SLEEP           "` | Modo dormir; comandos podem responder com lag |
+
+`DISPLAY=` é string de 16 chars padded com espaços. `ONLINE=TRUE` aparece em todas as respostas saudáveis.
+
+Formato de resposta padrão para `@PJL INFO STATUS`:
+
+```
+@PJL INFO STATUS\r\n
+CODE=NNNNN\r\n
+DISPLAY="...."\r\n
+ONLINE=TRUE\r\n
+```
+
+(Terminadores `\r\n`, separador `\x0C` entre respostas concatenadas no buffer.)
+
+### Auditoria empírica do encoder atual (2026-05-06)
+
+Reproduzível via `scripts/test-physical-print.sh`. Procedimento:
+
+1. Wake-up + status pré → `CODE=40000 SLEEP` ou `CODE=10001 READY`.
+2. PAGECOUNT pré: `7855` (lido).
+3. Geramos raster sintético 200B (100× `0x00` + 100× `0xFF`).
+4. Pipeline: `cat raster.bin | build/driver_daemon` → 70 bytes (PJL header + 4B byte-pair RLE + PJL footer) → `dd > /dev/usb/lp0`.
+5. Status pós-envio: `CODE=10003 WARMING UP` (fuser aqueceu por ~6s).
+6. Status final: volta a `CODE=10001 READY` sem mensagem de erro.
+7. PAGECOUNT pós: `7855` — **inalterado**.
+
+**Conclusão**: firmware aceita PJL framing e até esquenta o fuser, mas o corpo `[count, byte]` byte-pair (encoder atual `BrotherL1222Encoder`) **não constitui raster PCL válido** e é descartado silenciosamente. Para o driver funcionar é necessário, no mínimo:
+
+- Comandos PCL escape de start-of-raster (`\x1B*r1A` ou similar) com cabeçalho de página (resolução, margens, dimensões em dots).
+- Bloco de raster comprimido em **PCL Compression Mode 9** (Brother BrMode1030, já decompilado em `Mode9Codec`), introduzido por `\x1B*b<N>W` onde `N` = bytes da linha comprimida.
+- Comando end-of-raster (`\x1B*rC`).
+
+Sem esse envelopamento, qualquer teste físico vai aparentar sucesso (sem erro de firmware) mas não imprime. Ver TODO `AUD-PCL-RASTER-WRAP`.
+
 ## Volume e ciclo
 
 | Atributo | Valor |
