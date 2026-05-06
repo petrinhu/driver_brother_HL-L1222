@@ -38,6 +38,7 @@ add_executable(driver_daemon
     src/daemon/PrintDaemon.cpp
     src/infra/encoders/Mode9Codec.cpp
     src/infra/encoders/Mode9PclEncoder.cpp
+    src/infra/encoders/BrotherBlockEncoder.cpp
     src/infra/cups/CupsGateway.cpp
     src/infra/logging/StructuredLogger.cpp
     src/infra/telemetry/TelemetryServer.cpp
@@ -75,6 +76,13 @@ add_executable(test_mode9_pcl_encoder
     src/infra/encoders/Mode9Codec.cpp
 )
 target_link_libraries(test_mode9_pcl_encoder PRIVATE GTest::gtest_main Domain)
+
+add_executable(test_brother_block_encoder
+    tests/unit/test_brother_block_encoder.cpp
+    src/infra/encoders/BrotherBlockEncoder.cpp
+    src/infra/encoders/Mode9Codec.cpp
+)
+target_link_libraries(test_brother_block_encoder PRIVATE GTest::gtest_main Domain)
 
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)

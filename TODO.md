@@ -381,3 +381,11 @@
 | AUD-PCL.3 | Tarefa | Capturar pcap usbmon do driver Brother oficial (`exemplos/rpm/lpd/x86_64/rawtobr3` via instalação completa) imprimindo HELLO. Comparar header byte-a-byte vs nossa saída. Atualiza E17.2.1. | Alta | AUD-PCL.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | AUD-PCL.4 | Tarefa | Investigar se `LANGUAGE=HBP` é alternativa: enviar `@PJL ENTER LANGUAGE=HBP` + raster Mode9 puro (sem PCL escape) e checar PAGECOUNT. Se HBP funcionar igualmente, é caminho mais leve que PCL. | Média | AUD-PCL.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| **CLEANUP-DEV** | **CLEANUP** | **Remover concessões de desenvolvimento antes de release** | Alta | — | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| CLEANUP.1 | Tarefa | Apagar `/etc/sudoers.d/printer-test` (NOPASSWD para `chmod 666 /dev/usb/lp0`, `modprobe usblp`, `tcpdump -i usbmon3`). Concessões adicionadas durante desenvolvimento para evitar prompt de senha em testes USB. Substituir por udev rule final em `/etc/udev/rules.d/99-brother-l1222.rules` que define MODE 0660 + GROUP lp (sem NOPASSWD). | Alta | — | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| CLEANUP.2 | Tarefa | Apagar/restaurar `/etc/modprobe.d/blacklist-usblp.conf` se foi alterado, manter o blacklist padrão Fedora. Driver final acessa o printer via libusb, não via `/dev/usb/lpN`. | Média | — | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| CLEANUP.3 | Tarefa | Auditar `~/.bash_history` e remover qualquer comando `chmod 666 /dev/usb/lp0` ou `dd of=/dev/usb/lp0` deixado durante testes manuais (não é segredo, mas evita confusão futura). | Baixa | — | Fácil | ⏳ Pendente | — |

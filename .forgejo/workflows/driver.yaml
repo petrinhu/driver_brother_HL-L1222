@@ -39,6 +39,7 @@ jobs:
           ./build/test_logger
           ./build/test_mode9
           ./build/test_mode9_pcl_encoder
+          ./build/test_brother_block_encoder
           python3 tests/integration/test_driver_tdd.py
           if [ -f data/raw/captured/original.bin ]; then
             python3 tests/sandbox/conformity_test.py
@@ -51,13 +52,14 @@ jobs:
           dnf5 install -y libasan libubsan
           mkdir -p build-san && cd build-san
           cmake .. -GNinja -DCMAKE_BUILD_TYPE=Sanitize
-          cmake --build . --target test_print_daemon test_logger test_mode9 test_mode9_pcl_encoder
+          cmake --build . --target test_print_daemon test_logger test_mode9 test_mode9_pcl_encoder test_brother_block_encoder
           export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
           export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
           ./test_print_daemon
           ./test_logger
           ./test_mode9
           ./test_mode9_pcl_encoder
+          ./test_brother_block_encoder
 
       - name: Coverage Report (A6 / T1 — lcov)
         run: |

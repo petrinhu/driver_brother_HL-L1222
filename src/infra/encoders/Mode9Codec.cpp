@@ -154,6 +154,15 @@ void decode_optional(const std::uint8_t*& cur,
 std::vector<std::uint8_t>
 Mode9Codec::encode_line(std::span<const std::uint8_t> source,
                         std::span<const std::uint8_t> seed) {
+    // Brother short-circuit: linha 100% zeros = 1 byte 0xFF (sentinel).
+    // Confirmado byte-exato em tests/fixtures/usb/brother_official_print.bin
+    // (driver oficial Brother). brlaser também usa essa codificação.
+    if (!source.empty() &&
+        std::all_of(source.begin(), source.end(),
+                    [](std::uint8_t b) { return b == 0; })) {
+        return {0xFF};
+    }
+
     std::vector<std::uint8_t> out;
     out.reserve(source.size() + 16);
     out.push_back(0);  // count_byte placeholder
@@ -182,40 +191,68 @@ Mode9Codec::encode_line(std::span<const std::uint8_t> source,
         }
         if (i >= n) break;
 
-        // Run de bytes DIFERENTES.
-        std::size_t cnt_run = 0;
-        while (i + cnt_run < n && source[i + cnt_run] != work_seed[i + cnt_run]) {
-            ++cnt_run;
+        // Decide entre REPLACE (run de mesmo byte) vs INSERT (literal).
+        // Brother spec: REPLACE (control bit 1) = data byte único repetido cnt
+        // vezes. INSERT (control bit 0) = cnt bytes literais consecutivos.
+        // Estratégia (alinhada com brlaser):
+        //   - Se source[i] == source[i+1] == ... (>=2 mesmo byte) E o byte
+        //     difere do seed nessa região, EMITIR REPLACE para esse run.
+        //   - Caso contrário, EMITIR INSERT cobrindo até o próximo "match com
+        //     seed" ou início de run repetido (>=3 mesmos bytes).
+
+        // Conta run de bytes IGUAIS (mesmo byte) que difere do seed.
+        std::size_t same_run = 1;
+        const std::uint8_t b0 = source[i];
+        while (i + same_run < n && source[i + same_run] == b0
+               && source[i + same_run] != work_seed[i + same_run]) {
+            ++same_run;
         }
 
-        if (cnt_run == 1) {
-            // REPLACE exige cnt >= 2. Use INSERT (1 byte literal).
-            com_buf[0] = 0x00;  // INSERT
-            const std::size_t com_c =
-                encode_optional(com_buf, static_cast<int>(off_run), 1);
-            for (std::size_t k = 0; k < com_c; ++k) out.push_back(com_buf[k]);
-            out.push_back(source[i]);
-            ++out[0];
-            i += 1;
-        } else {
-            // REPLACE com cnt >= 2.
+        if (same_run >= 2) {
+            // REPLACE: 1 byte de valor repetido `same_run` vezes.
             com_buf[0] = CMD_REPLACE;
             const std::size_t com_c =
                 encode_optional(com_buf, static_cast<int>(off_run),
-                                static_cast<int>(cnt_run));
-            for (std::size_t k = 0; k < com_c; ++k) out.push_back(com_buf[k]);
-            for (std::size_t k = 0; k < cnt_run; ++k) {
+                                static_cast<int>(same_run));
+            for (std::size_t k = 0; k < com_c; ++k) {
+                out.push_back(com_buf[k]);
+            }
+            out.push_back(b0);
+            ++out[0];
+            i += same_run;
+        } else {
+            // INSERT: literal data.
+            // Estende run de literais até encontrar (a) match com seed (= novo
+            // offset) ou (b) repetição de >=3 mesmo byte (= próximo REPLACE).
+            std::size_t lit_run = 1;
+            while (i + lit_run < n
+                   && source[i + lit_run] != work_seed[i + lit_run]) {
+                // Para no início de um run repetido de >=3 bytes idênticos
+                // (que seria mais barato como REPLACE).
+                if (i + lit_run + 2 < n
+                    && source[i + lit_run] == source[i + lit_run + 1]
+                    && source[i + lit_run] == source[i + lit_run + 2]
+                    && source[i + lit_run] != work_seed[i + lit_run]) {
+                    break;
+                }
+                ++lit_run;
+            }
+
+            com_buf[0] = 0x00;  // INSERT
+            const std::size_t com_c =
+                encode_optional(com_buf, static_cast<int>(off_run),
+                                static_cast<int>(lit_run));
+            for (std::size_t k = 0; k < com_c; ++k) {
+                out.push_back(com_buf[k]);
+            }
+            for (std::size_t k = 0; k < lit_run; ++k) {
                 out.push_back(source[i + k]);
             }
             ++out[0];
-            i += cnt_run;
+            i += lit_run;
         }
     }
 
-    if (out[0] == 0) {
-        // Linha 100% igual ao seed; output mínimo: count_byte=0 + nada.
-        // Decoder copia seed direto.
-    }
     return out;
 }
 
@@ -225,6 +262,11 @@ Mode9Codec::decode_line(std::span<const std::uint8_t> encoded,
                         std::size_t expected_length) {
     if (encoded.empty()) {
         throw std::runtime_error("Mode9 decode: empty input");
+    }
+
+    // Brother short-circuit: 1 byte 0xFF = linha 100% zeros.
+    if (encoded.size() == 1 && encoded[0] == 0xFF) {
+        return std::vector<std::uint8_t>(expected_length, 0);
     }
 
     const std::uint8_t cmd_count = encoded[0];
@@ -248,21 +290,10 @@ Mode9Codec::decode_line(std::span<const std::uint8_t> encoded,
         pos += static_cast<std::size_t>(off);
 
         if (is_replace) {
-            // REPLACE: copia cnt bytes do encoded para out[pos..pos+cnt]
-            if (static_cast<std::size_t>(cnt) > static_cast<std::size_t>(end - cur)) {
-                throw std::runtime_error("Mode9 decode: REPLACE truncated data");
-            }
-            if (pos + static_cast<std::size_t>(cnt) > out.size()) {
-                out.resize(pos + static_cast<std::size_t>(cnt), 0);
-            }
-            for (int j = 0; j < cnt; ++j) {
-                out[pos + static_cast<std::size_t>(j)] = *cur++;
-            }
-            pos += static_cast<std::size_t>(cnt);
-        } else {
-            // INSERT: insere cnt bytes literais
+            // REPLACE (spec Brother): 1 byte de valor seguido, repetido cnt
+            // vezes a partir de pos.
             if (cur >= end) {
-                throw std::runtime_error("Mode9 decode: INSERT truncated data");
+                throw std::runtime_error("Mode9 decode: REPLACE missing value");
             }
             const std::uint8_t lit = *cur++;
             if (pos + static_cast<std::size_t>(cnt) > out.size()) {
@@ -270,6 +301,18 @@ Mode9Codec::decode_line(std::span<const std::uint8_t> encoded,
             }
             for (int j = 0; j < cnt; ++j) {
                 out[pos + static_cast<std::size_t>(j)] = lit;
+            }
+            pos += static_cast<std::size_t>(cnt);
+        } else {
+            // INSERT (spec Brother): cnt bytes literais consecutivos.
+            if (static_cast<std::size_t>(cnt) > static_cast<std::size_t>(end - cur)) {
+                throw std::runtime_error("Mode9 decode: INSERT truncated data");
+            }
+            if (pos + static_cast<std::size_t>(cnt) > out.size()) {
+                out.resize(pos + static_cast<std::size_t>(cnt), 0);
+            }
+            for (int j = 0; j < cnt; ++j) {
+                out[pos + static_cast<std::size_t>(j)] = *cur++;
             }
             pos += static_cast<std::size_t>(cnt);
         }

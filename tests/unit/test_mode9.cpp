@@ -146,3 +146,23 @@ TEST(Mode9CodecTest, RoundtripFirstLineFromEmptySeedAllZeros) {
     auto decoded = roundtrip(source, seed);
     EXPECT_EQ(decoded, source);
 }
+
+TEST(Mode9CodecTest, AllZerosLineEncodesToSingleFFByte) {
+    // Brother sentinel: linha 100% zeros = 1 byte 0xFF.
+    // Confirmado byte-exato em tests/fixtures/usb/brother_official_print.bin.
+    std::vector<std::uint8_t> source(128, 0);
+    std::vector<std::uint8_t> seed(128, 0xAA);
+    auto encoded = Mode9Codec::encode_line(source, seed);
+    ASSERT_EQ(encoded.size(), 1U);
+    EXPECT_EQ(encoded[0], 0xFFU);
+    auto decoded = Mode9Codec::decode_line(encoded, seed, source.size());
+    EXPECT_EQ(decoded, source);
+}
+
+TEST(Mode9CodecTest, AllZerosWithZeroSeedShortcut) {
+    std::vector<std::uint8_t> source(64, 0);
+    std::vector<std::uint8_t> seed(64, 0);
+    auto encoded = Mode9Codec::encode_line(source, seed);
+    ASSERT_EQ(encoded.size(), 1U);
+    EXPECT_EQ(encoded[0], 0xFFU);
+}

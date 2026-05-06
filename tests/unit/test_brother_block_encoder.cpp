@@ -1,0 +1,115 @@
+#include "infra/encoders/BrotherBlockEncoder.hpp"
+#include "infra/encoders/Mode9Codec.hpp"
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <regex>
+#include <string>
+#include <vector>
+
+namespace {
+
+bool contains_seq(const std::vector<std::uint8_t>& haystack,
+                  const std::string& needle) {
+    return std::search(haystack.begin(), haystack.end(),
+                       needle.begin(), needle.end()) != haystack.end();
+}
+
+bool starts_with(const std::vector<std::uint8_t>& h, const std::string& n) {
+    if (h.size() < n.size()) return false;
+    return std::equal(n.begin(), n.end(), h.begin());
+}
+
+bool ends_with(const std::vector<std::uint8_t>& h, const std::string& n) {
+    if (h.size() < n.size()) return false;
+    return std::equal(n.rbegin(), n.rend(), h.rbegin());
+}
+
+}  // namespace
+
+TEST(BrotherBlockEncoderTest, BeginStreamHasFullPjlAndPclSetup) {
+    BrotherBlockEncoder enc(8, "test.txt");
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(starts_with(bytes, "\x1B%-12345X"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL\n"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL JOB NAME=\"test.txt\""));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET RESOLUTION = 600"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL ENTER LANGUAGE = PCL"));
+    EXPECT_TRUE(contains_seq(bytes, "\x1B" "E"));
+    EXPECT_TRUE(contains_seq(bytes, "\x1B*b1030m"));
+}
+
+TEST(BrotherBlockEncoderTest, EndStreamHasFormFeedAndEoj) {
+    BrotherBlockEncoder enc(8, "test.txt");
+    (void)enc.begin_stream();
+    auto bytes = enc.end_stream();
+    EXPECT_TRUE(contains_seq(bytes, "1030M\x0C"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL EOJ"));
+    EXPECT_TRUE(ends_with(bytes, "\x1B%-12345X"));
+}
+
+TEST(BrotherBlockEncoderTest, EmitsBlockOnFullBand) {
+    constexpr std::size_t LINE_BYTES = 8;
+    constexpr std::size_t LINES_PER_BAND = 128;
+    BrotherBlockEncoder enc(LINE_BYTES);
+    (void)enc.begin_stream();
+    std::vector<std::uint8_t> data(LINE_BYTES * LINES_PER_BAND, 0);
+    auto out = enc.process_chunk(data);
+    // 128 blank lines = 128 bytes (cada uma 0xFF) + 2 byte block header
+    // Block format: "<N>w\x00\x80" + body
+    std::vector<std::uint8_t> needle = {'w', 0x00, 0x80};
+    auto it = std::search(out.begin(), out.end(),
+                          needle.begin(), needle.end());
+    EXPECT_NE(it, out.end()) << "block prefix w\\x00\\x80 not found in "
+                              << out.size() << " byte output";
+}
+
+TEST(BrotherBlockEncoderTest, BlankBandUsesShortRepresentation) {
+    constexpr std::size_t LINE_BYTES = 100;
+    BrotherBlockEncoder enc(LINE_BYTES);
+    (void)enc.begin_stream();
+    std::vector<std::uint8_t> data(LINE_BYTES * 128, 0);
+    auto out = enc.process_chunk(data);
+    // Total emitted bytes for 128 blank lines: ~128 + few overhead
+    EXPECT_LT(out.size(), 200U);
+    EXPECT_GT(out.size(), 100U);
+}
+
+TEST(BrotherBlockEncoderTest, MatchesGroundTruthFraming) {
+    // Verifica que cabeçalho/footer batem com captura oficial
+    BrotherBlockEncoder enc(620, "Arquivo.txt");
+    auto begin = enc.begin_stream();
+    auto end = enc.end_stream();
+    // Begin: ESC E + setup PCL + *b1030m no fim
+    auto begin_str = std::string(begin.begin(), begin.end());
+    EXPECT_NE(begin_str.find("\x1B" "E\x1B&l"), std::string::npos);
+    EXPECT_NE(begin_str.find("\x1B*b1030m"), std::string::npos);
+    // End: 1030M FF EOJ
+    auto end_str = std::string(end.begin(), end.end());
+    EXPECT_NE(end_str.find("1030M\x0C"), std::string::npos);
+}
+
+TEST(BrotherBlockEncoderTest, BlockHeaderFormat) {
+    constexpr std::size_t LINE_BYTES = 8;
+    constexpr std::size_t LINES_PER_BAND = 128;
+    BrotherBlockEncoder enc(LINE_BYTES);
+    (void)enc.begin_stream();
+    std::vector<std::uint8_t> data(LINE_BYTES * LINES_PER_BAND, 0);
+    auto out = enc.process_chunk(data);
+
+    std::string s(out.begin(), out.end());
+    std::regex re("(\\d+)w");
+    std::smatch m;
+    ASSERT_TRUE(std::regex_search(s, m, re));
+    int N = std::stoi(m[1]);
+    EXPECT_EQ(N, 130);
+    const auto pos = static_cast<std::size_t>(m.position(0) + m.length(0));
+    ASSERT_LE(pos + 2 + 128, out.size());
+    EXPECT_EQ(out[pos], 0x00U);
+    EXPECT_EQ(out[pos + 1], 0x80U);
+    for (std::size_t i = 0; i < 128; ++i) {
+        EXPECT_EQ(out[pos + 2 + i], 0xFFU);
+    }
+}
