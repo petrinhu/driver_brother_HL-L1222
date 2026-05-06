@@ -38,7 +38,6 @@ add_executable(driver_daemon
     src/daemon/PrintDaemon.cpp
     src/domain/interface/ITelemetry.cpp
     src/infra/encoders/Mode9Codec.cpp
-    src/infra/encoders/Mode9PclEncoder.cpp
     src/infra/encoders/BrotherBlockEncoder.cpp
     src/infra/cups/CupsGateway.cpp
     src/infra/logging/StructuredLogger.cpp
@@ -102,13 +101,6 @@ add_executable(test_mode9
 )
 target_link_libraries(test_mode9 PRIVATE GTest::gtest_main Domain)
 
-add_executable(test_mode9_pcl_encoder
-    tests/unit/test_mode9_pcl_encoder.cpp
-    src/infra/encoders/Mode9PclEncoder.cpp
-    src/infra/encoders/Mode9Codec.cpp
-)
-target_link_libraries(test_mode9_pcl_encoder PRIVATE GTest::gtest_main Domain)
-
 add_executable(test_brother_block_encoder
     tests/unit/test_brother_block_encoder.cpp
     src/infra/encoders/BrotherBlockEncoder.cpp
@@ -169,7 +161,7 @@ if(ENABLE_FUZZ)
     endif()
     add_executable(encoder_fuzz
         tests/fuzz/encoder_fuzz.cpp
-        src/infra/encoders/Mode9PclEncoder.cpp
+        src/infra/encoders/BrotherBlockEncoder.cpp
         src/infra/encoders/Mode9Codec.cpp
     )
     target_link_libraries(encoder_fuzz PRIVATE Domain)
@@ -235,7 +227,7 @@ if(CLANG_TIDY_EXE)
         ${CMAKE_SOURCE_DIR}/src/main.cpp
         ${CMAKE_SOURCE_DIR}/src/daemon/PrintDaemon.cpp
         ${CMAKE_SOURCE_DIR}/src/infra/encoders/Mode9Codec.cpp
-        ${CMAKE_SOURCE_DIR}/src/infra/encoders/Mode9PclEncoder.cpp
+        ${CMAKE_SOURCE_DIR}/src/infra/encoders/BrotherBlockEncoder.cpp
         ${CMAKE_SOURCE_DIR}/src/infra/cups/CupsGateway.cpp
         ${CMAKE_SOURCE_DIR}/src/infra/telemetry/TelemetryServer.cpp
     )
@@ -263,7 +255,7 @@ if(ENABLE_COVERAGE AND GCOVR_EXE)
     add_custom_target(coverage-gcovr
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/coverage
         COMMAND ./test_mode9
-        COMMAND ./test_mode9_pcl_encoder
+        COMMAND ./test_brother_block_encoder
         COMMAND ${GCOVR_EXE}
             --root ${CMAKE_SOURCE_DIR}
             --filter ${CMAKE_SOURCE_DIR}/src
@@ -282,7 +274,7 @@ if(ENABLE_COVERAGE AND LCOV_EXE AND GENHTML_EXE)
     add_custom_target(coverage-lcov
         COMMAND ${LCOV_EXE} --zerocounters --directory ${CMAKE_BINARY_DIR}
         COMMAND ./test_mode9
-        COMMAND ./test_mode9_pcl_encoder
+        COMMAND ./test_brother_block_encoder
         COMMAND ./test_print_daemon
         COMMAND ./test_logger
         COMMAND ${LCOV_EXE} --capture --directory ${CMAKE_BINARY_DIR}

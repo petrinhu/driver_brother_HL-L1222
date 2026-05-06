@@ -75,10 +75,18 @@ cat /tmp/decoded/0001_OUT.bin /tmp/decoded/0002_OUT.bin /tmp/decoded/0003_OUT.bi
 
 ## Implicações
 
-Nosso `Mode9PclEncoder` atual emite PCL standard (`*b9M*b<N>W<data>`) e o
-firmware aceita o framing PJL mas descarta silenciosamente o body
-(PAGECOUNT inalterado). Auditoria empírica (commit 142d206) confirmou.
+L1222 entry-level firmware NÃO implementa PCL5 raster commands (`*b9M`,
+`*b<N>W`, `*r1A`, `*rC`). Aceita exclusivamente o formato proprietário
+Brother PCL Mode 1030 (ver layout acima).
 
-A refatoração necessária (`AUD-PCL.x` em `TODO.md`) deve substituir o
-encoder por `BrotherBlockEncoder` que produz exatamente o formato
-proprietário acima.
+Confirmado em 2 auditorias empíricas:
+- 2026-05-06 (commit 142d206): RLE byte-pair legacy descartado.
+- 2026-05-06 (re-test pós-fix Mode9Codec): PCL5 standard via
+  `Mode9PclEncoder` (89 KB output bem-formado) também descartado;
+  PAGECOUNT inalterado, sem warming up.
+
+`BrotherBlockEncoder` (formato proprietário decifrado) é o único caminho
+funcional para L1222. `Mode9PclEncoder` foi removido do código (era
+artefato morto). Modelos Brother PCL5-compliant (HL-2270DW etc.)
+poderiam reutilizar Mode9Codec com novo encoder Strategy se houver
+demanda — fora do escopo L1222-only.
