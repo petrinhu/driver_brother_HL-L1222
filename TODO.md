@@ -246,7 +246,7 @@
 | | | | | | | | |
 | 12.2 | História | Como ops, quero comando CLI `brhll1222-admin` que envia pacotes BRCM. | Média | 12.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 12.2.1 | Tarefa | CLI `scripts/brhll1222-admin` (Python ou C++): subcomandos `read <key>`, `write <key> <value>`, `reboot {soft\|hard}`. Usa packagencoder + envia via `/dev/usb/lp0`. | Média | 12.1.2 | Média | ⏳ Pendente | — |
+| 12.2.1 | Tarefa | CLI `brhll1222-admin` C++20 com subcomandos `status`, `identity`, `read <key>`, `write <key> <value>`, `reboot {soft\|hard}`, `setsleep <secs>`. Flags `--device`, `--persist` (DEFAULT vs SET), `--timeout`. **CONCLUÍDO**: usa BrcmPackage encoder + BackchannelReader + BrotherAdminJob + UsbDiscovery (auto-detect via sysfs). Live-test em hardware retornou `code=40000 SLEEP online=yes`. | Média | 12.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | **E16** | **ÉPICO** | **PML opcodes (DMINFO ASCIIHEX) — engenharia reversa** | Média | E12 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -308,7 +308,7 @@
 | | | | | | | | |
 | 10.2 | História | Como dev, quero métricas de pressão USB / buffer expostas via telemetria pra debug. | Média | 10.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 10.2.1 | Tarefa | Estender `ITelemetry::broadcast` com payload tipado: bytes-in-flight, status PJL atual, retries de backpressure. | Média | 10.2 | Média | ⏳ Pendente | — |
+| 10.2.1 | Tarefa | `ITelemetry::broadcast_event(UsbPressureEvent\|JobLifecycleEvent)` tipado, serializa JSON, chama broadcast(string). **CONCLUÍDO**: structs em `domain/entities/TelemetryEvent.hpp` (bytes_in_flight, sent_total, code, display, online, retries, watchdog) + lifecycle (started/page_processed/checkpoint/finished/aborted). 8 testes (campos, online flag, lifecycle stages, escape de aspas). | Média | 10.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 10.2.2 | Tarefa | GUI `LogViewerWidget` ganha aba "Pressão USB" mostrando histórico (sparkline) das métricas E10.2.1. | Baixa | 10.2.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |

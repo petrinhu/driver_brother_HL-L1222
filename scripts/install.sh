@@ -24,11 +24,12 @@ sudo dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel \
 echo "===> Build Release"
 mkdir -p build
 cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target driver_daemon rastertobrother
+cmake --build build --target driver_daemon rastertobrother brhll1222-admin
 
 echo "===> Instalando binários"
 sudo install -m 0755 build/driver_daemon       /usr/local/bin/brhll1222d
 sudo install -m 0755 build/rastertobrother     /usr/lib/cups/filter/rastertobrother
+sudo install -m 0755 build/brhll1222-admin     /usr/local/bin/brhll1222-admin
 sudo install -m 0644 cupswrapper/brhll1222.ppd /usr/share/cups/model/brhll1222.ppd
 
 echo "===> Systemd unit"

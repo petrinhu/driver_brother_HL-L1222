@@ -36,6 +36,7 @@ target_include_directories(Domain INTERFACE src)
 add_executable(driver_daemon
     src/main.cpp
     src/daemon/PrintDaemon.cpp
+    src/domain/interface/ITelemetry.cpp
     src/infra/encoders/Mode9Codec.cpp
     src/infra/encoders/Mode9PclEncoder.cpp
     src/infra/encoders/BrotherBlockEncoder.cpp
@@ -47,6 +48,20 @@ target_link_libraries(driver_daemon PRIVATE Domain)
 # Hardening: PIE+RELRO+canary+NX (T7)
 target_compile_options(driver_daemon PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
 target_link_options(driver_daemon PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
+
+# CLI brhll1222-admin (E12.2.1)
+add_executable(brhll1222-admin
+    src/cli/admin_main.cpp
+    src/infra/brcustom/BrcmPackage.cpp
+    src/infra/encoders/BrotherAdminJob.cpp
+    src/infra/usb/BackchannelReader.cpp
+    src/infra/usb/BrotherPrinterStatus.cpp
+    src/infra/usb/PjlResponseParser.cpp
+    src/infra/usb/UsbDiscovery.cpp
+)
+target_link_libraries(brhll1222-admin PRIVATE Domain)
+target_compile_options(brhll1222-admin PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
+target_link_options(brhll1222-admin PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
 
 # CUPS filter rastertobrother (E9.1.2)
 add_executable(rastertobrother
@@ -64,9 +79,16 @@ find_package(GTest REQUIRED)
 add_executable(test_print_daemon
     tests/unit/test_print_daemon.cpp
     src/daemon/PrintDaemon.cpp
+    src/domain/interface/ITelemetry.cpp
     src/infra/cups/CupsGateway.cpp
 )
 target_link_libraries(test_print_daemon PRIVATE GTest::gtest_main Domain)
+
+add_executable(test_telemetry_event
+    tests/unit/test_telemetry_event.cpp
+    src/domain/interface/ITelemetry.cpp
+)
+target_link_libraries(test_telemetry_event PRIVATE GTest::gtest_main Domain)
 
 add_executable(test_logger
     tests/unit/test_logger.cpp
