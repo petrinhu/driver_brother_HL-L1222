@@ -192,6 +192,17 @@ add_executable(brhll1222gui
     src/gui/LogViewerWidget.hpp
     src/gui/LogViewerWidget.cpp
     src/gui/PrintQueueModel.hpp
+    src/gui/StatusTab.hpp
+    src/gui/StatusTab.cpp
+    src/gui/AdminTab.hpp
+    src/gui/AdminTab.cpp
+    src/gui/PressureTab.hpp
+    src/gui/PressureTab.cpp
+    src/infra/usb/BackchannelReader.cpp
+    src/infra/usb/BrotherPrinterStatus.cpp
+    src/infra/usb/PjlResponseParser.cpp
+    src/infra/usb/UsbDiscovery.cpp
+    src/infra/encoders/BrotherAdminJob.cpp
     ${GUI_RESOURCES}
 )
 target_link_libraries(brhll1222gui PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
