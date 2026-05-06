@@ -1,6 +1,7 @@
 #ifndef BROTHER_BLOCK_ENCODER_HPP
 #define BROTHER_BLOCK_ENCODER_HPP
 
+#include "../../domain/entities/JobConfig.hpp"
 #include "../../domain/interface/IPrinterEncoder.hpp"
 
 #include <cstdint>
@@ -46,9 +47,15 @@
 //   - subsequent lines = delta-encoded contra seed=linha anterior
 class BrotherBlockEncoder : public IPrinterEncoder {
 public:
+    // Construtor minimal (compatibilidade): só line_bytes e job_name.
     explicit BrotherBlockEncoder(std::size_t line_bytes,
                                  std::string job_name = "DRV_JOB",
                                  std::size_t lines_per_band = 128);
+
+    // Construtor completo: aceita JobConfig com todos os comandos PJL SET.
+    BrotherBlockEncoder(std::size_t line_bytes,
+                        JobConfig config,
+                        std::size_t lines_per_band);
 
     [[nodiscard]] std::vector<std::uint8_t> encode(const PrintJob& job) override;
     [[nodiscard]] std::vector<std::uint8_t> begin_stream() override;
@@ -58,7 +65,7 @@ public:
 
 private:
     std::size_t line_bytes_;
-    std::string job_name_;
+    JobConfig config_;
     std::size_t lines_per_band_;
 
     std::vector<std::uint8_t> chunk_buffer_;

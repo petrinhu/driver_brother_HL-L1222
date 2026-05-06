@@ -178,17 +178,17 @@
 | | | | | | | | |
 | 11.1 | História | Como usuário, quero opções básicas chegarem na impressora via PJL: cópias, papel, tipo de mídia, bandeja, resolução, margens. | Alta | E2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 11.1.1 | Tarefa | Estender `BrotherL1222Encoder::begin_stream()` para receber struct `JobConfig{copies, paper, media, source_tray, resolution, right_margin}` e emitir os `@PJL SET COPY=`, `@PJL SET PAPER=`, `@PJL SET MEDIATYPE=`, `@PJL SET SOURCETRAY=`, `@PJL SET RESOLUTION=`, `@PJL SET RIGHTMARGIN=` correspondentes. | Alta | 11.0 | Média | ⏳ Pendente | — |
+| 11.1.1 | Tarefa | `JobConfig` struct + `BrotherBlockEncoder` aceita config no construtor + `begin_stream()` emite `@PJL SET COPY/PAPER/MEDIATYPE/SOURCETRAY/RESOLUTION/RIGHTMARGIN/ORIENTATION/PAGEPROTECT/OUTBIN/ECONOMODE/HQMMODE/PAPERFEEDSPEED/AUTOSLEEP/TIMEOUTSLEEP` + LOGINUSER/JOBSETTINGLOG quando preenchidos. **CONCLUÍDO**: `src/domain/entities/JobConfig.hpp` + encoder atualizado; main.cpp lê env BR_*; filter rastertobrother parsa CUPS argv[5] options. | Alta | 11.0 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 11.1.2 | Tarefa | Tests GTest para cada comando: assert que prefix do output bate com o comando esperado. | Alta | 11.1.1 | Fácil | ⏳ Pendente | — |
+| 11.1.2 | Tarefa | Tests GTest 12 casos: emits/omits COPIES, RESOLUTION 300, PAPER LETTER, MEDIA THICK, SOURCETRAY MPTRAY, ECONOMODE ON, RIGHTMARGIN, AUTOSLEEP, LOGINUSER+DRIVER_ID, EOJ usa job_name, defaults essenciais. **CONCLUÍDO**: `BrotherBlockEncoderJobConfigTest`. | Alta | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 11.1.3 | Tarefa | `end_stream()` emitir `@PJL EOJ NAME="..."` antes do footer `\x1B%-12345X` (graceful job termination — atual ausência pode contribuir pra travadas). | Alta | 11.1.1 | Fácil | ⏳ Pendente | — |
+| 11.1.3 | Tarefa | `end_stream()` emitir `@PJL EOJ NAME="..."` antes do footer UEL. **CONCLUÍDO**: `tail += "@PJL EOJ NAME=\"" + config_.job_name + "\"\n"` em `BrotherBlockEncoder.cpp`. | Alta | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 11.2 | História | Como usuário, quero economia de toner e perfis de qualidade. | Média | 11.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| 11.2.1 | Tarefa | Suportar `economode` no `JobConfig` → `@PJL SET ECONOMODE=ON/OFF`. | Média | 11.1.1 | Fácil | ⏳ Pendente | — |
+| 11.2.1 | Tarefa | Suportar `economode` no `JobConfig` → `@PJL SET ECONOMODE=ON/OFF`. **CONCLUÍDO**. | Média | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 11.2.2 | Tarefa | Suportar `hqm_mode` (high quality mode) e `paper_feed_speed` (FULL/HALF para papel pesado) no JobConfig + PJL. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |
+| 11.2.2 | Tarefa | Suportar `hqm_mode` e `paper_feed_speed` no JobConfig + PJL. **CONCLUÍDO**: `cfg.hqm_mode` (bool) + `cfg.paper_feed_speed` (string FULL/HALF) emitem `@PJL SET HQMMODE` / `PAPERFEEDSPEED`. | Baixa | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 11.3 | História | Como usuário, quero configurar sleep da impressora pela GUI sem mexer no painel físico. | Baixa | 11.1, E4 | Média | ⏳ Pendente | — |
 | | | | | | | | |

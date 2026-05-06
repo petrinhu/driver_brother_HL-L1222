@@ -8,25 +8,131 @@ BrotherBlockEncoder::BrotherBlockEncoder(std::size_t line_bytes,
                                          std::string job_name,
                                          std::size_t lines_per_band)
     : line_bytes_(line_bytes),
-      job_name_(std::move(job_name)),
+      lines_per_band_(lines_per_band),
+      seed_(line_bytes, 0) {
+    config_.job_name = std::move(job_name);
+}
+
+BrotherBlockEncoder::BrotherBlockEncoder(std::size_t line_bytes,
+                                         JobConfig config,
+                                         std::size_t lines_per_band)
+    : line_bytes_(line_bytes),
+      config_(std::move(config)),
       lines_per_band_(lines_per_band),
       seed_(line_bytes, 0) {}
+
+namespace {
+
+void append_set_str(std::string& s, const char* key,
+                    const std::optional<std::string>& v) {
+    if (v && !v->empty()) {
+        s += "@PJL SET ";
+        s += key;
+        s += " = ";
+        s += *v;
+        s += "\n";
+    }
+}
+
+void append_set_uint(std::string& s, const char* key,
+                     const std::optional<std::uint32_t>& v) {
+    if (v) {
+        s += "@PJL SET ";
+        s += key;
+        s += " = ";
+        s += std::to_string(*v);
+        s += "\n";
+    }
+}
+
+void append_set_bool(std::string& s, const char* key,
+                     const std::optional<bool>& v) {
+    if (v) {
+        s += "@PJL SET ";
+        s += key;
+        s += " = ";
+        s += (*v ? "ON" : "OFF");
+        s += "\n";
+    }
+}
+
+}  // namespace
 
 std::vector<std::uint8_t> BrotherBlockEncoder::begin_stream() {
     std::string s;
     s += "\x1B%-12345X";
     s += "@PJL\n";
-    s += "@PJL JOB NAME=\"" + job_name_ + "\"\n";
-    s += "@PJL SET STRINGCODESET=UTF8\n";
+
+    // Metadata @PJL SET LOGINUSER + PRINTLOG (ground-truth captura oficial)
+    if (config_.login_user) {
+        s += "@PJL SET LOGINUSER=\"" + *config_.login_user + "\"\n";
+    }
+
+    s += "@PJL JOB NAME=\"" + config_.job_name + "\"\n";
+
+    s += "@PJL SET STRINGCODESET=";
+    s += config_.string_code_set.value_or("UTF8");
+    s += "\n";
+
     s += "@PJL SET RAS1200MODE = OFF\n";
-    s += "@PJL SET RESOLUTION = 600\n";
-    s += "@PJL SET ECONOMODE = OFF\n";
-    s += "@PJL SET SOURCETRAY = TRAY1\n";
-    s += "@PJL SET MEDIATYPE = REGULAR\n";
-    s += "@PJL SET ORIENTATION = PORTRAIT\n";
-    s += "@PJL SET PAGEPROTECT = AUTO\n";
+
+    append_set_uint(s, "RESOLUTION",
+                    config_.resolution.has_value()
+                        ? std::optional<std::uint32_t>(*config_.resolution)
+                        : std::optional<std::uint32_t>(600));
+
+    append_set_uint(s, "COPY",
+                    config_.copies.has_value()
+                        ? std::optional<std::uint32_t>(*config_.copies)
+                        : std::nullopt);
+
+    append_set_bool(s, "ECONOMODE",
+                    config_.economode.has_value()
+                        ? config_.economode
+                        : std::optional<bool>(false));
+
+    append_set_str(s, "SOURCETRAY",
+                   config_.source_tray.has_value()
+                       ? config_.source_tray
+                       : std::optional<std::string>("TRAY1"));
+
+    append_set_str(s, "MEDIATYPE",
+                   config_.media_type.has_value()
+                       ? config_.media_type
+                       : std::optional<std::string>("REGULAR"));
+
+    append_set_str(s, "PAPER", config_.paper);
+
+    append_set_str(s, "ORIENTATION",
+                   config_.orientation.has_value()
+                       ? config_.orientation
+                       : std::optional<std::string>("PORTRAIT"));
+
+    append_set_bool(s, "HQMMODE", config_.hqm_mode);
+    append_set_str(s, "PAPERFEEDSPEED", config_.paper_feed_speed);
+
+    append_set_uint(s, "RIGHTMARGIN",
+                    config_.right_margin.has_value()
+                        ? std::optional<std::uint32_t>(*config_.right_margin)
+                        : std::nullopt);
+
+    append_set_str(s, "PAGEPROTECT",
+                   config_.page_protect.has_value()
+                       ? config_.page_protect
+                       : std::optional<std::string>("AUTO"));
+
+    append_set_str(s, "OUTBIN", config_.out_bin);
+
+    append_set_uint(s, "AUTOSLEEP", config_.auto_sleep);
+    append_set_uint(s, "TIMEOUTSLEEP", config_.timeout_sleep);
+
+    if (config_.driver_id) {
+        s += "@PJL JOBSETTINGLOG DRIVER = \"" + *config_.driver_id + "\"\n";
+    }
+
     s += "@PJL ENTER LANGUAGE = PCL\n";
-    // PCL setup byte-exato matching official capture
+
+    // PCL setup byte-exato matching captura oficial Brother
     s += "\x1B" "E";
     s += "\x1B&l26a6d1E";
     s += "\x1B&l1001H";
@@ -91,7 +197,7 @@ std::vector<std::uint8_t> BrotherBlockEncoder::end_stream() {
     std::string tail;
     tail += "1030M\x0C";
     tail += "\x1B%-12345X";
-    tail += "@PJL EOJ NAME=\"" + job_name_ + "\"\n";
+    tail += "@PJL EOJ NAME=\"" + config_.job_name + "\"\n";
     tail += "\x1B%-12345X";
     out.insert(out.end(), tail.begin(), tail.end());
     return out;

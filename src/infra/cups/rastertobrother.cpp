@@ -16,6 +16,7 @@
 // emitido só uma vez. (Para a HL-L1222 simples, multi-page = N jobs PCL
 // com form feeds; manter um único job PJL agrupando todas.)
 
+#include "domain/entities/JobConfig.hpp"
 #include "infra/encoders/BrotherBlockEncoder.hpp"
 
 #include <cups/raster.h>
@@ -25,6 +26,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -32,7 +34,70 @@ namespace {
 
 void write_all(const std::vector<std::uint8_t>& bytes) {
     if (bytes.empty()) return;
-    std::fwrite(bytes.data(), 1, bytes.size(), stdout);
+    (void)std::fwrite(bytes.data(), 1, bytes.size(), stdout);
+}
+
+// Mapeia nomes PPD/CUPS -> nomes PJL Brother.
+std::string map_paper(const std::string& v) {
+    if (v == "A4") return "A4";
+    if (v == "Letter") return "LETTER";
+    if (v == "Legal") return "LEGAL";
+    if (v == "Executive") return "EXECUTIVE";
+    if (v == "FanFoldGermanLegal" || v == "Folio") return "FOLIO";
+    if (v == "A5") return "A5";
+    if (v == "ISOB5") return "B5";
+    if (v == "B5") return "JISB5";
+    return v;  // pass-through (CUSTOM*, etc.)
+}
+
+std::string map_media(const std::string& v) {
+    if (v == "PLAIN") return "REGULAR";
+    if (v == "RECYCLED") return "RECYCLED";
+    if (v == "THIN") return "THIN";
+    if (v == "THICK") return "THICK";
+    if (v == "THICKER") return "THICK2";
+    return v;
+}
+
+// Parsa string de opções CUPS no formato "key=value key2=value2 booleankey".
+JobConfig parse_options(const std::string& opts, const std::string& job_name,
+                        const std::string& user) {
+    JobConfig cfg;
+    cfg.job_name = job_name.empty() ? "DRV_JOB" : job_name;
+    if (!user.empty()) cfg.login_user = user;
+    cfg.driver_id = "brhll1222d-1.0";
+
+    std::istringstream iss(opts);
+    std::string token;
+    while (iss >> token) {
+        const auto eq = token.find('=');
+        const std::string key = (eq == std::string::npos) ? token : token.substr(0, eq);
+        const std::string val = (eq == std::string::npos) ? "" : token.substr(eq + 1);
+
+        if (key == "PageSize" || key == "media") {
+            cfg.paper = map_paper(val);
+        } else if (key == "MediaType") {
+            cfg.media_type = map_media(val);
+        } else if (key == "InputSlot") {
+            cfg.source_tray = val;
+        } else if (key == "Resolution") {
+            // "600dpi" -> 600
+            try {
+                cfg.resolution = static_cast<std::uint16_t>(std::stoul(val));
+            } catch (...) {
+                // ignora resolução inválida
+            }
+        } else if (key == "TonerSaveMode") {
+            cfg.economode = (val == "True" || val == "1" || val == "ON");
+        } else if (key == "copies" || key == "Copies") {
+            try {
+                cfg.copies = static_cast<std::uint16_t>(std::stoul(val));
+            } catch (...) {
+                // ignora cópias inválidas
+            }
+        }
+    }
+    return cfg;
 }
 
 }  // namespace
@@ -63,6 +128,10 @@ int main(int argc, char* argv[]) {
     }
 
     const std::string job_name = argc > 3 ? argv[3] : "DRV_JOB";
+    const std::string user = argc > 2 ? argv[2] : "";
+    const std::string opts = argc > 5 ? argv[5] : "";
+
+    JobConfig cfg = parse_options(opts, job_name, user);
 
     std::unique_ptr<BrotherBlockEncoder> encoder;
     cups_page_header2_t header;
@@ -90,7 +159,15 @@ int main(int argc, char* argv[]) {
                      page, header.cupsWidth, header.cupsHeight, line_bytes, lines);
 
         if (!encoder) {
-            encoder = std::make_unique<BrotherBlockEncoder>(line_bytes, job_name);
+            // Header NumCopies override se config não tem.
+            if (!cfg.copies && header.NumCopies > 0) {
+                cfg.copies = static_cast<std::uint16_t>(header.NumCopies);
+            }
+            // Resolução do header se não veio em opts.
+            if (!cfg.resolution && header.HWResolution[0] > 0) {
+                cfg.resolution = static_cast<std::uint16_t>(header.HWResolution[0]);
+            }
+            encoder = std::make_unique<BrotherBlockEncoder>(line_bytes, cfg, 128);
             write_all(encoder->begin_stream());
         }
 

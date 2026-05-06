@@ -113,3 +113,110 @@ TEST(BrotherBlockEncoderTest, BlockHeaderFormat) {
         EXPECT_EQ(out[pos + 2 + i], 0xFFU);
     }
 }
+
+// ============================================================
+// E11.1.2 - JobConfig PJL SET commands
+// ============================================================
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsCopiesWhenSet) {
+    JobConfig cfg;
+    cfg.copies = 5;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET COPY = 5"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, OmitsCopiesWhenUnset) {
+    JobConfig cfg;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_FALSE(contains_seq(bytes, "@PJL SET COPY"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsResolution300) {
+    JobConfig cfg;
+    cfg.resolution = 300;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET RESOLUTION = 300"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsPaperLetter) {
+    JobConfig cfg;
+    cfg.paper = "LETTER";
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET PAPER = LETTER"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsMediaThick) {
+    JobConfig cfg;
+    cfg.media_type = "THICK";
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET MEDIATYPE = THICK"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsSourceTrayMpTray) {
+    JobConfig cfg;
+    cfg.source_tray = "MPTRAY";
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET SOURCETRAY = MPTRAY"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsEconomodeOn) {
+    JobConfig cfg;
+    cfg.economode = true;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET ECONOMODE = ON"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsRightMargin) {
+    JobConfig cfg;
+    cfg.right_margin = 240U;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET RIGHTMARGIN = 240"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsAutoSleep) {
+    JobConfig cfg;
+    cfg.auto_sleep = 5U;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET AUTOSLEEP = 5"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsLoginUserAndDriverId) {
+    JobConfig cfg;
+    cfg.login_user = "petrus";
+    cfg.driver_id = "brhll1222d-1.0";
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET LOGINUSER=\"petrus\""));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL JOBSETTINGLOG DRIVER = \"brhll1222d-1.0\""));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EojUsesJobNameFromConfig) {
+    JobConfig cfg;
+    cfg.job_name = "MeuJob123";
+    BrotherBlockEncoder enc(8, cfg, 128);
+    (void)enc.begin_stream();
+    auto end = enc.end_stream();
+    EXPECT_TRUE(contains_seq(end, "@PJL EOJ NAME=\"MeuJob123\""));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, DefaultsCoverEssentials) {
+    // Sem JobConfig customizada, defaults preencham campos críticos.
+    BrotherBlockEncoder enc(8, "test.txt");
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET RESOLUTION = 600"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET ECONOMODE = OFF"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET SOURCETRAY = TRAY1"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET MEDIATYPE = REGULAR"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET ORIENTATION = PORTRAIT"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET PAGEPROTECT = AUTO"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET STRINGCODESET=UTF8"));
+}
