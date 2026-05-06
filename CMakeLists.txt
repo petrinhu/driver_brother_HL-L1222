@@ -127,6 +127,12 @@ add_executable(test_usb_discovery
 )
 target_link_libraries(test_usb_discovery PRIVATE GTest::gtest_main Domain)
 
+add_executable(test_brcm_package
+    tests/unit/test_brcm_package.cpp
+    src/infra/brcustom/BrcmPackage.cpp
+)
+target_link_libraries(test_brcm_package PRIVATE GTest::gtest_main Domain)
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)

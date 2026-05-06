@@ -238,11 +238,11 @@
 | | | | | | | | |
 | 12.1 | História | Como dev, quero serializer/deserializer do pacote BRCM0001. | Alta | E11 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 12.1.1 | Tarefa | Implementar `src/infra/brcustom/PackageEncoder.{hpp,cpp}` que produz: `\x1B%-12345X@PJL\r\n@PJL ENTER LANGUAGE=BRCUSTOMMODE\r\nBRCM0001\r\nbegin_header{command=R\|W,reboot=N,size=N,archive=B,encrypt=B}end_header\r\nbegin_data{<bytes>}end_data\x1B%-12345X`. | Alta | 12.1 | Média | ⏳ Pendente | — |
+| 12.1.1 | Tarefa | `BrcmPackageEncoder::encode(BrcmPackage) -> bytes` no formato wire BRCM0001. **CONCLUÍDO**: header serializado via begin_header{}end_header, data via begin_data{}end_data, UEL+PJL framing. | Alta | 12.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 12.1.2 | Tarefa | Implementar `PackageDecoder` que parseia resposta da impressora: localiza marcadores `begin_header{`/`}end_header`, extrai campos, lê data block, retorna `{ErrorCode, ContentBody}`. | Alta | 12.1.1 | Média | ⏳ Pendente | — |
+| 12.1.2 | Tarefa | `BrcmPackageDecoder::decode(bytes) -> BrcmPackage`. **CONCLUÍDO**: parse de begin_header/end_header/begin_data/end_data com tolerância a fields extras (errorcode em respostas Ack). | Alta | 12.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 12.1.3 | Tarefa | Enum `BrcmErrorCode` com 13 códigos (None=0..AttributeError=12) conforme `PJLWrapper.ErrorType`. Tests cobrindo round-trip + cada erro. | Alta | 12.1.1 | Fácil | ⏳ Pendente | — |
+| 12.1.3 | Tarefa | Enum `BrcmErrorCode` 13 códigos. **CONCLUÍDO**: None=0..AttributeError=12. 8 tests (encode-read, encode-write+reboot, archive/encrypt flags, roundtrip, ack-with-errorcode, enum bounds, malformed-throws, empty-data). | Alta | 12.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 12.2 | História | Como ops, quero comando CLI `brhll1222-admin` que envia pacotes BRCM. | Média | 12.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
