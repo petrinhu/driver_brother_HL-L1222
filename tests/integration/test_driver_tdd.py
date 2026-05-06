@@ -1,34 +1,40 @@
+"""Integration test: driver_daemon stdin -> stdout pipeline.
+
+Verifica que o output contém o framing esperado (PJL header, PCL setup,
+raster row, PCL end, PJL footer) para um input mínimo de uma linha de raster.
+"""
 import os
 import subprocess
 
 DAEMON = os.environ.get("DRIVER_DAEMON_BIN", "./build/driver_daemon")
+LINE_BYTES = int(os.environ.get("BR_LINE_BYTES", "8"))
+
 
 def test_driver_output():
-    # Cria um input de teste
-    input_data = b"\xAA" * 5
-    with open("test_input.bin", "wb") as f:
-        f.write(input_data)
+    # Input: exatamente uma linha de raster (LINE_BYTES) + uma segunda diferente
+    input_data = bytes([0xAA] * LINE_BYTES) + bytes([0x55] * LINE_BYTES)
+    env = dict(os.environ)
+    env["BR_LINE_BYTES"] = str(LINE_BYTES)
 
-    # Gera output usando o driver (simulando via pipe)
-    # Como não temos um pipe direto no teste, chamamos o binário do daemon
-    with open("test_output.bin", "wb") as out, open("test_input.bin", "rb") as inp:
-        subprocess.run([DAEMON], stdin=inp, stdout=out, check=True)
-        
-    # Compara com o esperado (header PJL + 5 bytes RLE [5, 0xAA] + footer)
-    # Header: \x1B%-12345X@PJL JOB NAME="DRV_JOB"\n@PJL ENTER LANGUAGE=PCL\n
-    # Footer: \x1B%-12345X
-    header = b"\x1B%-12345X@PJL JOB NAME=\"DRV_JOB\"\n@PJL ENTER LANGUAGE=PCL\n"
-    footer = b"\x1B%-12345X"
-    expected = header + b"\x05\xAA" + footer
-    
-    with open("expected.bin", "wb") as f:
-        f.write(expected)
-        
-    # Executa o script de comparação
-    result = subprocess.run(["python3", "tests/scripts/compare_binary.py", "expected.bin", "test_output.bin"], capture_output=True)
-    
-    assert result.returncode == 0, "Falha na comparação binária!"
-    print("Teste de integração TDD passou!")
+    result = subprocess.run(
+        [DAEMON], input=input_data, capture_output=True, env=env, check=True
+    )
+    out = result.stdout
+
+    # Estruturas mandatórias
+    assert out.startswith(b"\x1B%-12345X"), "Falta UEL inicial"
+    assert b"@PJL JOB" in out, "Falta @PJL JOB"
+    assert b"@PJL ENTER LANGUAGE=PCL" in out, "Falta ENTER LANGUAGE=PCL"
+    assert b"\x1B*b9M" in out, "Falta compression Mode 9 setup"
+    assert b"\x1B*r1A" in out, "Falta start raster"
+    assert b"\x1B*b" in out and b"W" in out, "Falta raster row command"
+    assert b"\x1B*rC" in out, "Falta end raster"
+    assert out.endswith(b"\x1B%-12345X"), "Falta UEL final"
+
+    print(
+        f"Teste integração: {len(out)} bytes output do daemon, framing PJL+PCL+Mode9 OK."
+    )
+
 
 if __name__ == "__main__":
     test_driver_output()

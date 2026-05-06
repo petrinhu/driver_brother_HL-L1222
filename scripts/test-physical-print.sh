@@ -41,15 +41,15 @@ printf '\x1B%%-12345X@PJL\r\n@PJL ECHO WAKE\r\n\x1B%%-12345X' > "$LPDEV"
 sleep 1.5
 
 echo ""
-echo "=== 4. Gerando $SIZE bytes raster sintético ==="
-# Padrão: 100 bytes 0x00 (linha branca) + 100 bytes 0xFF (linha preta)
-HALF=$((SIZE / 2))
-{ head -c "$HALF" /dev/zero; head -c "$HALF" </dev/zero | tr '\0' '\377'; } > /tmp/raster_in.bin
+echo "=== 4. Renderizando hello.ps via ghostscript (A4 600dpi mono) ==="
+gs -q -dNOPROMPT -dNOPAUSE -dSAFER -sDEVICE=bit -r600 -g4960x7016 \
+   -sOutputFile=/tmp/raster_in.bin \
+   "$REPO/tests/fixtures/raster/hello.ps" -c quit
 ls -la /tmp/raster_in.bin
 
 echo ""
-echo "=== 5. Encoder = driver_daemon, output = /tmp/raster_out.prn ==="
-"$DAEMON" < /tmp/raster_in.bin > /tmp/raster_out.prn
+echo "=== 5. Encoder = driver_daemon (BR_LINE_BYTES=620), out = /tmp/raster_out.prn ==="
+BR_LINE_BYTES=620 "$DAEMON" < /tmp/raster_in.bin > /tmp/raster_out.prn
 ls -la /tmp/raster_out.prn
 echo "Header:"
 head -c 80 /tmp/raster_out.prn | xxd | head -5

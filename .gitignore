@@ -43,3 +43,6 @@ exemplos/win/
 # Test fixtures - generated raster bytes (.bit) and binary outputs (.prn)
 tests/fixtures/golden/
 tests/fixtures/usb/
+
+# Claude local tool config
+.claude/

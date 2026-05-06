@@ -36,7 +36,8 @@ target_include_directories(Domain INTERFACE src)
 add_executable(driver_daemon
     src/main.cpp
     src/daemon/PrintDaemon.cpp
-    src/infra/encoders/BrotherL1222Encoder.cpp
+    src/infra/encoders/Mode9Codec.cpp
+    src/infra/encoders/Mode9PclEncoder.cpp
     src/infra/cups/CupsGateway.cpp
     src/infra/logging/StructuredLogger.cpp
     src/infra/telemetry/TelemetryServer.cpp
@@ -49,9 +50,6 @@ target_link_options(driver_daemon PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstac
 # Testes
 enable_testing()
 find_package(GTest REQUIRED)
-add_executable(test_encoder tests/unit/test_encoder.cpp src/infra/encoders/BrotherL1222Encoder.cpp)
-target_link_libraries(test_encoder PRIVATE GTest::gtest_main Domain)
-
 add_executable(test_print_daemon
     tests/unit/test_print_daemon.cpp
     src/daemon/PrintDaemon.cpp
@@ -71,6 +69,13 @@ add_executable(test_mode9
 )
 target_link_libraries(test_mode9 PRIVATE GTest::gtest_main Domain)
 
+add_executable(test_mode9_pcl_encoder
+    tests/unit/test_mode9_pcl_encoder.cpp
+    src/infra/encoders/Mode9PclEncoder.cpp
+    src/infra/encoders/Mode9Codec.cpp
+)
+target_link_libraries(test_mode9_pcl_encoder PRIVATE GTest::gtest_main Domain)
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)
@@ -79,7 +84,8 @@ if(ENABLE_FUZZ)
     endif()
     add_executable(encoder_fuzz
         tests/fuzz/encoder_fuzz.cpp
-        src/infra/encoders/BrotherL1222Encoder.cpp
+        src/infra/encoders/Mode9PclEncoder.cpp
+        src/infra/encoders/Mode9Codec.cpp
     )
     target_link_libraries(encoder_fuzz PRIVATE Domain)
     # UBSan only (sem ASan): ASan + libFuzzer estoura RSS em runners
@@ -143,7 +149,8 @@ if(CLANG_TIDY_EXE)
     set(TIDY_SOURCES
         ${CMAKE_SOURCE_DIR}/src/main.cpp
         ${CMAKE_SOURCE_DIR}/src/daemon/PrintDaemon.cpp
-        ${CMAKE_SOURCE_DIR}/src/infra/encoders/BrotherL1222Encoder.cpp
+        ${CMAKE_SOURCE_DIR}/src/infra/encoders/Mode9Codec.cpp
+        ${CMAKE_SOURCE_DIR}/src/infra/encoders/Mode9PclEncoder.cpp
         ${CMAKE_SOURCE_DIR}/src/infra/cups/CupsGateway.cpp
         ${CMAKE_SOURCE_DIR}/src/infra/telemetry/TelemetryServer.cpp
     )
@@ -170,7 +177,8 @@ find_program(GENHTML_EXE NAMES genhtml)
 if(ENABLE_COVERAGE AND GCOVR_EXE)
     add_custom_target(coverage-gcovr
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/coverage
-        COMMAND ./test_encoder
+        COMMAND ./test_mode9
+        COMMAND ./test_mode9_pcl_encoder
         COMMAND ${GCOVR_EXE}
             --root ${CMAKE_SOURCE_DIR}
             --filter ${CMAKE_SOURCE_DIR}/src
@@ -188,7 +196,8 @@ endif()
 if(ENABLE_COVERAGE AND LCOV_EXE AND GENHTML_EXE)
     add_custom_target(coverage-lcov
         COMMAND ${LCOV_EXE} --zerocounters --directory ${CMAKE_BINARY_DIR}
-        COMMAND ./test_encoder
+        COMMAND ./test_mode9
+        COMMAND ./test_mode9_pcl_encoder
         COMMAND ./test_print_daemon
         COMMAND ./test_logger
         COMMAND ${LCOV_EXE} --capture --directory ${CMAKE_BINARY_DIR}
