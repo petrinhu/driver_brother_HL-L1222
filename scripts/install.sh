@@ -18,7 +18,7 @@ fi
 
 echo "===> Pacotes de build"
 sudo dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel \
-    qt6-qtdeclarative-devel python3 gtest-devel gmock-devel \
+    qt6-qtdeclarative-devel gtest-devel gmock-devel \
     cups cups-devel cups-filters
 
 echo "===> Build Release"

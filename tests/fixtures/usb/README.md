@@ -17,7 +17,7 @@ plugado.
 sudo timeout 90 tcpdump -i usbmon3 -U -w /tmp/print_oficial.pcap
 # em outro terminal: lp -d HLL1222 algum_arquivo.txt
 mkdir /tmp/decoded
-python3 scripts/usb-decode.py /tmp/print_oficial.pcap /tmp/decoded/
+build/usb-decode /tmp/print_oficial.pcap /tmp/decoded/
 cat /tmp/decoded/0001_OUT.bin /tmp/decoded/0002_OUT.bin /tmp/decoded/0003_OUT.bin > stream.bin
 ```
 

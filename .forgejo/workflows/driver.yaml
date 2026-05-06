@@ -21,7 +21,7 @@ jobs:
 
       - name: Setup and Build
         run: |
-          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3 gtest-devel gmock-devel cppcheck clang-tools-extra
+          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel gtest-devel gmock-devel cppcheck clang-tools-extra
           mkdir -p build && cd build
           cmake .. -GNinja -DCMAKE_BUILD_TYPE=Release
           cmake --build .
@@ -47,9 +47,9 @@ jobs:
           ./build/test_brcm_package
           ./build/test_admin_job
           ./build/test_telemetry_event
-          python3 tests/integration/test_driver_tdd.py
+          bash tests/integration/test_driver_tdd.sh
           if [ -f data/raw/captured/original.bin ]; then
-            python3 tests/sandbox/conformity_test.py
+            bash tests/sandbox/conformity_test.sh
           else
             echo "::warning::Sandbox de conformidade pulado (data/raw/captured/original.bin ausente)"
           fi
@@ -104,21 +104,16 @@ jobs:
       - name: Binary Hardening Check (T7)
         run: |
           dnf5 install -y checksec
-          checksec --file=./build/driver_daemon --format=cli || true
-          checksec --file=./build/driver_daemon --format=json | python3 -c "
-          import json, sys
-          d = json.load(sys.stdin)
-          bin_data = list(d.values())[0]
-          required = {'relro': 'full', 'canary': 'yes', 'nx': 'yes', 'pie': 'yes'}
-          fail = []
-          for k, want in required.items():
-              got = bin_data.get(k, '').lower()
-              if want not in got:
-                  fail.append(f'{k}: expected {want}, got {got}')
-          if fail:
-              print('FAIL:', '; '.join(fail)); sys.exit(1)
-          print('OK: PIE+RELRO+canary+NX habilitados')
-          "
+          checksec --file=./build/driver_daemon --format=cli > /tmp/checksec_out.txt
+          cat /tmp/checksec_out.txt
+          # Verifica via grep no output texto (PIE+RELRO+canary+NX).
+          fail=0
+          grep -q 'Full RELRO' /tmp/checksec_out.txt || { echo "FAIL: RELRO not Full"; fail=1; }
+          grep -q 'Canary found' /tmp/checksec_out.txt || { echo "FAIL: canary missing"; fail=1; }
+          grep -q 'NX enabled' /tmp/checksec_out.txt || { echo "FAIL: NX missing"; fail=1; }
+          grep -q 'PIE enabled' /tmp/checksec_out.txt || { echo "FAIL: PIE missing"; fail=1; }
+          if [ $fail -eq 1 ]; then exit 1; fi
+          echo "OK: PIE+RELRO+canary+NX habilitados"
 
       - name: Cleanup
         run: dnf5 clean all

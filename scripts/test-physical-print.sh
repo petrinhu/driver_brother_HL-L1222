@@ -29,7 +29,7 @@ if [[ ! -w "$LPDEV" ]]; then
 fi
 
 echo "=== 1. Status pré-teste ==="
-python3 "$REPO/scripts/pjl-status.py" --query "INFO STATUS" --timeout 3.0 || true
+"$REPO/build/brhll1222-admin" --timeout 3 status || true
 
 echo ""
 echo "=== 2. Drenando backchannel residual ==="
@@ -64,13 +64,13 @@ sleep 2
 
 echo ""
 echo "=== 7. Status pós-teste ==="
-python3 "$REPO/scripts/pjl-status.py" --query "INFO STATUS" --timeout 5.0 || true
+"$REPO/build/brhll1222-admin" --timeout 5 status || true
 
 echo ""
 echo "=== 8. Cancelar job pendente ==="
 printf '\x1B%%-12345X@PJL\r\n@PJL CANCEL\r\n\x1B%%-12345X' > "$LPDEV"
 sleep 1
-python3 "$REPO/scripts/pjl-status.py" --query "INFO STATUS" --timeout 3.0 || true
+"$REPO/build/brhll1222-admin" --timeout 3 status || true
 
 echo ""
 echo ">>> Teste concluído. Se a impressora não imprimiu nada e ficou ONLINE,"

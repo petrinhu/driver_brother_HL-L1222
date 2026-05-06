@@ -20,7 +20,7 @@ jobs:
 
       - name: Setup
         run: |
-          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3 gtest-devel gmock-devel clang compiler-rt file
+          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel gtest-devel gmock-devel clang compiler-rt file
 
       - name: Build encoder_fuzz
         run: |

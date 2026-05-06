@@ -11,7 +11,7 @@
 #
 # Exemplos:
 #   sudo scripts/usb-capture.sh hello.pcap lp -d HLL1222 hello.txt
-#   sudo scripts/usb-capture.sh status.pcap python3 scripts/pjl-status.py
+#   sudo scripts/usb-capture.sh status.pcap build/brhll1222-admin status
 #   sudo scripts/usb-capture.sh idle.pcap sleep 5    # captura backchannel ocioso
 #
 # Saída:

@@ -29,7 +29,7 @@ RUN dnf5 install -y --setopt=install_weak_deps=False \
         qt6-qtbase-devel \
         qt6-qtdeclarative-devel \
         qt6-linguist \
-        python3 \
+        \
         gtest-devel \
         gmock-devel \
         cppcheck \
@@ -77,7 +77,7 @@ UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
     /opt/build-san/test_encoder
 echo "=== integration: TDD ==="
 cd /src
-DRIVER_DAEMON_BIN=/opt/build/driver_daemon python3 tests/integration/test_driver_tdd.py
+DRIVER_DAEMON_BIN=/opt/build/driver_daemon bash tests/integration/test_driver_tdd.sh
 echo "=== TODOS OS TESTES OK ==="
 EOF
 RUN chmod +x /usr/local/bin/run-tests

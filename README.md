@@ -97,7 +97,7 @@ BR_PAGES_PER_JOB=10 lp -d brhll1222 livro_100pgs.pdf   # checkpoint a cada 10
 ### Passo 1: Pré-requisitos
 *   Sua impressora Brother HL-L1222 conectada via cabo USB.
 *   Distribuição Linux baseada em Fedora (suporte a `dnf5` e `systemd`). Testado em Fedora 43.
-*   Pacotes de build instalados: `sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3 gtest-devel gmock-devel cppcheck clang-tools-extra lcov`.
+*   Pacotes de build instalados: `sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel gtest-devel gmock-devel cppcheck clang-tools-extra lcov`.
 *   Acesso ao terminal e senha de administrador (sudo).
 
 ### Passo 2: Instalação Automática

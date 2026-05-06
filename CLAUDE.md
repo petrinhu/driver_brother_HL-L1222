@@ -20,9 +20,9 @@ Targets defined in `CMakeLists.txt`:
 Run tests (mirrors `.forgejo/workflows/driver.yaml`):
 
 ```bash
-./build/test_encoder                          # GTest unit
-python3 tests/integration/test_driver_tdd.py  # integration TDD
-python3 tests/sandbox/conformity_test.py      # binary conformity vs original dump
+./build/test_brother_block_encoder           # GTest unit (encoder principal)
+bash tests/integration/test_driver_tdd.sh    # integration TDD
+bash tests/sandbox/conformity_test.sh        # binary conformity vs original dump
 ```
 
 Run a single GTest case:
@@ -31,7 +31,7 @@ Run a single GTest case:
 ./build/test_encoder --gtest_filter=TestSuiteName.TestName
 ```
 
-System dependencies (Fedora 43 minimal, from CI): `gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel python3 gtest-devel gmock-devel`.
+System dependencies (Fedora 43 minimal, from CI): `gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel gtest-devel gmock-devel`.
 
 ## Install / Run
 
@@ -84,5 +84,5 @@ The `runner/` subdirectory is a vendored Forgejo Runner (Go) — its own README,
 ## Reference assets
 
 - `exemplos/` — vendored upstream Brother driver materials (PPD, original cupswrapper). Treat as read-only reference for the reverse-engineering work tracked in épico **E1**. Never delete without confirmation.
-- `expected.bin` — golden binary output used by `tests/sandbox/conformity_test.py`.
+- `expected.bin` — golden binary output used by `tests/sandbox/conformity_test.sh`.
 - `data/`, `logs/` — runtime artifacts, gitignored where applicable.

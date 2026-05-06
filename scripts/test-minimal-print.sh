@@ -23,7 +23,7 @@ LINE_BYTES=80
 TOTAL=$((LINES * LINE_BYTES))
 
 echo "=== Status pré-teste ==="
-python3 "$REPO/scripts/pjl-status.py" --query "INFO STATUS" --timeout 4 2>&1 | tail -6
+"$REPO/build/brhll1222-admin" --timeout 4 status 2>&1 | tail -6
 
 echo ""
 echo "=== Wake-up ==="
@@ -35,20 +35,19 @@ timeout 1 dd if="$LPDEV" of=/dev/null bs=1 2>/dev/null || true
 
 echo ""
 echo "=== Gerando $TOTAL bytes raster (LINHAS=$LINES x LINE_BYTES=$LINE_BYTES) ==="
-# Top 30 linhas brancas, depois 40 linhas com bloco preto na esquerda, depois 30 brancas
-python3 - <<PYEOF
-out = bytearray()
-LINES = $LINES
-LINE_BYTES = $LINE_BYTES
-for r in range(LINES):
-    if 30 <= r < 70:
-        # 8 bytes pretos depois brancos
-        out.extend(b'\xFF' * 8 + b'\x00' * (LINE_BYTES - 8))
-    else:
-        out.extend(b'\x00' * LINE_BYTES)
-open('/tmp/raster_small.bin', 'wb').write(out)
-print(f'wrote {len(out)} bytes')
-PYEOF
+# Top 30 brancas + 40 com bloco preto à esquerda + 30 brancas.
+# Bash gera em puro shell (sem python).
+{
+    for r in $(seq 1 $LINES); do
+        if (( r > 30 && r <= 70 )); then
+            head -c 8 /dev/zero | tr '\0' '\377'
+            head -c $((LINE_BYTES - 8)) /dev/zero
+        else
+            head -c $LINE_BYTES /dev/zero
+        fi
+    done
+} > /tmp/raster_small.bin
+echo "wrote $(stat -c %s /tmp/raster_small.bin) bytes"
 
 echo ""
 echo "=== Encoding via driver_daemon ==="
