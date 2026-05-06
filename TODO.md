@@ -406,6 +406,18 @@
 | | | | | | | | |
 | CLEANUP.3 | Tarefa | Auditar `~/.bash_history` e remover qualquer comando `chmod 666 /dev/usb/lp0` ou `dd of=/dev/usb/lp0` deixado durante testes manuais (não é segredo, mas evita confusão futura). | Baixa | — | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
+| **BUG-BRAVE-PRINT** | **BUG** | **Print via Brave browser não funciona** | Alta | — | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| BUG-BRAVE.0 | Contexto | Reportado pelo usuário 2026-05-06: imprimir página/PDF do Brave browser (Chromium-based) via `brhll1222` não produz output. Outras fontes (lp -d brhll1222 lorem.txt, multi-page PostScript) imprimem OK. Browsers Chromium usam `--print-to-pdf` ou pipeline interno via gtk-print/cups que pode passar PWG raster diferente do que pdftoraster gera. Hipóteses: (a) Brave envia formato CUPS que rastertobrother não aceita (ex.: `application/pdf` direto sem passar por pdftoraster, ou raster com bpp != 1); (b) opção CUPS específica do Chromium quebra parse_options; (c) job é spool-time mas filter trava em short-read; (d) MIME convs CUPS não definem rota Brave→rastertobrother. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| BUG-BRAVE.1 | Tarefa | Reproduzir + capturar logs CUPS: `cupsctl --debug-logging`; print do Brave; `journalctl -u cups -b` extrair filter pipeline + erros. Identificar se rastertobrother é invocado, com que MIME type. | Alta | BUG-BRAVE.0 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| BUG-BRAVE.2 | Tarefa | Se rastertobrother invocado e falha: instrumentar com fprintf stderr de cupsBitsPerPixel/BitsPerColor/NumColors/cupsBytesPerLine recebidos; comparar fixture `lp` (que funciona) vs Brave. | Alta | BUG-BRAVE.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| BUG-BRAVE.3 | Tarefa | Possível fix: rastertobrother converte raster non-1bpp em 1bpp via dithering Floyd-Steinberg ou threshold simples antes de Mode9-comprimir. Adiciona fallback em vez de retornar erro `unsupported raster`. | Média | BUG-BRAVE.2 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| BUG-BRAVE.4 | Tarefa | Possível fix: PPD declara `*cupsFilter` adicional para `application/vnd.cups-postscript` ou `application/pdf` direto, com cadeia explícita até PWG raster (pdftoraster ou similar). | Média | BUG-BRAVE.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
 | **GUI-LEDS-LIVE** | **BUG** | **LEDs `StatusTab` ficam cinza durante print real (não refletem estado vivo)** | Média | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | GUI-LEDS.0 | Contexto | Spec: LED verde fixo=READY, verde piscando=WARMING/PRINTING, ambos cinza=SLEEP, laranja piscando=offline/warning, laranja fixo=erro fatal. Implementação atual: query async via QThread + IPrinterStatus a cada 5s. Sintoma observado em print real (2026-05-06): durante WARMING UP/PRINTING os LEDs permanecem em estado Off (cinza), não verde piscando. Hipóteses: (a) BackchannelReader durante print job concorrente não consegue ler IN bulk (CUPS backend lockou /dev/usb/lpN para WRITE exclusivo, daí IN também bloqueia); (b) printer não responde queries durante PRINTING ativo; (c) LazyPrinterStatus reabre fd a cada poll e perde state; (d) classify_leds() recebe info.code=0 quando query timeouta e mapa para Off. | — | — | — | ✅ Concluído | — |
