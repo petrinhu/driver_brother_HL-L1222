@@ -354,9 +354,9 @@
 | | | | | | | | |
 | 17.1.1 | Tarefa | `scripts/usb-capture.sh`: ativa `modprobe usbmon`, identifica bus da L1222 via `lsusb`, roda `tcpdump -i usbmonN -U -w out.pcap` enquanto comando customizável é executado. | Crítica | 17.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 17.1.2 | Tarefa | `scripts/usb-decode.py`: lê `.pcap` usbmon, extrai pacotes Bulk OUT/IN, separa em `<request>.bin` / `<response>.bin` por transação. | Crítica | 17.1.1 | Média | ✅ Concluído | ✓ |
+| 17.1.2 | Tarefa | `build/usb-decode` C++20 (`src/cli/usb_decode_main.cpp`): lê `.pcap` usbmon, extrai pacotes Bulk OUT/IN, separa em `<idx>_<dir>.bin` por transação + manifest. | Crítica | 17.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 17.2 | História | Como QA, quero teste de conformidade `tests/sandbox/conformity_test.py` enriquecido com fixtures USB reais (não só `expected.bin` sintético). | Alta | 17.1 | Média | ⏳ Pendente | — |
+| 17.2 | História | Como QA, quero teste de conformidade `tests/sandbox/conformity_test.sh` enriquecido com fixtures USB reais (não só `expected.bin` sintético). | Alta | 17.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
 | 17.2.1 | Tarefa | Capturar print via driver Brother oficial → fixture + diff vs nosso driver. **CONCLUÍDO 2026-05-06**: capture `lp -d HL-L1222-SL04 /tmp/lorem.txt` salvo em `tests/fixtures/usb/brother_official_print.{pcap,bin}` (17094 B). Diff byte-a-byte revelou 2 bugs (Mode9 REPLACE byte-incorreto + seed reset entre bands), ambos fixados. Print Lorem Ipsum sai perfeito a 600 dpi A4. | Alta | 17.1.2, 15.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |

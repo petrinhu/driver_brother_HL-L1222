@@ -1,5 +1,5 @@
-// usb-decode: decoda pcap usbmon Linux em pares request/response binários.
-// Substitui scripts/usb-decode.py (E17.1.2 reescrito em C++20).
+// usb-decode: decoda pcap usbmon Linux em pares request/response binários
+// (E17.1.2).
 //
 // Pcap usbmon (DLT 189 e 220) tem cada frame com:
 //   global header 24 B + record (16 B ts/incl/orig + payload).

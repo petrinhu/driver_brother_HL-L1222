@@ -48,7 +48,7 @@ target_link_libraries(driver_daemon PRIVATE Domain)
 target_compile_options(driver_daemon PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
 target_link_options(driver_daemon PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
 
-# CLI usb-decode (substitui scripts/usb-decode.py)
+# CLI usb-decode (parser pcap usbmon)
 add_executable(usb-decode
     src/cli/usb_decode_main.cpp
 )

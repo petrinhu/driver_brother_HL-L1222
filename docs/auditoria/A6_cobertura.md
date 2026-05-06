@@ -23,7 +23,7 @@
 
 | Componente | Cobertura | Razão |
 |------------|----------:|-------|
-| `PrintDaemon` | 0% | Sem testes unitários — apenas integração via `tests/integration/test_driver_tdd.py` (não instrumentado) |
+| `PrintDaemon` | 0% | Sem testes unitários — apenas integração via `tests/integration/test_driver_tdd.sh` (não instrumentado) |
 | `CupsGateway` | 0% | Idem |
 | `TelemetryServer` | 0% | Idem |
 | `BrotherL1222Encoder` (4 linhas residuais) | 88% | Branches de erro em `wrap_pjl` não exercitadas |

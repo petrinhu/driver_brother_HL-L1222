@@ -4,8 +4,7 @@
 # Verifica framing Brother proprietário: PJL header + PCL setup com
 # *b1030m + block <N>w\x00<L>... + 1030M\x0C + EOJ + UEL.
 #
-# Substitui tests/integration/test_driver_tdd.py (Python eliminado do
-# projeto - C++/bash only).
+# Verifica framing Brother proprietário em smoke run do daemon.
 set -euo pipefail
 
 DAEMON="${DRIVER_DAEMON_BIN:-./build/driver_daemon}"

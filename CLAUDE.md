@@ -65,7 +65,7 @@ Cross-layer leaks (SQL in GUI, Qt in domain, CUPS in daemon) are contract violat
 ## Project conventions
 
 - **C++20** mandatory (`CMAKE_CXX_STANDARD 20`, `CXX_STANDARD_REQUIRED ON`).
-- **TDD red/green/refactor** for every domain/encoder change. Tests live alongside layer being tested: `tests/unit/` (GTest), `tests/integration/` (Python end-to-end), `tests/sandbox/` (binary conformity).
+- **TDD red/green/refactor** for every domain/encoder change. Tests live alongside layer being tested: `tests/unit/` (GTest), `tests/integration/` (bash end-to-end), `tests/sandbox/` (bash binary conformity).
 - **Authoritative docs** (do not duplicate, link instead):
   - `CONTRACT.md` — engineering contract (SOLID, layers, security, RFC 2119).
   - `TESTES.md` — testing & audit procedures.

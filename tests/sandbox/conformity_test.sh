@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sandbox de conformidade binária: original.bin -> driver_daemon -> cmp.
-# Substitui tests/sandbox/conformity_test.py.
+# Conformity binária: original.bin -> driver_daemon -> cmp.
 set -euo pipefail
 
 DAEMON="${DRIVER_DAEMON_BIN:-./build/driver_daemon}"
