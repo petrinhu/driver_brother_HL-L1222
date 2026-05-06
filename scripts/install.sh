@@ -32,10 +32,18 @@ sudo install -m 0755 build/rastertobrother     /usr/lib/cups/filter/rastertobrot
 sudo install -m 0755 build/brhll1222-admin     /usr/local/bin/brhll1222-admin
 sudo install -m 0644 cupswrapper/brhll1222.ppd /usr/share/cups/model/brhll1222.ppd
 
-echo "===> Systemd unit"
+echo "===> Systemd unit (instalado mas NÃO habilitado por default)"
 sudo install -m 0644 scripts/brhll1222d.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now brhll1222d
+# Daemon brhll1222d.service tem Restart=always mas o binário lê stdin
+# (modo CUPS filter). Em modo standalone systemd ele sai imediatamente
+# e o systemd reinicia em loop infinito (~5 starts/s, log spam no
+# journal). Por isso NÃO habilitamos como service por default.
+# Pipeline normal de impressão usa o filter rastertobrother invocado
+# pelo CUPS, não o daemon standalone.
+# Para habilitar manualmente quando o daemon ganhar modo socket-unix
+# real (E14.2 push USTATUS):
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now brhll1222d
 
 echo "===> Configurando fila CUPS 'brhll1222'"
 # Detecta URI USB; se não houver impressora, omite criação de fila
