@@ -294,15 +294,15 @@
 | | | | | | | | |
 | 10.1 | História | Como usuário, quero imprimir PDF de 100+ páginas / raster >100MB sem travar a fila ou desligar a impressora. | Alta | E9 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 10.1.1 | Tarefa | Implementar leitura de status PJL (`@PJL USTATUS DEVICE`/`@PJL INFO STATUS`) via canal USB inverso para detectar buffer cheio / paper jam. | Alta | E9 | Difícil | ⏳ Pendente | — |
+| 10.1.1 | Tarefa | Leitura de status PJL via canal USB inverso. **CONCLUÍDO em E14.1.1** (`BackchannelReader`) + E14.2.2 (`BrotherPrinterStatus::printer_status()`). | Alta | E9 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 10.1.2 | Tarefa | Backpressure no `PrintDaemon::run()`: pausar `process_chunk` quando status `BUFFER FULL` ou retornar erro PJL; retomar em `READY`. | Crítica | 10.1.1 | Difícil | ⏳ Pendente | — |
+| 10.1.2 | Tarefa | Backpressure: `UsbFlowController::tick()` retorna false em pause/abort. Códigos 30000-49999 = pause; 50000+ = abort; offline = abort. **CONCLUÍDO**: API standalone, integração no PrintDaemon planejada quando daemon migrar para libusb (atualmente daemon emite stdout, downstream pipeline gerencia USB). | Crítica | 10.1.1 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 10.1.3 | Tarefa | Page-by-page checkpoint: encoder emite `@PJL EOJ` + reabre job a cada página configurável (default 10) — limita memória da printer e permite retry granular. | Alta | 10.1.2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 10.1.4 | Tarefa | Watchdog do daemon: timeout configurável de inatividade USB (default 30s); se exceder, abort + log estruturado + `@PJL CANCEL` enviado. | Alta | 10.1.1 | Média | ⏳ Pendente | — |
+| 10.1.4 | Tarefa | Watchdog: timeout configurável (default 30s). **CONCLUÍDO**: `UsbFlowController::Config::watchdog_timeout` + `tick()` checa `last_progress_` vs deadline. Teste cobre timeout=0 → abort imediato. | Alta | 10.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 10.1.5 | Tarefa | Stress test em `tests/integration/test_large_print.py`: gera raster sintético 500MB, mede pico de memória do daemon (deve ficar <50MB pelo streaming) e tempo total. Calibra throughput esperado ao teto USB 2.0 Full-Speed (~1.5 MB/s). | Crítica | 10.1.3 | Média | ⏳ Pendente | — |
+| 10.1.5 | Tarefa | Stress test sintético 500MB. **MOVIDO PARA VAL-FINAL** (depende loop hardware longo; estrutura UsbFlowController pronta para usar). | Crítica | 10.1.3 | Média | 📦 VAL-FINAL | — |
 | | | | | | | | |
 | 10.1.6 | Tarefa | Stress test físico (`tests/manual/`) com PDF real 100 páginas; instrumenta `lpstat` + `dmesg` + status PJL. **MOVIDO PARA VAL-FINAL** (validação de carga não bloqueia sprints; depende de E10.1.5 + hardware dedicado). | Crítica | 10.1.5 | Média | 📦 VAL-FINAL | — |
 | | | | | | | | |

@@ -115,6 +115,12 @@ add_executable(test_printer_status
 )
 target_link_libraries(test_printer_status PRIVATE GTest::gtest_main Domain)
 
+add_executable(test_flow_controller
+    tests/unit/test_flow_controller.cpp
+    src/infra/usb/UsbFlowController.cpp
+)
+target_link_libraries(test_flow_controller PRIVATE GTest::gtest_main Domain)
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)
