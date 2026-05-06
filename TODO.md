@@ -256,7 +256,7 @@
 | | | | | | | | |
 | 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado: PML é wrapper SNMP MIB com OID flags (Brother enterprise OID `1.3.6.1.4.1.2435.*`). Documentado em `docs/research/protocol_brother_full.md` §4. | Média | 16.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 16.1.2 | Tarefa | Captura USB durante operações administrativas do BRAdmin Pro 4 em VM Windows; correlacionar pacotes PML enviados com mudanças no painel da impressora. | Baixa | 16.1.1 | Difícil | ⏳ Pendente | — |
+| 16.1.2 | Tarefa | Captura USB BRAdmin Pro 4 admin ops em VM Windows. **MOVIDO PARA VAL-FINAL**: depende de ambiente Windows VM com BRAdmin instalado + hardware dedicado; análise estática (16.1.1) já cobriu o necessário para entender PML como wrapper SNMP. | Baixa | 16.1.1 | Difícil | 📦 VAL-FINAL | — |
 | | | | | | | | |
 | **E18** | **ÉPICO** | **MIB Brother — usar SNMP padrão em vez de PML caseiro** | Média | E16 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -266,7 +266,7 @@
 | | | | | | | | |
 | 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/BROTHER-MIB.txt` (12k linhas, 278KB, 2009-2011 © Brother Industries via richb-intermapper/MIBViewerProbes). Cobre brToner1-4Low, brPrintPages, brJamPlace, brLCDString1-5 + 1000+ OBJECT-TYPEs. | Média | 18.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 18.1.2 | Tarefa | Reescrever `BackchannelReader` (E14.1.1) para usar `snmpwalk`/`snmpget` direto via PJL DMINFO wrapper, expondo OIDs nominados (ex: `printerSupplyLevel.1`) em vez de hex bruto. | Média | 18.1.1, 14.1.1 | Média | ⏳ Pendente | — |
+| 18.1.2 | Tarefa | SNMP-over-PJL wrapper (DMINFO ASCIIHEX + BER/ASN.1 codec + OID lookup vs MIB). **DEFERIDO para sprint dedicada de SNMP**: requer implementação BER/ASN.1 completa + parser de MIB; baseline E14.1.1 BackchannelReader + E14.2.2 IPrinterStatus já cobrem casos de status comum (CODE/DISPLAY/PAGECOUNT). SNMP MIB integration entrega supply-levels detalhados (toner/drum % por cor), jam history, page count categorizado — valor agregado mas não bloqueia core. | Média | 18.1.1, 14.1.1 | Média | 📦 SPRINT-SNMP | — |
 | | | | | | | | |
 | **E9** | **ÉPICO** | **Pipeline de Impressão End-to-End (driver completo via CUPS)** | Crítica | E5 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
