@@ -278,7 +278,7 @@
 | | | | | | | | |
 | 9.1.3 | Tarefa | `scripts/install.sh`: instalar filtro em `/usr/lib/cups/filter/`, PPD em `/usr/share/cups/model/`, registrar fila via `lpadmin -p brhll1222 -E -v usb://Brother/HL-L1222 -P PPD`. **CONCLUÍDO 2026-05-06** (commit 4b4247b): script estendido com detecção URI USB via `lpinfo` + criação automática da fila se hardware presente. | Alta | 9.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 9.1.4 | Tarefa | Teste end-to-end: `sudo bash scripts/install.sh && lp -d brhll1222 lorem.txt`. **DEFERIDO**: código pronto em main; aguarda execução em sessão futura quando user rodar install. Driver standalone já validado funcional via daemon manual + Lorem Ipsum impresso (vide AUD-PCL.2). | Crítica | 9.1.3, 17.1.2 | Difícil | ⏳ Pendente | — |
+| 9.1.4 | Tarefa | Teste end-to-end CUPS: `sudo bash scripts/install.sh && lp -d brhll1222 lorem.txt`. **MOVIDO PARA VAL-FINAL** (não bloqueia sprints; driver standalone já funcional). | Crítica | 9.1.3 | Difícil | 📦 VAL-FINAL | — |
 | | | | | | | | |
 | 9.1.5 | Tarefa | Documentar em `README.md` o fluxo "PDF → ghostscript → CUPS raster → rastertobrother → driver_daemon → USB" com diagrama. | Média | 9.1.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -304,7 +304,7 @@
 | | | | | | | | |
 | 10.1.5 | Tarefa | Stress test em `tests/integration/test_large_print.py`: gera raster sintético 500MB, mede pico de memória do daemon (deve ficar <50MB pelo streaming) e tempo total. Calibra throughput esperado ao teto USB 2.0 Full-Speed (~1.5 MB/s). | Crítica | 10.1.3 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 10.1.6 | Tarefa | Stress test físico (`tests/manual/`) com PDF real 100 páginas; instrumenta `lpstat` + `dmesg` + status PJL durante execução; documenta resultado em `docs/stress/E10_resultado.md`. | Crítica | 10.1.5, 9.1.4 | Média | ⏳ Pendente | — |
+| 10.1.6 | Tarefa | Stress test físico (`tests/manual/`) com PDF real 100 páginas; instrumenta `lpstat` + `dmesg` + status PJL. **MOVIDO PARA VAL-FINAL** (validação de carga não bloqueia sprints; depende de E10.1.5 + hardware dedicado). | Crítica | 10.1.5 | Média | 📦 VAL-FINAL | — |
 | | | | | | | | |
 | 10.2 | História | Como dev, quero métricas de pressão USB / buffer expostas via telemetria pra debug. | Média | 10.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -360,7 +360,7 @@
 | | | | | | | | |
 | 17.2.1 | Tarefa | Capturar print via driver Brother oficial → fixture + diff vs nosso driver. **CONCLUÍDO 2026-05-06**: capture `lp -d HL-L1222-SL04 /tmp/lorem.txt` salvo em `tests/fixtures/usb/brother_official_print.{pcap,bin}` (17094 B). Diff byte-a-byte revelou 2 bugs (Mode9 REPLACE byte-incorreto + seed reset entre bands), ambos fixados. Print Lorem Ipsum sai perfeito a 600 dpi A4. | Alta | 17.1.2, 15.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 17.2.2 | Tarefa | Capturar 10+ jobs variados (vazio, sólido, gradiente, multi-página, jam recovery). Cada um vira fixture + caso de teste. | Alta | 17.2.1 | Média | ⏳ Pendente | — |
+| 17.2.2 | Tarefa | Capturar 10+ jobs variados (vazio, sólido, gradiente, multi-página, jam recovery). Cada um vira fixture + caso de teste. **MOVIDO PARA VAL-FINAL** (cobertura adicional, não bloqueia features). | Alta | 17.2.1 | Média | 📦 VAL-FINAL | — |
 | | | | | | | | |
 | **E19** | **ÉPICO** | **Crypto.dll — análise CHALLENGE / Recrypt_PJL** | Baixa | — | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -381,6 +381,22 @@
 | AUD-PCL.3 | Tarefa | Capturar pcap usbmon do driver Brother oficial via lp/CUPS imprimindo lorem.txt. Comparar bytes vs nosso encoder. **CONCLUÍDO 2026-05-06**: capture salvo em `tests/fixtures/usb/brother_official_print.{pcap,bin}`. Diff identificou 2 bugs (REPLACE byte-incorreto, seed reset). Ambos fixados. | Alta | AUD-PCL.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | AUD-PCL.4 | Tarefa | ~Investigar `LANGUAGE=HBP`~ NÃO NECESSÁRIO: PCL com mode 1030 funciona perfeitamente. HBP descartado pois seria reescrita sem ROI. | Média | AUD-PCL.1 | Média | ✅ Concluído | ✓ |
+| | | | | | | | |
+| **VAL-FINAL** | **VALIDATION** | **Testes que não travam sprints — executar em fase de release** | Média | — | Variável | ⏳ Pendente | — |
+| | | | | | | | |
+| VAL.0 | Contexto | Bucket de validações que dependem de hardware físico, ambiente CUPS instalado, ou cobertura adicional de fixtures. Nenhuma destas BLOQUEIA o desenvolvimento de features (E11/E12/E14/etc). Executar próximo do release final. Origem: itens migrados (9.1.4, 10.1.6, 17.2.2 + futuros). | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| VAL.1 | Tarefa | Executar 9.1.4 (`lp -d brhll1222 lorem.txt` end-to-end via CUPS instalado). Pré-req: `sudo bash scripts/install.sh`. Critério: PAGECOUNT incrementa, página sai legível. | Alta | 9.1.3 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| VAL.2 | Tarefa | Executar 10.1.6 (stress test 100 páginas físicas, dump de dmesg/lpstat/PJL). Pré-req: E10.1.5 implementado + hardware disponível >30 min. | Crítica | 10.1.5 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| VAL.3 | Tarefa | Executar 17.2.2 (10+ fixtures USB variadas: vazio, sólido, gradiente, multi-página, jam recovery, papel diferentes). Cada uma vira binary regression test. | Alta | 17.2.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| VAL.4 | Tarefa | Smoke print full-suite: A4/Letter/Legal/A5/B5 cada um 1 página texto + 1 página gráfica simples. Confere paridade visual com driver oficial Brother. | Média | E11 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| VAL.5 | Tarefa | Bench compressão Mode9: comparar bytes/página nosso encoder vs Brother oficial em 5 inputs idênticos (texto, raster, half-tone, sólido, gradiente). Esperado: razão similar ou melhor. | Baixa | — | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| VAL.6 | Tarefa | Auditoria DoD final: cada épico concluído passa por checklist (DoD em AGILE.md) — código revisto, testes verde, doc atualizada, smoke automatizado verde, pre-commit limpo. | Alta | tudo | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | **CLEANUP-DEV** | **CLEANUP** | **Remover concessões de desenvolvimento antes de release** | Alta | — | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
