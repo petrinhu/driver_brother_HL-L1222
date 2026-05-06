@@ -408,7 +408,7 @@
 | | | | | | | | |
 | **BUG-BRAVE-PRINT** | **BUG** | **Print via Brave browser não funciona** | Alta | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| BUG-BRAVE.0 | Contexto | Reportado pelo usuário 2026-05-06: imprimir página/PDF do Brave browser (Chromium-based) via `brhll1222` não produz output. Outras fontes (lp -d brhll1222 lorem.txt, multi-page PostScript) imprimem OK. Browsers Chromium usam `--print-to-pdf` ou pipeline interno via gtk-print/cups que pode passar PWG raster diferente do que pdftoraster gera. Hipóteses: (a) Brave envia formato CUPS que rastertobrother não aceita (ex.: `application/pdf` direto sem passar por pdftoraster, ou raster com bpp != 1); (b) opção CUPS específica do Chromium quebra parse_options; (c) job é spool-time mas filter trava em short-read; (d) MIME convs CUPS não definem rota Brave→rastertobrother. | — | — | — | ✅ Concluído | — |
+| BUG-BRAVE.0 | Contexto | Reportado pelo usuário 2026-05-06: imprimir página/PDF do Brave browser (Chromium-based) via `brhll1222` é **flakey** — primeira impressão às vezes funciona, subsequentes falham, recupera aleatoriamente. Workaround atual: salvar como PDF + abrir no Okular + imprimir (sempre funciona). Outras fontes (lp -d brhll1222 lorem.txt, PS multi-page) imprimem OK. Padrão "primeiro OK, depois falha" + Okular sempre OK sugere: (a) Brave/Chromium gera PWG raster com parâmetros variáveis entre jobs (bpp/dpi mudam); (b) CUPS filter chain MIME-routing escolhe rota errada quando job vem como application/pdf direto vs application/vnd.cups-postscript; (c) cache de conversão CUPS (`/var/spool/cups/tmp/`) interfere; (d) Brave reusa connection HTTP CUPS-stuck após primeiro job. Okular → CUPS pdftoraster → PWG raster 1bpp limpo → rastertobrother imprime OK = nosso filter está correto. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
 | BUG-BRAVE.1 | Tarefa | Reproduzir + capturar logs CUPS: `cupsctl --debug-logging`; print do Brave; `journalctl -u cups -b` extrair filter pipeline + erros. Identificar se rastertobrother é invocado, com que MIME type. | Alta | BUG-BRAVE.0 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -417,6 +417,10 @@
 | BUG-BRAVE.3 | Tarefa | Possível fix: rastertobrother converte raster non-1bpp em 1bpp via dithering Floyd-Steinberg ou threshold simples antes de Mode9-comprimir. Adiciona fallback em vez de retornar erro `unsupported raster`. | Média | BUG-BRAVE.2 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
 | BUG-BRAVE.4 | Tarefa | Possível fix: PPD declara `*cupsFilter` adicional para `application/vnd.cups-postscript` ou `application/pdf` direto, com cadeia explícita até PWG raster (pdftoraster ou similar). | Média | BUG-BRAVE.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| BUG-BRAVE.5 | Tarefa | Investigar padrão "flakey 1ª OK, demais falha, recupera aleatório": pode ser bug do Brave (track Chromium issues) e não nosso. Ações: (a) `cupsctl --debug-logging`, repro 5x do Brave, comparar logs entre sucesso e falha; (b) checar se `/var/spool/cups/tmp/` tem leftover entre jobs; (c) reproduzir bug com **driver Brother oficial** (HL-L1222-SL04 queue) — se Brave tem mesmo bug lá → upstream Chromium/CUPS, não é nosso filter. | Alta | BUG-BRAVE.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| BUG-BRAVE.6 | Tarefa | Workaround documentado: README.md + GUI tooltip mencionar "se Brave não imprimir, salve como PDF e abra no Okular". Não-fix mas reduz frustração até root-cause estar identificada. | Baixa | — | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | **GUI-LEDS-LIVE** | **BUG** | **LEDs `StatusTab` ficam cinza durante print real (não refletem estado vivo)** | Média | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
