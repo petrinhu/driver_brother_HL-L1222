@@ -1,6 +1,7 @@
 #ifndef STRUCTURED_LOGGER_HPP
 #define STRUCTURED_LOGGER_HPP
 
+#include "../../domain/entities/PrinterStatus.hpp"
 #include "../../domain/interface/ILogger.hpp"
 
 #include <cstddef>
@@ -26,6 +27,14 @@ public:
 
     void log(LogLevel level, std::string_view message) override;
     void set_min_level(LogLevel level);
+
+    // Categoria printer_status com payload JSON tipado:
+    // { "ts": "...", "category": "printer_status", "code": 10001,
+    //   "display": "READY", "online": true, "page_count": 7900,
+    //   "toner_pct": 87, "drum_pct": 95, "jam_count": 3 }
+    void log_printer_status(const StatusInfo& info,
+                            const SupplyLevels& supplies,
+                            const MaintenanceAlerts& alerts);
 
 private:
     static void write_record(const std::string& path, LogLevel level, std::string_view message);

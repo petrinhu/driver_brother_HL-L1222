@@ -107,6 +107,44 @@ void StructuredLogger::write_record(const std::string& path,
         << "\"}\n";
 }
 
+void StructuredLogger::log_printer_status(const StatusInfo& info,
+                                          const SupplyLevels& supplies,
+                                          const MaintenanceAlerts& alerts) {
+    std::lock_guard guard(mu_);
+    rotate_if_needed(info_path_);
+
+    std::ofstream out(info_path_, std::ios::app);
+    if (!out.is_open()) {
+        return;
+    }
+
+    out << R"({"timestamp":")" << iso8601_utc_now()
+        << R"(","category":"printer_status")"
+        << R"(,"code":)" << info.code
+        << R"(,"display":")" << json_escape(info.display) << '"'
+        << R"(,"online":)" << (info.online ? "true" : "false");
+
+    if (info.page_count) {
+        out << R"(,"page_count":)" << *info.page_count;
+    }
+    if (supplies.toner_remaining_pct) {
+        out << R"(,"toner_pct":)" << static_cast<int>(*supplies.toner_remaining_pct);
+    }
+    if (supplies.drum_remaining_pct) {
+        out << R"(,"drum_pct":)" << static_cast<int>(*supplies.drum_remaining_pct);
+    }
+    if (supplies.coverage_pct) {
+        out << R"(,"coverage_pct":)" << *supplies.coverage_pct;
+    }
+    if (alerts.jam_count) {
+        out << R"(,"jam_count":)" << *alerts.jam_count;
+    }
+    if (alerts.next_care_pages) {
+        out << R"(,"next_care_pages":)" << *alerts.next_care_pages;
+    }
+    out << "}\n";
+}
+
 void StructuredLogger::rotate_if_needed(const std::string& path) const {
     namespace fs = std::filesystem;
     std::error_code ec;

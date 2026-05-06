@@ -332,7 +332,7 @@
 | | | | | | | | |
 | 14.3 | História | Como auditor, quero log estruturado de cada evento de status para forense pós-incidente. | Média | 14.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| 14.3.1 | Tarefa | `StructuredLogger` ganha categoria `printer_status` com payload JSON (timestamp, código, descrição, supply levels). **PRÓXIMO**. | Média | 14.2.1 | Fácil | ⏳ Pendente | — |
+| 14.3.1 | Tarefa | `StructuredLogger::log_printer_status(info, supplies, alerts)` emite JSON tipado com category=printer_status. **CONCLUÍDO**: 2 testes (with-fields, omits-absent). | Média | 14.2.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | **E15** | **ÉPICO** | **Discovery USB tipada — VID 0x04F9 + GUIDs DEVINTERFACE** | Média | — | Média | ⏳ Pendente | — |
 | | | | | | | | |

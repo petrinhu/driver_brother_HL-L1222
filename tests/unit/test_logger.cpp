@@ -152,3 +152,52 @@ TEST(StructuredLoggerTest, RespectsMinLevelFilter) {
     EXPECT_EQ(content.find("hidden-info"), std::string::npos);
     EXPECT_NE(content.find("visible-warn"), std::string::npos);
 }
+
+TEST(StructuredLoggerTest, LogsPrinterStatusWithCategory) {
+    TempDir tmp;
+    StructuredLogger logger(tmp.info_log().string(), tmp.error_log().string());
+
+    StatusInfo info;
+    info.code = 10001;
+    info.display = "READY";
+    info.online = true;
+    info.page_count = 7900;
+    SupplyLevels sup;
+    sup.toner_remaining_pct = 87U;
+    sup.drum_remaining_pct = 95U;
+    MaintenanceAlerts alerts;
+    alerts.jam_count = 3U;
+
+    logger.log_printer_status(info, sup, alerts);
+
+    ASSERT_TRUE(fs::exists(tmp.info_log()));
+    auto content = read_all(tmp.info_log());
+    EXPECT_NE(content.find("\"category\":\"printer_status\""), std::string::npos);
+    EXPECT_NE(content.find("\"code\":10001"), std::string::npos);
+    EXPECT_NE(content.find("\"display\":\"READY\""), std::string::npos);
+    EXPECT_NE(content.find("\"online\":true"), std::string::npos);
+    EXPECT_NE(content.find("\"page_count\":7900"), std::string::npos);
+    EXPECT_NE(content.find("\"toner_pct\":87"), std::string::npos);
+    EXPECT_NE(content.find("\"drum_pct\":95"), std::string::npos);
+    EXPECT_NE(content.find("\"jam_count\":3"), std::string::npos);
+}
+
+TEST(StructuredLoggerTest, LogsPrinterStatusOmitsAbsentFields) {
+    TempDir tmp;
+    StructuredLogger logger(tmp.info_log().string(), tmp.error_log().string());
+
+    StatusInfo info;
+    info.code = 40000;
+    info.display = "SLEEP";
+    info.online = true;
+    SupplyLevels sup;
+    MaintenanceAlerts alerts;
+
+    logger.log_printer_status(info, sup, alerts);
+
+    auto content = read_all(tmp.info_log());
+    EXPECT_NE(content.find("\"code\":40000"), std::string::npos);
+    EXPECT_EQ(content.find("\"toner_pct\""), std::string::npos);
+    EXPECT_EQ(content.find("\"page_count\""), std::string::npos);
+    EXPECT_EQ(content.find("\"jam_count\""), std::string::npos);
+}
