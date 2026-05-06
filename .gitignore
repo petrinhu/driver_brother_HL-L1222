@@ -40,9 +40,12 @@ runner/
 # Reverse engineering reference materials (large vendored binaries)
 exemplos/win/
 
-# Test fixtures - generated raster bytes (.bit) and binary outputs (.prn)
+# Test fixtures - generated raster bytes (.bit) descartáveis
 tests/fixtures/golden/
-tests/fixtures/usb/
+# tests/fixtures/usb/ contém capturas USB ground-truth (preservar)
+!tests/fixtures/usb/*.pcap
+!tests/fixtures/usb/*.bin
+!tests/fixtures/usb/README.md
 
 # Claude local tool config
 .claude/
