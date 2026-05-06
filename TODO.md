@@ -272,13 +272,13 @@
 | | | | | | | | |
 | 9.1 | História | Como usuário, quero `lpr arquivo.pdf` enviar à HL-L1222 sem invocar `brhll1222d` à mão. | Alta | E5 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 9.1.1 | Tarefa | Implementar filtro CUPS `rastertobrother` (lê CUPS raster do stdin, devolve RLE+PJL no stdout) chamando `IPrinterEncoder` via `process_chunk`. | Alta | 9.1 | Difícil | ⏳ Pendente | — |
+| 9.1.1 | Tarefa | Implementar filtro CUPS `rastertobrother` (lê CUPS raster do stdin, devolve PJL+PCL+Mode9 no stdout) chamando `BrotherBlockEncoder` via `process_chunk`. **CONCLUÍDO 2026-05-06** (commit 4b4247b): `src/infra/cups/rastertobrother.cpp` lê PWG raster via `cupsRasterReadHeader2` + `cupsRasterReadPixels`; valida 1bpp mono; smoke-testado com `gs -sDEVICE=pwgraster`. | Alta | 9.1 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 9.1.2 | Tarefa | Atualizar PPD em `exemplos/rpm/cupswrapper/brother-HLL1222-cups-en.ppd` para apontar `rastertobrother` no `*cupsFilter`. | Alta | 9.1.1 | Média | ⏳ Pendente | — |
+| 9.1.2 | Tarefa | PPD nativo apontando ao `rastertobrother`. **CONCLUÍDO 2026-05-06** (commit 4b4247b): `cupswrapper/brhll1222.ppd` independente da árvore Brother oficial; `*cupsFilter: "application/vnd.cups-raster 100 rastertobrother"`; suporta A4/Letter/Legal/Executive/Folio/A5/B5(ISO,JIS), 300/600 dpi, Plain/Recycled, TonerSave Boolean, custom paper 76-216 mm. | Alta | 9.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 9.1.3 | Tarefa | `scripts/install.sh`: instalar filtro em `/usr/lib/cups/filter/`, PPD em `/usr/share/cups/model/`, registrar fila via `lpadmin -p HLL1222 -P PPD -E -v usb://...`. | Alta | 9.1.2 | Média | ⏳ Pendente | — |
+| 9.1.3 | Tarefa | `scripts/install.sh`: instalar filtro em `/usr/lib/cups/filter/`, PPD em `/usr/share/cups/model/`, registrar fila via `lpadmin -p brhll1222 -E -v usb://Brother/HL-L1222 -P PPD`. **CONCLUÍDO 2026-05-06** (commit 4b4247b): script estendido com detecção URI USB via `lpinfo` + criação automática da fila se hardware presente. | Alta | 9.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 9.1.4 | Tarefa | Teste de integração end-to-end: `lp -d HLL1222 tests/fixtures/sample.pdf` → comparar bytes USB capturados vs golden via `usbmon`/`tcpdump -i usbmon0`. | Crítica | 9.1.3, 17.1.2 | Difícil | ⏳ Pendente | — |
+| 9.1.4 | Tarefa | Teste end-to-end: `sudo bash scripts/install.sh && lp -d brhll1222 lorem.txt`. **DEFERIDO**: código pronto em main; aguarda execução em sessão futura quando user rodar install. Driver standalone já validado funcional via daemon manual + Lorem Ipsum impresso (vide AUD-PCL.2). | Crítica | 9.1.3, 17.1.2 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
 | 9.1.5 | Tarefa | Documentar em `README.md` o fluxo "PDF → ghostscript → CUPS raster → rastertobrother → driver_daemon → USB" com diagrama. | Média | 9.1.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
