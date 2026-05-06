@@ -22,12 +22,16 @@
 #include <cups/raster.h>
 #include <fcntl.h>
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
+#include <iomanip>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -59,11 +63,47 @@ std::string map_media(const std::string& v) {
     return v;
 }
 
+// Gera timestamp humano-legível "Wed,06 May 2026 09:15:32" e
+// jobtime ISO-compacto "20260506091532" do clock atual.
+std::pair<std::string, std::string> current_timestamps() {
+    const auto now = std::chrono::system_clock::now();
+    const auto t = std::chrono::system_clock::to_time_t(now);
+    std::tm gm{};
+    gmtime_r(&t, &gm);
+
+    std::ostringstream human;
+    static const char* days[] = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
+    static const char* months[] = {"Jan","Feb","Mar","Apr","May","Jun",
+                                    "Jul","Aug","Sep","Oct","Nov","Dec"};
+    human << days[gm.tm_wday] << ","
+          << std::setw(2) << std::setfill('0') << gm.tm_mday << " "
+          << months[gm.tm_mon] << " "
+          << (gm.tm_year + 1900) << " "
+          << std::setw(2) << std::setfill('0') << gm.tm_hour << ":"
+          << std::setw(2) << std::setfill('0') << gm.tm_min << ":"
+          << std::setw(2) << std::setfill('0') << gm.tm_sec;
+
+    std::ostringstream iso;
+    iso << (gm.tm_year + 1900)
+        << std::setw(2) << std::setfill('0') << (gm.tm_mon + 1)
+        << std::setw(2) << std::setfill('0') << gm.tm_mday
+        << std::setw(2) << std::setfill('0') << gm.tm_hour
+        << std::setw(2) << std::setfill('0') << gm.tm_min
+        << std::setw(2) << std::setfill('0') << gm.tm_sec;
+    return {human.str(), iso.str()};
+}
+
 // Parsa string de opções CUPS no formato "key=value key2=value2 booleankey".
 JobConfig parse_options(const std::string& opts, const std::string& job_name,
                         const std::string& user) {
     JobConfig cfg;
     cfg.job_name = job_name.empty() ? "DRV_JOB" : job_name;
+    auto [human_ts, iso_ts] = current_timestamps();
+    cfg.printlog_timestamp = human_ts;
+    cfg.jobtime = iso_ts;
+    if (const char* host = std::getenv("HOSTNAME"); host && *host) {
+        cfg.nodename = host;
+    }
     if (!user.empty()) cfg.login_user = user;
     cfg.driver_id = "brhll1222d-1.0";
 

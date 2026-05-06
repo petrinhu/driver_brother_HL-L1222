@@ -73,6 +73,9 @@ int main() {
     cfg.timeout_sleep = env_u32("BR_TIMEOUTSLEEP");
     cfg.driver_id = env_str("BR_DRIVER_ID");
     cfg.login_user = env_str("BR_LOGINUSER");
+    cfg.nodename = env_str("BR_NODENAME");
+    cfg.printlog_timestamp = env_str("BR_PRINTLOG_TIMESTAMP");
+    cfg.jobtime = env_str("BR_JOBTIME");
 
     auto encoder = std::make_unique<BrotherBlockEncoder>(line_bytes, cfg, 128);
     auto telemetry = std::make_unique<TelemetryServer>(Config::telemetry_socket_path());

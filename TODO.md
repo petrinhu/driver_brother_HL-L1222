@@ -198,7 +198,7 @@
 | | | | | | | | |
 | 11.5 | História | Como auditor, quero `@PJL JOBSETTINGLOG DRIVER=` + `@PJL PRINTLOG ITEM=N,...` para rastrear no firmware quem mandou imprimir. | Baixa | 11.1 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| 11.5.1 | Tarefa | Encoder emite `JOBSETTINGLOG DRIVER="brhll1222d-vN.M"` + `PRINTLOG ITEM=2,$user`, `=3,$host`, `=4,$timestamp`. | Baixa | 11.1.1 | Fácil | ⏳ Pendente | — |
+| 11.5.1 | Tarefa | Encoder emite `JOBSETTINGLOG DRIVER` + `PRINTLOG ITEM = 1,PRINTER` + `2,timestamp` + `3,user` + `4,host` + `SET JOBTIME = YYYYMMDDhhmmss`. **CONCLUÍDO**: JobConfig fields `printlog_timestamp`, `jobtime`, `nodename`. main.cpp lê env BR_NODENAME/BR_PRINTLOG_TIMESTAMP/BR_JOBTIME. rastertobrother gera timestamps automaticamente do clock atual (formato Brother oficial: "Wed,06 May 2026 09:15:32" + ISO compacto). 2 testes (emits-when-present, omits-when-absent). | Baixa | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | **E13** | **ÉPICO** | **PCL Compression Mode 9 / BrMode1030 — encoder delta-row** | Crítica | E11 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |

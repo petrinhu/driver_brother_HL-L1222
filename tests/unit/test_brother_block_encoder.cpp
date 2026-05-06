@@ -208,6 +208,29 @@ TEST(BrotherBlockEncoderJobConfigTest, EojUsesJobNameFromConfig) {
     EXPECT_TRUE(contains_seq(end, "@PJL EOJ NAME=\"MeuJob123\""));
 }
 
+TEST(BrotherBlockEncoderJobConfigTest, EmitsPrintLogWhenMetadataPresent) {
+    JobConfig cfg;
+    cfg.login_user = "petrus";
+    cfg.nodename = "fedora";
+    cfg.printlog_timestamp = "Wed,06 May 2026 09:15:32";
+    cfg.jobtime = "20260506091532";
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "@PJL PRINTLOG ITEM = 1,PRINTER"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL PRINTLOG ITEM = 2,Wed,06 May 2026 09:15:32"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL PRINTLOG ITEM = 3,petrus"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL PRINTLOG ITEM = 4,fedora"));
+    EXPECT_TRUE(contains_seq(bytes, "@PJL SET JOBTIME = 20260506091532"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, OmitsPrintLogWhenNoMetadata) {
+    JobConfig cfg;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_FALSE(contains_seq(bytes, "@PJL PRINTLOG ITEM"));
+    EXPECT_FALSE(contains_seq(bytes, "@PJL SET JOBTIME"));
+}
+
 TEST(BrotherBlockEncoderJobConfigTest, DefaultsCoverEssentials) {
     // Sem JobConfig customizada, defaults preencham campos críticos.
     BrotherBlockEncoder enc(8, "test.txt");

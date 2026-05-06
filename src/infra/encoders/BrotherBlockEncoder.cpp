@@ -130,6 +130,23 @@ std::vector<std::uint8_t> BrotherBlockEncoder::begin_stream() {
         s += "@PJL JOBSETTINGLOG DRIVER = \"" + *config_.driver_id + "\"\n";
     }
 
+    // PRINTLOG metadata (E11.5).
+    if (config_.printlog_timestamp || config_.login_user || config_.nodename) {
+        s += "@PJL PRINTLOG ITEM = 1,PRINTER\n";
+        if (config_.printlog_timestamp) {
+            s += "@PJL PRINTLOG ITEM = 2," + *config_.printlog_timestamp + "\n";
+        }
+        if (config_.login_user) {
+            s += "@PJL PRINTLOG ITEM = 3," + *config_.login_user + "\n";
+        }
+        if (config_.nodename) {
+            s += "@PJL PRINTLOG ITEM = 4," + *config_.nodename + "\n";
+        }
+    }
+    if (config_.jobtime) {
+        s += "@PJL SET JOBTIME = " + *config_.jobtime + "\n";
+    }
+
     s += "@PJL ENTER LANGUAGE = PCL\n";
 
     // PCL setup byte-exato matching captura oficial Brother

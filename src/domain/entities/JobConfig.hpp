@@ -67,6 +67,15 @@ struct JobConfig {
     std::optional<std::string> driver_id;
     std::optional<std::string> login_user;
     std::optional<std::string> nodename;
+
+    // PRINTLOG metadata (E11.5 — paridade com Brother CUPS oficial):
+    //   @PJL PRINTLOG ITEM = 1,PRINTER
+    //   @PJL PRINTLOG ITEM = 2,Wed,06 May 2026 09:15:32
+    //   @PJL PRINTLOG ITEM = 3,<user>
+    //   @PJL PRINTLOG ITEM = 4,<host>
+    //   @PJL SET JOBTIME = 20260506091532
+    std::optional<std::string> printlog_timestamp;  // formato livre humano
+    std::optional<std::string> jobtime;              // YYYYMMDDhhmmss
 };
 
 #endif  // JOB_CONFIG_HPP
