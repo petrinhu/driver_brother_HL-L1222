@@ -121,6 +121,12 @@ add_executable(test_flow_controller
 )
 target_link_libraries(test_flow_controller PRIVATE GTest::gtest_main Domain)
 
+add_executable(test_usb_discovery
+    tests/unit/test_usb_discovery.cpp
+    src/infra/usb/UsbDiscovery.cpp
+)
+target_link_libraries(test_usb_discovery PRIVATE GTest::gtest_main Domain)
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)

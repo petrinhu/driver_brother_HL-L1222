@@ -340,11 +340,11 @@
 | | | | | | | | |
 | 15.1 | História | Como ops, quero detecção automática da L1222 (sem hardcoded `/dev/usb/lp0`). | Média | 15.0 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| 15.1.1 | Tarefa | Helper `detect_printer_device()` em `src/infra/usb/UsbDiscovery.cpp`: itera `/sys/bus/usb/devices/*/idVendor`, filtra `04f9`, retorna lista `{vid, pid, /dev/usb/lpN, model_string}`. | Média | 15.1 | Média | ⏳ Pendente | — |
+| 15.1.1 | Tarefa | `UsbDiscovery::list_brother()` + `first_brother_with_node()`. **CONCLUÍDO**: itera /sys/bus/usb/devices, filtra VID=0x04F9, retorna struct `UsbPrinterDevice{vid,pid,product,serial,sysfs_path,device_node}`. 8 unit tests + live-confirma `VID=0x04F9 PID=0x0738 product=HL-L1222 serial=U67645H4L127295 /dev/usb/lp0`. | Média | 15.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 15.1.2 | Tarefa | Quando hardware plugado: confirmar PID via `lsusb -v -d 04f9:` + atualizar `docs/HARDWARE_SPEC.md` + adicionar PID na lista de PIDs suportados em código. | Crítica | 15.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 15.1.3 | Tarefa | Daemon usa `detect_printer_device()` por default; flag `--device /dev/usb/lpN` força override manual. | Média | 15.1.1 | Fácil | ⏳ Pendente | — |
+| 15.1.3 | Tarefa | Daemon usa `UsbDiscovery::first_brother_with_node()` por default. **DEFERIDO**: daemon atual escreve stdout (CUPS pipeline gerencia `/dev/usb/lpN`). API pronta para quando daemon migrar para libusb direto. install.sh já detecta via `lpinfo`. | Média | 15.1.1 | Fácil | 📦 VAL-FINAL | — |
 | | | | | | | | |
 | **E17** | **ÉPICO** | **Captura USB live — fixtures + validação** | Crítica | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
