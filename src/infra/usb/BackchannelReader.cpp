@@ -3,7 +3,6 @@
 
 #include <fcntl.h>
 #include <poll.h>
-#include <sys/select.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -16,20 +15,34 @@ constexpr const char* UEL = "\x1B%-12345X";
 
 }  // namespace
 
-BackchannelReader::BackchannelReader(const std::string& device_path) {
-    fd_ = ::open(device_path.c_str(), O_RDWR | O_NONBLOCK);
-    // fd_ < 0 = open failed; is_open() retorna false.
+BackchannelReader::BackchannelReader(const std::string& device_path)
+    : device_path_(device_path) {
+    // Quick probe: tenta abrir + fecha logo. Confirma device existe e
+    // é acessível, sem manter o fd preso (usblp Linux só aceita 1
+    // writer; manter fd aberto bloqueia CUPS backend de imprimir).
+    int fd = ::open(device_path_.c_str(), O_RDWR | O_NONBLOCK);
+    if (fd >= 0) {
+        device_path_valid_ = true;
+        ::close(fd);
+    }
 }
 
-BackchannelReader::~BackchannelReader() {
-    if (fd_ >= 0) {
-        ::close(fd_);
-        fd_ = -1;
+BackchannelReader::~BackchannelReader() = default;
+
+int BackchannelReader::open_op() const {
+    if (!device_path_valid_) return -1;
+    return ::open(device_path_.c_str(), O_RDWR | O_NONBLOCK);
+}
+
+void BackchannelReader::close_op(int fd) {
+    if (fd >= 0) {
+        ::close(fd);
     }
 }
 
 bool BackchannelReader::send_query(std::string_view command) {
-    if (fd_ < 0) return false;
+    int fd = open_op();
+    if (fd < 0) return false;
     std::string payload;
     payload += UEL;
     payload += "@PJL\r\n";
@@ -37,23 +50,27 @@ bool BackchannelReader::send_query(std::string_view command) {
     payload += command;
     payload += "\r\n";
     payload += UEL;
-    const auto written = ::write(fd_, payload.data(), payload.size());
+    const auto written = ::write(fd, payload.data(), payload.size());
+    close_op(fd);
     return written == static_cast<ssize_t>(payload.size());
 }
 
 void BackchannelReader::drain() {
-    if (fd_ < 0) return;
+    int fd = open_op();
+    if (fd < 0) return;
     std::array<char, 4096> buf{};
     while (true) {
-        const auto n = ::read(fd_, buf.data(), buf.size());
+        const auto n = ::read(fd, buf.data(), buf.size());
         if (n <= 0) break;
         raw_buf_.append(buf.data(), static_cast<std::size_t>(n));
     }
+    close_op(fd);
     (void)flush_responses();
 }
 
 std::size_t BackchannelReader::poll(std::chrono::milliseconds timeout) {
-    if (fd_ < 0) return 0;
+    int fd = open_op();
+    if (fd < 0) return 0;
 
     auto deadline = std::chrono::steady_clock::now() + timeout;
     std::size_t total_responses = 0;
@@ -65,25 +82,26 @@ std::size_t BackchannelReader::poll(std::chrono::milliseconds timeout) {
             deadline - now);
 
         struct pollfd pfd{};
-        pfd.fd = fd_;
+        pfd.fd = fd;
         pfd.events = POLLIN;
         const int prc = ::poll(&pfd, 1, static_cast<int>(remaining.count()));
         if (prc <= 0) break;
         if ((pfd.revents & POLLIN) == 0) break;
 
         std::array<char, 4096> buf{};
-        const auto n = ::read(fd_, buf.data(), buf.size());
+        const auto n = ::read(fd, buf.data(), buf.size());
         if (n <= 0) {
             if (errno == EAGAIN || errno == EWOULDBLOCK) continue;
             break;
         }
         raw_buf_.append(buf.data(), static_cast<std::size_t>(n));
-        // Pequena janela tail (200ms) para juntar bytes que cheguem no
+        // Pequena janela tail (300ms) para juntar bytes que cheguem no
         // mesmo burst antes de parsear.
         deadline = std::min(deadline, std::chrono::steady_clock::now()
                                           + std::chrono::milliseconds(300));
     }
 
+    close_op(fd);
     total_responses += flush_responses();
     return total_responses;
 }

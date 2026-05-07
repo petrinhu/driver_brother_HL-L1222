@@ -35,20 +35,22 @@ public:
     BackchannelReader(BackchannelReader&&) = delete;
     BackchannelReader& operator=(BackchannelReader&&) = delete;
 
-    [[nodiscard]] bool is_open() const noexcept { return fd_ >= 0; }
+    [[nodiscard]] bool is_open() const noexcept { return device_path_valid_; }
 
     void on_response(ResponseCallback cb) { callback_ = std::move(cb); }
 
     // Envia query PJL. Formato: UEL + @PJL\r\n + @PJL <cmd>\r\n + UEL.
-    // Retorna true se write succeeded.
+    // Abre `/dev/usb/lpN` apenas durante o write e fecha imediatamente
+    // (evita lock usblp single-writer que conflita com CUPS backend).
     [[nodiscard]] bool send_query(std::string_view command);
 
-    // Drena dados pendentes do backchannel sem timeout. Útil entre
-    // queries para limpar respostas atrasadas.
+    // Drena dados pendentes do backchannel sem timeout. Open + read +
+    // close transient.
     void drain();
 
     // Faz poll do backchannel até timeout, parseia respostas completas,
-    // dispara callback. Retorna número de respostas entregues.
+    // dispara callback. fd aberto apenas durante a duração do poll.
+    // Retorna número de respostas entregues.
     [[nodiscard]] std::size_t poll(std::chrono::milliseconds timeout);
 
     // Buffer cru recebido até agora (não-parseado). Útil pra debug.
@@ -57,10 +59,13 @@ public:
     }
 
 private:
-    int fd_ = -1;
+    std::string device_path_;
+    bool device_path_valid_ = false;
     std::string raw_buf_;
     ResponseCallback callback_;
 
+    [[nodiscard]] int open_op() const;
+    static void close_op(int fd);
     [[nodiscard]] std::size_t flush_responses();
 };
 
