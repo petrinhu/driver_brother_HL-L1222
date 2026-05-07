@@ -422,7 +422,13 @@
 | | | | | | | | |
 | BUG-BRAVE.6 | Tarefa | Workaround documentado: README.md + GUI tooltip mencionar "se Brave não imprimir, salve como PDF e abra no Okular". Não-fix mas reduz frustração até root-cause estar identificada. | Baixa | — | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| BUG-BRAVE.7 | Tarefa | **HIPÓTESE FORTE 2026-05-07**: cupsfilter dry-run prova chain `pdftopdf > gstoraster > rastertobrother` funciona. Chain CUPS está OK. Padrão flakey aponta para race em `/dev/usb/lp0`: usblp Linux permite só **1 writer**. `BackchannelReader` da GUI mantém fd `/dev/usb/lp0` aberto r/w continuamente entre polls. Quando CUPS backend tenta abrir o device para escrever job → EBUSY → falha silenciosa. Workaround pesado: fechar GUI antes de imprimir. **Fix proposto**: BackchannelReader open/close por chamada (não manter fd persistente); ou GUI só abre fd em refresh + fecha imediato após resposta. Ou usar libusb interface async sem bloquear /dev/usb/lpN. | Crítica | BUG-BRAVE.0 | Média | ⏳ Pendente | — |
+| BUG-BRAVE.7 | Tarefa | ~Hipótese race fd /dev/usb/lp0~ **REFUTADA 2026-05-07**: aplicado fix transient fd em BackchannelReader (commit 7e81b35), Brave continua não imprimindo. Race do fd não era o root-cause. | Crítica | BUG-BRAVE.0 | Média | ✅ Concluído | ✓ |
+| | | | | | | | |
+| BUG-BRAVE.8 | Tarefa | **HIPÓTESE 2026-05-07 (não-refutada)**: Brave cacheia lista de printers ao startup do binário. Fila `brhll1222` criada APÓS Brave aberto não aparece ou usa cache stale. Validar via: (a) fechar todas instâncias Brave; (b) `lp -d brhll1222 ok.txt` confirma fila viva; (c) reabrir Brave; (d) imprimir 5x, observar se agora consistente. | Alta | BUG-BRAVE.0 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| BUG-BRAVE.9 | Tarefa | Hipótese xdg-desktop-portal: Brave em Linux moderno pode rotear print via `org.freedesktop.portal.Print` em vez de CUPS direto. Portal pode quebrar para filas recém-criadas. Validar: `pkill xdg-desktop-portal; pkill xdg-desktop-portal-gtk; pkill xdg-desktop-portal-kde` e tentar print Brave. Se passar → upstream portal bug. | Média | BUG-BRAVE.0 | Fácil | ⏳ Pendente | — |
+| | | | | | | | |
+| BUG-BRAVE.10 | Tarefa | Hipótese Chromium PDF features: Brave gera PDF com features que `pdftopdf` rejeita (PDF 2.0, encrypted, transparency complexa). Validar: salvar PDF do Brave (Ctrl+P → Salvar como PDF), `lp -d brhll1222 brave-output.pdf`. Se funciona = bug está no fluxo Brave→CUPS-direto, não no PDF nem no nosso filter. | Alta | BUG-BRAVE.0 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | **GUI-LEDS-LIVE** | **BUG** | **LEDs `StatusTab` ficam cinza durante print real (não refletem estado vivo)** | Média | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
