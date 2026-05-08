@@ -396,7 +396,7 @@
 | | | | | | | | |
 | VAL.5 | Tarefa | Bench compressão Mode9: comparar bytes/página nosso encoder vs Brother oficial em 5 inputs idênticos (texto, raster, half-tone, sólido, gradiente). Esperado: razão similar ou melhor. | Baixa | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| VAL.6 | Tarefa | Auditoria DoD final: cada épico concluído passa por checklist (DoD em AGILE.md) — código revisto, testes verde, doc atualizada, smoke automatizado verde, pre-commit limpo. | Alta | tudo | Fácil | ⏳ Pendente | — |
+| VAL.6 | Tarefa | Auditoria DoD final por épico. **CONCLUÍDO 2026-05-08**: relatório `docs/auditoria/A11_dod_release.md` cobre 17 épicos concluídos, métricas globais (94 commits 100% conventional, 101 unit tests, 5 binários, 6171 LOC), gaps de release, decisão GO v1.0.0-alpha + NO-GO v1.0.0-stable com 3 bloqueadores explícitos (CLEANUP.1, VAL.4, BUG-BRAVE diagnóstico). | Alta | tudo | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | **CLEANUP-DEV** | **CLEANUP** | **Remover concessões de desenvolvimento antes de release** | Alta | — | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
