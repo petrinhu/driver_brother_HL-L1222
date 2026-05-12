@@ -128,6 +128,7 @@ BR_PAGES_PER_JOB=10 lp -d brhll1222 livro_100pgs.pdf   # checkpoint a cada 10
 *   **Impressora não aparece:** Verifique se o cabo USB está bem conectado e ligue/desligue a impressora.
 *   **Erro de "Permissão Negada":** Certifique-se de que rodou o comando com `sudo` no Passo 2.
 *   **Logs:** Se a impressão falhar, verifique o estado do serviço: `sudo systemctl status brhll1222d`. Logs do daemon: `journalctl -u brhll1222d -f`. Logs auditáveis em `saude.json` e `errors.json` no diretório de trabalho do daemon.
+*   **Print pelo Brave (ou outro Chromium) é flakey:** bug upstream do Chromium/Brave no fluxo direto navegador-CUPS, independente do driver de destino (reproduz idêntico com driver Brother oficial). Workaround: no Brave, escolha "Salvar como PDF" no diálogo de impressão, depois abra o PDF resultante no Okular (ou outro leitor) e imprima por lá; o pipeline `lp -d brhll1222 arquivo.pdf` também funciona consistentemente. Firefox, LibreOffice, Okular e `lp` direto não sofrem deste bug.
 
 ### Como Remover (Desinstalação)
 Para remover o driver, execute:
