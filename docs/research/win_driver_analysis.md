@@ -151,6 +151,22 @@ O doc não publica URLs concretas de download da `Crypto.dll` nem spec do protoc
 
 **Conclusão**: o algoritmo do Recrypt_PJL é provavelmente OpenSSL EVP_aes_* (algoritmo padrão), mas a sequência de derivação de chave + IV + padding + handshake permanece proprietária Brother. Sem capturar a `Crypto.dll` real (P/Invoke target), não é possível replicar.
 
+### Uso real da Crypto.dll (além de firmware OTA)
+
+Manual oficial BRAdmin Pro 4 (`https://download.brother.com/welcome/doc101062/bpr_pro4_h.pdf`, versão H, 2019) revela formatos de arquivo criptografados além do firmware:
+
+- **EDPK** (Encrypted Device Package): backup/restore de configurações de dispositivo encriptado (§4.6 e §4.7).
+- **ELDPK** (Encrypted Light Device Package): variante "light" do mesmo formato.
+- **DPK**: variante não-criptografada do mesmo formato (legacy).
+- **SSF**: Setting File (alguns modelos geram SSF além de EDPK).
+- **DJF**: Custom UI / tela inicial (não-criptografado, conteúdo cosmético).
+
+`Crypto.dll` é o módulo que encripta/decripta esses formatos. Função `New_Crypto_PjlFile` provavelmente cria container EDPK; `Open_Crypto_PjlFile(filename, rProvId)` abre; `Get_Pjl_Count(challenge)` retorna n-itens; `Recrypt_PJL(idx, s)` re-encripta entrada `idx` com segredo `s` (provável device password); `Check_Model_Code` valida que EDPK corresponde ao modelo de destino; `Get_Recrypt_Pjl_Size` retorna tamanho do payload re-encriptado.
+
+Implicação: `Crypto.dll` tem uso muito mais amplo que apenas firmware OTA. É a unidade que dá ao Brother o monopólio sobre backup/restore criptografado de settings — formato `EDPK` aceito pela impressora obriga uso do tool oficial Brother.
+
+Manual também documenta o doc separado para integração Microsoft Azure (`https://download.brother.com/welcome/doc101334/bpr_pro4az_a.pdf`, 14 págs, 2022) cobrindo Azure Storage SAS + master/client deploy. Não relevante para reverse engineering da Crypto.dll.
+
 ## E13.1.2 fixtures — agora resolvido SEM VM Windows
 
 Originalmente o item TODO `E13.1.2` ("Capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon") presumia geração de fixtures sintéticas em VM Windows. Com `ADKCore.dll` extraído, podemos:
