@@ -53,24 +53,26 @@ exclusivamente (modulo kernel usblp em blacklist).
 %autosetup -n %{name}-%{version}
 
 %build
-mkdir -p build
-cd build
-%cmake .. -GNinja -DCMAKE_BUILD_TYPE=Release
+%cmake -GNinja -DCMAKE_BUILD_TYPE=Release
 %cmake_build
 
 %install
-cd build
+# Fedora %cmake usa redhat-linux-build/ como build dir
+BUILD_DIR=$(ls -d *build 2>/dev/null | head -1)
+if [[ -z "$BUILD_DIR" ]]; then
+    BUILD_DIR=build
+fi
+echo "Using BUILD_DIR=$BUILD_DIR"
 # Binarios principais em /usr/bin (não /usr/local pra padrão RPM)
-install -Dm0755 driver_daemon       %{buildroot}%{_bindir}/brhll1222d
-install -Dm0755 brhll1222-admin     %{buildroot}%{_bindir}/brhll1222-admin
-install -Dm0755 brhll1222-bridge    %{buildroot}%{_bindir}/brhll1222-bridge
-install -Dm0755 brhll1222-edpk      %{buildroot}%{_bindir}/brhll1222-edpk
-install -Dm0755 brhll1222gui        %{buildroot}%{_bindir}/brhll1222gui
-install -Dm0755 rastertobrother     %{buildroot}%{_libdir}/cups/filter/rastertobrother
-install -Dm0755 usb-decode          %{buildroot}%{_bindir}/usb-decode
+install -Dm0755 ${BUILD_DIR}/driver_daemon       %{buildroot}%{_bindir}/brhll1222d
+install -Dm0755 ${BUILD_DIR}/brhll1222-admin     %{buildroot}%{_bindir}/brhll1222-admin
+install -Dm0755 ${BUILD_DIR}/brhll1222-bridge    %{buildroot}%{_bindir}/brhll1222-bridge
+install -Dm0755 ${BUILD_DIR}/brhll1222-edpk      %{buildroot}%{_bindir}/brhll1222-edpk
+install -Dm0755 ${BUILD_DIR}/brhll1222gui        %{buildroot}%{_bindir}/brhll1222gui
+install -Dm0755 ${BUILD_DIR}/rastertobrother     %{buildroot}%{_libdir}/cups/filter/rastertobrother
+install -Dm0755 ${BUILD_DIR}/usb-decode          %{buildroot}%{_bindir}/usb-decode
 
 # PPD
-cd ..
 install -Dm0644 cupswrapper/brhll1222.ppd \
     %{buildroot}%{_datadir}/cups/model/brhll1222.ppd
 
