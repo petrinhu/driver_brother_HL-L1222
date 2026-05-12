@@ -49,3 +49,4 @@ tests/fixtures/golden/
 
 # Claude local tool config
 .claude/
+packaging/*.rpm
