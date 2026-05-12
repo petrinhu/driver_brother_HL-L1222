@@ -200,37 +200,37 @@
 | | | | | | | | |
 | 11.5.1 | Tarefa | Encoder emite `JOBSETTINGLOG DRIVER` + `PRINTLOG ITEM = 1,PRINTER` + `2,timestamp` + `3,user` + `4,host` + `SET JOBTIME = YYYYMMDDhhmmss`. **CONCLUÍDO**: JobConfig fields `printlog_timestamp`, `jobtime`, `nodename`. main.cpp lê env BR_NODENAME/BR_PRINTLOG_TIMESTAMP/BR_JOBTIME. rastertobrother gera timestamps automaticamente do clock atual (formato Brother oficial: "Wed,06 May 2026 09:15:32" + ISO compacto). 2 testes (emits-when-present, omits-when-absent). | Baixa | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| **E13** | **ÉPICO** | **PCL Compression Mode 9 / BrMode1030 — encoder delta-row** | Crítica | E11 | Difícil | ⏳ Pendente | — |
+| **E13** | **ÉPICO** | **PCL Compression Mode 9 / BrMode1030 — encoder delta-row** | Crítica | E11 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
 | 13.0 | Contexto | Encoder oficial Brother descoberto em `ADKCore.dll` na classe `Brooklyn.DataBuilder.BrMode1030Compression` com método `CompressMode9_1030(source, seed, compData)`. Compara linha atual com anterior (delta-row) e codifica deltas com flags `0xFD/0xFE/0xFF`. Reduz volume USB 15-30% vs RLE byte-pair atual → reforça E10 (anti-trave). Ver `docs/research/protocol_brother_full.md` §5. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 13.1 | História | Como dev, quero spec byte-exata do Mode 9 antes de implementar. | Crítica | E13 | Difícil | ⏳ Pendente | — |
+| 13.1 | História | Como dev, quero spec byte-exata do Mode 9 antes de implementar. | Crítica | E13 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
 | 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | 📦 redundante-vs-AUD-PCL.3 | — |
+| 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | ❌ Cancelado | — |
 | | | | | | | | |
-| 13.2 | História | Como dev, quero `Mode9Encoder` reutilizável via `IPrinterEncoder`. | Crítica | 13.1 | Difícil | ⏳ Pendente | — |
+| 13.2 | História | Como dev, quero `Mode9Encoder` reutilizável via `IPrinterEncoder`. | Crítica | 13.1 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
-| 13.2.1 | Tarefa | Implementar `src/infra/encoders/Mode9Encoder.{hpp,cpp}` (Strategy pattern, alternativa ao `BrotherL1222Encoder` RLE atual). Mantém estado de seed (linha N-1) entre `process_chunk()` calls. | Crítica | 13.1.1 | Difícil | ⏳ Pendente | — |
+| 13.2.1 | Tarefa | Implementar `src/infra/encoders/Mode9Encoder.{hpp,cpp}` (Strategy pattern, alternativa ao `BrotherL1222Encoder` RLE atual). Mantém estado de seed (linha N-1) entre `process_chunk()` calls. | Crítica | 13.1.1 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
-| 13.2.2 | Tarefa | Tests: GTest comparando output do `Mode9Encoder` com fixtures golden (13.1.2). TDD red/green. | Crítica | 13.2.1, 13.1.2 | Média | ⏳ Pendente | — |
+| 13.2.2 | Tarefa | Tests: GTest comparando output do `Mode9Encoder` com fixtures golden (13.1.2). TDD red/green. | Crítica | 13.2.1, 13.1.2 | Média | ❌ Cancelado | — |
 | | | | | | | | |
-| 13.2.3 | Tarefa | Benchmark Mode9 vs RLE byte-pair em fixtures variadas (sólido, gradiente, texto, ruído). Esperado: redução 15-30% típica. | Alta | 13.2.2 | Fácil | ⏳ Pendente | — |
+| 13.2.3 | Tarefa | Benchmark Mode9 vs RLE byte-pair em fixtures variadas (sólido, gradiente, texto, ruído). Esperado: redução 15-30% típica. | Alta | 13.2.2 | Fácil | ❌ Cancelado | — |
 | | | | | | | | |
 | 13.2.4 | Tarefa | Factory: encoder selecionável via flag `BRHLL1222_ENCODER=rle\|mode9` (env) ou opção PPD `*BrCompression: RLE\|Mode9`. Default Mode9 quando estável. | Média | 13.2.2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| **E20** | **ÉPICO** | **Validação Mode9 sem hardware — encoder + decoder + roundtrip** | Alta | E13 | Média | ⏳ Pendente | — |
+| **E20** | **ÉPICO** | **Validação Mode9 sem hardware — encoder + decoder + roundtrip** | Alta | E13 | Média | ❌ Cancelado | — |
 | | | | | | | | |
 | 20.0 | Contexto | Spec Mode9 byte-exata em `docs/research/mode9_decompiled.md`. Antes de validar contra impressora real (E17), implementar decoder e validar roundtrip em casos sintéticos. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 20.1 | História | Como dev, quero `Mode9Decoder` (inverso do encoder) para validação sem hardware. | Alta | 13.2.1 | Média | ⏳ Pendente | — |
+| 20.1 | História | Como dev, quero `Mode9Decoder` (inverso do encoder) para validação sem hardware. | Alta | 13.2.1 | Média | ❌ Cancelado | — |
 | | | | | | | | |
 | 20.1.1 | Tarefa | `src/infra/encoders/Mode9Codec.{hpp,cpp}` (encoder + decoder em uma classe estática) que aplica comandos sobre seed e devolve linha reconstruída. Decoder aceita `expected_length` para casos com seed vazio. | Alta | 20.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 20.1.2 | Tarefa | Property test em `tests/unit/test_mode9.cpp`: para qualquer source/seed válidos, `decode(encode(source, seed), seed, len) == source`. 11 casos: vazio, idêntico, sólido, alternado, gradiente, overflow offset/count, seed curto, primeira linha vazia, 200 trials random. **Todos passam**. | Crítica | 20.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 20.1.3 | Tarefa | Benchmark vs `BrotherL1222Encoder` RLE atual em fixtures comuns: medir taxa compressão. Documentar resultado em `docs/research/mode9_benchmark.md`. | Alta | 20.1.2 | Fácil | ⏳ Pendente | — |
+| 20.1.3 | Tarefa | Benchmark vs `BrotherL1222Encoder` RLE atual em fixtures comuns: medir taxa compressão. Documentar resultado em `docs/research/mode9_benchmark.md`. | Alta | 20.1.2 | Fácil | ❌ Cancelado | — |
 | | | | | | | | |
 | **E12** | **ÉPICO** | **BRCUSTOMMODE / BRCM0001 — package binary admin** | Alta | E11 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -256,7 +256,7 @@
 | | | | | | | | |
 | 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado: PML é wrapper SNMP MIB com OID flags (Brother enterprise OID `1.3.6.1.4.1.2435.*`). Documentado em `docs/research/protocol_brother_full.md` §4. | Média | 16.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 16.1.2 | Tarefa | Captura USB BRAdmin Pro 4 admin ops em VM Windows. **MOVIDO PARA VAL-FINAL**: depende de ambiente Windows VM com BRAdmin instalado + hardware dedicado; análise estática (16.1.1) já cobriu o necessário para entender PML como wrapper SNMP. | Baixa | 16.1.1 | Difícil | 📦 VAL-FINAL | — |
+| 16.1.2 | Tarefa | Captura USB BRAdmin Pro 4 admin ops em VM Windows. **MOVIDO PARA VAL-FINAL**: depende de ambiente Windows VM com BRAdmin instalado + hardware dedicado; análise estática (16.1.1) já cobriu o necessário para entender PML como wrapper SNMP. | Baixa | 16.1.1 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
 | **E18** | **ÉPICO** | **MIB Brother — usar SNMP padrão em vez de PML caseiro** | Média | E16 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -266,7 +266,7 @@
 | | | | | | | | |
 | 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/BROTHER-MIB.txt` (12k linhas, 278KB, 2009-2011 © Brother Industries via richb-intermapper/MIBViewerProbes). Cobre brToner1-4Low, brPrintPages, brJamPlace, brLCDString1-5 + 1000+ OBJECT-TYPEs. | Média | 18.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 18.1.2 | Tarefa | SNMP-over-PJL wrapper (DMINFO ASCIIHEX + BER/ASN.1 codec + OID lookup vs MIB). **DEFERIDO para sprint dedicada de SNMP**: requer implementação BER/ASN.1 completa + parser de MIB; baseline E14.1.1 BackchannelReader + E14.2.2 IPrinterStatus já cobrem casos de status comum (CODE/DISPLAY/PAGECOUNT). SNMP MIB integration entrega supply-levels detalhados (toner/drum % por cor), jam history, page count categorizado — valor agregado mas não bloqueia core. | Média | 18.1.1, 14.1.1 | Média | 📦 SPRINT-SNMP | — |
+| 18.1.2 | Tarefa | SNMP-over-PJL wrapper (DMINFO ASCIIHEX + BER/ASN.1 codec + OID lookup vs MIB). **DEFERIDO para sprint dedicada de SNMP**: requer implementação BER/ASN.1 completa + parser de MIB; baseline E14.1.1 BackchannelReader + E14.2.2 IPrinterStatus já cobrem casos de status comum (CODE/DISPLAY/PAGECOUNT). SNMP MIB integration entrega supply-levels detalhados (toner/drum % por cor), jam history, page count categorizado — valor agregado mas não bloqueia core. | Média | 18.1.1, 14.1.1 | Média | ❌ Cancelado | — |
 | | | | | | | | |
 | **E9** | **ÉPICO** | **Pipeline de Impressão End-to-End (driver completo via CUPS)** | Crítica | E5 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -362,13 +362,13 @@
 | | | | | | | | |
 | 17.2.2 | Tarefa | Capturar 10+ jobs variados (vazio, sólido, gradiente, multi-página, jam recovery). Cada um vira fixture + caso de teste. **MOVIDO PARA VAL-FINAL** (cobertura adicional, não bloqueia features). | Alta | 17.2.1 | Média | 📦 VAL-FINAL | — |
 | | | | | | | | |
-| **E19** | **ÉPICO** | **Crypto.dll — análise CHALLENGE / Recrypt_PJL** | Baixa | — | Difícil | 📦 bloqueado-permanente | — |
+| **E19** | **ÉPICO** | **Crypto.dll — análise CHALLENGE / Recrypt_PJL** | Baixa | — | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
 | 19.0 | Contexto | DLL nativa `Crypto.dll` (não decompilada) implementa: `New_Crypto_PjlFile`, `Open_Crypto_PjlFile(filename, rProvId)`, `Get_Pjl_Count(challenge)`, `Recrypt_PJL(idx, s)`, `Check_Model_Code`, `Get_Recrypt_Pjl_Size`. Usado para firmware update e secure print. NÃO necessário para print job comum. **REFINAMENTO 2026-05-12**: Crypto.dll real obtida em `exemplos/win/Crypto.dll` (PE32 i386, 373760 bytes, SHA256 1b1c24c3...). 7 exports confirmados (TODO mencionava 6; real tem 7 incluindo `Check_Crypto_Pjl`, e a 6ª é `New_` não `Open_` como inferido). Crypto.dll é wrapper fino: importa `decryptopjl` + `cryptopjl_challenge_ekek3` + `hash_md5` de `CryptoUtil.dll` (ainda ausente). Algoritmo identificado: **MD5** hash + challenge "ekek3" magic + cripto simétrica subjacente em CryptoUtil.dll (provável OpenSSL static link conforme OSS license). Classes C++ internas `CryptoFileUtil::Auth*Item` (DateItem/BinaryItem/StringItem/ExpireDate/CustomToolID/BrModelCode/PjlHash). | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | 📦 bloqueado-permanente | — |
+| 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
-| 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. **REFINAMENTO 2026-05-12 (vide `docs/research/win_driver_analysis.md`)**: análise estática dos 3 installers confirmou `Crypto.dll` definitivamente ausente em qualquer pacote distribuído. Análise de `BRAdmin.PF.dll` via `dnfile` (Python) confirmou 5 funções P/Invoke explícitas (`[DllImport("Crypto.dll")]`): `New_Crypto_PjlFile`, `Get_Pjl_Count`, `Recrypt_PJL`, `Check_Model_Code`, `Get_Recrypt_Pjl_Size`. URLs Brother update extraídas (`firmverup.brother.co.jp/KNE_APP_UPDATE/app_update.asmx/fileUpdate`), endpoint WSDL público mas params via form POST (precisa replicar request BRAdmin). `binwalk` em Y23E firmware EXE detectou AES S-Box em offset 0x3C608 → algoritmo do firmware é AES. **Caminho prático**: usuário instalar BRAdmin Pro 4 em máquina Windows real, executar uma vez, copiar `C:\Program Files\Brother\BRAdminPro4\Crypto.dll` resultante. Sem isso, permanece bloqueado. | Baixa | 19.1 | Difícil | 🟡 Parcial (análise extensa) | — |
+| 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. **REFINAMENTO 2026-05-12 (vide `docs/research/win_driver_analysis.md`)**: análise estática dos 3 installers confirmou `Crypto.dll` definitivamente ausente em qualquer pacote distribuído. Análise de `BRAdmin.PF.dll` via `dnfile` (Python) confirmou 5 funções P/Invoke explícitas (`[DllImport("Crypto.dll")]`): `New_Crypto_PjlFile`, `Get_Pjl_Count`, `Recrypt_PJL`, `Check_Model_Code`, `Get_Recrypt_Pjl_Size`. URLs Brother update extraídas (`firmverup.brother.co.jp/KNE_APP_UPDATE/app_update.asmx/fileUpdate`), endpoint WSDL público mas params via form POST (precisa replicar request BRAdmin). `binwalk` em Y23E firmware EXE detectou AES S-Box em offset 0x3C608 → algoritmo do firmware é AES. **Caminho prático**: usuário instalar BRAdmin Pro 4 em máquina Windows real, executar uma vez, copiar `C:\Program Files\Brother\BRAdminPro4\Crypto.dll` resultante. Sem isso, permanece bloqueado. | Baixa | 19.1 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
 | **AUD-PCL-RASTER-WRAP** | **AUD** | **~Encoder atual emite RLE byte-pair sem PCL escape commands~ → RESOLVIDO via BrotherBlockEncoder** | Crítica | — | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -412,13 +412,13 @@
 | | | | | | | | |
 | BUG-BRAVE.0 | Contexto | Reportado pelo usuário 2026-05-06: imprimir página/PDF do Brave browser (Chromium-based) via `brhll1222` é **flakey** — primeira impressão às vezes funciona, subsequentes falham, recupera aleatoriamente. Workaround atual: salvar como PDF + abrir no Okular + imprimir (sempre funciona). Outras fontes (lp -d brhll1222 lorem.txt, PS multi-page) imprimem OK. Padrão "primeiro OK, depois falha" + Okular sempre OK sugere: (a) Brave/Chromium gera PWG raster com parâmetros variáveis entre jobs (bpp/dpi mudam); (b) CUPS filter chain MIME-routing escolhe rota errada quando job vem como application/pdf direto vs application/vnd.cups-postscript; (c) cache de conversão CUPS (`/var/spool/cups/tmp/`) interfere; (d) Brave reusa connection HTTP CUPS-stuck após primeiro job. Okular → CUPS pdftoraster → PWG raster 1bpp limpo → rastertobrother imprime OK = nosso filter está correto. **REFINAMENTO 2026-05-12 (via BUG-BRAVE.10)**: PDF gerado pelo Brave + `lp` 5x = 5/5 OK. Bug confirmado no **fluxo Brave→CUPS-direto** (sem PDF intermediário). PDF/filter/Mode9 encoder eliminados da hipótese. **REFINAMENTO ADICIONAL 2026-05-12 (user report)**: Brave→queue `HL-L1222-SL04` (driver Brother **oficial**) **também falha** — bug independente da queue de destino. `rastertobrother` + Mode9 + BackchannelReader + nosso driver = **definitivamente inocentes**. Bug é **upstream Chromium/Brave** (.5 confirmada implicitamente). Foco residual: .8 (cache printer Brave startup, pode ser cache geral não específico) + .9 (xdg-desktop-portal). BUG-BRAVE deixa de ser bloqueador release nosso — documentar como upstream em workaround (.6). **REFINAMENTO FINAL 2026-05-12 (pós-release v1.1.0, smoke real Brave)**: usuário submeteu 6 prints do Brave; apenas **4 jobs chegaram ao CUPS** (IDs 1683-1686, todos `Print-Job successful-ok`, todos `Sent 139362 bytes`, todos saíram fisicamente). **2 prints nunca foram submetidos ao CUPS** — Brave dropou silenciosamente antes da camada IPP. Padrão refuta .8 (cache stale prediria padrão "1ª OK, demais falham"). Bug = race interno Brave/Chromium no submit IPP (provável .9 xdg-desktop-portal async race OU print queue manager Chromium dropping jobs silently). Camada CUPS+below 100% saudável (4/4 jobs que chegaram saíram OK). **REFINAMENTO ADICIONAL 2026-05-12 (Firefox baseline)**: usuário confirmou Firefox imprime consistente no mesmo CUPS/hardware E enxerga impressoras de rede; Brave **não enxerga impressoras de rede**. Bug = **Brave-specific privacy/security stack**, não Chromium genérico. Suspeitos: Brave Shields filtrando IPP submit, DoH forçado bloqueando mDNS printer discovery, fingerprint randomization quebrando IPP headers, network isolation policy do renderer sandbox, Tor mode flags em `brave://flags`. Próximo diagnóstico (se necessário): rodar Chromium vanilla — mesmo bug = Chromium upstream; sem bug = Brave-stack específico. Workaround .6 permanece (Firefox direto OU PDF→Okular). | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| BUG-BRAVE.1 | Tarefa | Reproduzir + capturar logs CUPS: `cupsctl --debug-logging`; print do Brave; `journalctl -u cups -b` extrair filter pipeline + erros. Identificar se rastertobrother é invocado, com que MIME type. | Alta | BUG-BRAVE.0 | Fácil | 📦 obsoleta-vide-.5 | — |
+| BUG-BRAVE.1 | Tarefa | Reproduzir + capturar logs CUPS: `cupsctl --debug-logging`; print do Brave; `journalctl -u cups -b` extrair filter pipeline + erros. Identificar se rastertobrother é invocado, com que MIME type. | Alta | BUG-BRAVE.0 | Fácil | ❌ Cancelado | — |
 | | | | | | | | |
-| BUG-BRAVE.2 | Tarefa | Se rastertobrother invocado e falha: instrumentar com fprintf stderr de cupsBitsPerPixel/BitsPerColor/NumColors/cupsBytesPerLine recebidos; comparar fixture `lp` (que funciona) vs Brave. | Alta | BUG-BRAVE.1 | Média | 📦 obsoleta-vide-.5 | — |
+| BUG-BRAVE.2 | Tarefa | Se rastertobrother invocado e falha: instrumentar com fprintf stderr de cupsBitsPerPixel/BitsPerColor/NumColors/cupsBytesPerLine recebidos; comparar fixture `lp` (que funciona) vs Brave. | Alta | BUG-BRAVE.1 | Média | ❌ Cancelado | — |
 | | | | | | | | |
-| BUG-BRAVE.3 | Tarefa | Possível fix: rastertobrother converte raster non-1bpp em 1bpp via dithering Floyd-Steinberg ou threshold simples antes de Mode9-comprimir. Adiciona fallback em vez de retornar erro `unsupported raster`. | Média | BUG-BRAVE.2 | Difícil | 📦 obsoleta-vide-.5 | — |
+| BUG-BRAVE.3 | Tarefa | Possível fix: rastertobrother converte raster non-1bpp em 1bpp via dithering Floyd-Steinberg ou threshold simples antes de Mode9-comprimir. Adiciona fallback em vez de retornar erro `unsupported raster`. | Média | BUG-BRAVE.2 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
-| BUG-BRAVE.4 | Tarefa | Possível fix: PPD declara `*cupsFilter` adicional para `application/vnd.cups-postscript` ou `application/pdf` direto, com cadeia explícita até PWG raster (pdftoraster ou similar). | Média | BUG-BRAVE.2 | Média | 📦 obsoleta-vide-.5 | — |
+| BUG-BRAVE.4 | Tarefa | Possível fix: PPD declara `*cupsFilter` adicional para `application/vnd.cups-postscript` ou `application/pdf` direto, com cadeia explícita até PWG raster (pdftoraster ou similar). | Média | BUG-BRAVE.2 | Média | ❌ Cancelado | — |
 | | | | | | | | |
 | BUG-BRAVE.5 | Tarefa | ~Investigar padrão flakey~ **CONFIRMADA 2026-05-12 (user report)**: bug reproduz idêntico com driver **Brother oficial** (queue `HL-L1222-SL04`). Brave→CUPS-direto falha independente da queue de destino. Root-cause = **upstream Chromium/Brave/CUPS layer**, não nosso filter nem PDF gerado (vide .10). Próximos descritivos (.8 cache, .9 portal) ainda podem refinar O QUÊ exatamente no upstream falha, mas fix definitivo é responsabilidade upstream. | Alta | BUG-BRAVE.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -455,17 +455,17 @@
 | | | | | | | | |
 | 21.1.3 | Tarefa | systemd unit + install.sh: registrar `brhll1222-bridge.service` opt-in (default disabled), port 9100 ou 8631. | Baixa | 21.1.1 | Fácil | ✅ Concluído (bridge_main + .service) | ✓ |
 | | | | | | | | |
-| **E22** | **ÉPICO** | **EDPK codec — Brother Encrypted Device Package** | Baixa | E19 | Difícil | 📦 enterprise-only-irrelevante-HL-L1222 | ✓ |
+| **E22** | **ÉPICO** | **EDPK codec — Brother Encrypted Device Package** | Baixa | E19 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
 | 22.0 | Contexto | Spec aprendida via análise estática de `Crypto.dll` + `CryptoUtil.dll` (Brother iPrint&Scan). Documentado em `docs/research/edpk_format.md`. CryptoUtil = OpenSSL 1.0.2s static + AES/MD5/RSA. Magic constants `ekek1` (decrypt) / `ekek3` (re-encrypt). 7 classes C++ Auth*Item. Spec byte-exata da KDF + IV layout requer Ghidra estática (não disponível em pipeline). Skeleton atual no projeto (`src/infra/crypto/BrCryptoPjl.{hpp,cpp}`) tem MD5/AES funcionais; encrypt/decrypt completos retornam `CryptoError::NotImplemented`. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 22.1 | História | Como ops, quero ler/escrever EDPK para backup/restore criptografado de settings (sem firmware OTA — risco brick). | Baixa | E22 | Difícil | 📦 enterprise-only-irrelevante-HL-L1222 | ✓ |
+| 22.1 | História | Como ops, quero ler/escrever EDPK para backup/restore criptografado de settings (sem firmware OTA — risco brick). | Baixa | E22 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
 | 22.1.1 | Tarefa | Ghidra estática de `CryptoUtil.dll::decryptopjl_ekek1` + `cryptopjl_challenge_ekek3` para extrair KDF, IV layout, padding scheme. Documentar bytes em `docs/research/edpk_format.md` §"Spec byte-exata". | Baixa | 22.0 | Difícil | ✅ Concluído (Ghidra 12.0.4 user-local + pyghidra) | ✓ |
 | | | | | | | | |
-| 22.1.2 | Tarefa | Implementar `BrCryptoPjl::decrypt_edpk_ekek1` + `reencrypt_edpk_ekek3` completos. TDD com test vectors gerados via Windows VM rodando BRAdmin Pro 4. | Baixa | 22.1.1 | Difícil | 📦 wire-done; Auth*Item TLV deferred (enterprise EDPK) | ✓ |
+| 22.1.2 | Tarefa | Implementar `BrCryptoPjl::decrypt_edpk_ekek1` + `reencrypt_edpk_ekek3` completos. TDD com test vectors gerados via Windows VM rodando BRAdmin Pro 4. | Baixa | 22.1.1 | Difícil | ❌ Cancelado | — |
 | | | | | | | | |
-| 22.1.3 | Tarefa | CLI `brhll1222-edpk` C++20: subcomandos `decrypt`, `encrypt`, `inspect`, `verify`. Flags `--password`, `--model`. | Baixa | 22.1.2 | Média | 📦 inspect+verify done; decrypt/encrypt deferred | ✓ |
+| 22.1.3 | Tarefa | CLI `brhll1222-edpk` C++20: subcomandos `decrypt`, `encrypt`, `inspect`, `verify`. Flags `--password`, `--model`. | Baixa | 22.1.2 | Média | ❌ Cancelado | — |
 | | | | | | | | |
 | **E23** | **ÉPICO** | **Query catalog expansion — DINQUIRE/INFO completos** | Média | E14 | Fácil | ✅ Concluído (parcial) | ✓ |
 | | | | | | | | |
