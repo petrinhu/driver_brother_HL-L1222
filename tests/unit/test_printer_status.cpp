@@ -35,3 +35,45 @@ TEST(BrotherPrinterStatusTest, EnableUnsolicitedReturnsFalseWithoutHardware) {
     BrotherPrinterStatus status(reader);
     EXPECT_FALSE(status.enable_unsolicited_status());
 }
+
+TEST(BrotherPrinterStatusTest, FunctionCapabilityGracefulOnNonExistentDevice) {
+    BackchannelReader reader("/nonexistent/lp_test_device");
+    BrotherPrinterStatus status(reader);
+    auto cap = status.function_capability();
+    EXPECT_FALSE(cap.printer.has_value());
+    EXPECT_FALSE(cap.duplex.has_value());
+    EXPECT_FALSE(cap.color.has_value());
+    EXPECT_FALSE(cap.max_resolution_dpi.has_value());
+}
+
+TEST(BrotherPrinterStatusTest, MaintenanceInfoGracefulOnNonExistentDevice) {
+    BackchannelReader reader("/nonexistent/lp_test_device");
+    BrotherPrinterStatus status(reader);
+    auto info = status.maintenance_info();
+    EXPECT_FALSE(info.total_pages_printed.has_value());
+    EXPECT_FALSE(info.jam_count.has_value());
+    EXPECT_FALSE(info.last_jam_place.has_value());
+}
+
+TEST(BrotherPrinterStatusTest, ModelInfoGracefulOnNonExistentDevice) {
+    BackchannelReader reader("/nonexistent/lp_test_device");
+    BrotherPrinterStatus status(reader);
+    auto info = status.model_info();
+    EXPECT_FALSE(info.model.has_value());
+    EXPECT_FALSE(info.region.has_value());
+    EXPECT_FALSE(info.functional_id.has_value());
+}
+
+TEST(BrotherPrinterStatusTest, DeviceDateTimeGracefulOnNonExistentDevice) {
+    BackchannelReader reader("/nonexistent/lp_test_device");
+    BrotherPrinterStatus status(reader);
+    auto dt = status.device_datetime();
+    EXPECT_FALSE(dt.raw.has_value());
+    EXPECT_FALSE(dt.year.has_value());
+}
+
+TEST(BrotherPrinterStatusTest, EnableMaintenanceNotificationsFalseWithoutHardware) {
+    BackchannelReader reader("/nonexistent/lp_test_device");
+    BrotherPrinterStatus status(reader);
+    EXPECT_FALSE(status.enable_maintenance_notifications());
+}

@@ -24,10 +24,22 @@ public:
     [[nodiscard]] MaintenanceAlerts maintenance_alerts() override;
     [[nodiscard]] PrinterIdentity printer_identity() override;
 
+    // Queries extras descobertas via análise estática de BRAppDevKitQuery2.dll
+    // (Brother iPrint&Scan / docs/research/win_driver_analysis.md).
+    [[nodiscard]] FunctionCapability function_capability() override;
+    [[nodiscard]] MaintenanceInfo maintenance_info() override;
+    [[nodiscard]] ModelInfo model_info() override;
+    [[nodiscard]] DeviceDateTime device_datetime() override;
+
     // Habilita push de eventos USTATUS DEVICE pelo firmware (READY/PRINTING/
     // sleep/etc.). Chamada uma vez no startup; eventos chegam via
     // BackchannelReader callback.
     [[nodiscard]] bool enable_unsolicited_status();
+
+    // Habilita push de eventos USTATUS DEVICE + NOTIFYBRMAINTENANCE.
+    // Spec aprendida de BRAppDevKitQuery2.dll — firmware Brother emite
+    // notificações de manutenção (jam, low toner, etc.) quando habilitado.
+    [[nodiscard]] bool enable_maintenance_notifications();
 
 private:
     BackchannelReader& reader_;
