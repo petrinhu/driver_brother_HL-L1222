@@ -84,7 +84,7 @@ jobs:
           dnf5 install -y lcov
           mkdir -p build-cov && cd build-cov
           cmake .. -GNinja -DENABLE_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug
-          cmake --build . --target test_brother_block_encoder test_print_daemon test_logger
+          cmake --build . --target test_mode9 test_brother_block_encoder test_print_daemon test_logger
           cmake --build . --target coverage-lcov
           echo "Coverage report → build-cov/coverage-lcov/index.html"
 
