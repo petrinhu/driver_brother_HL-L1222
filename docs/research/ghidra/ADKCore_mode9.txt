@@ -1,0 +1,235 @@
+=== ADKCore.dll Mode9 decompile ===
+Arch: x86
+Symbol hits: 3
+
+
+============================================================
+=== CompressMode9_1030  @ 1001226c
+============================================================
+Body: 1177 bytes
+
+/* WARNING: Control flow encountered bad instruction data */
+/* WARNING: Instruction at (ram,0x100122b7) overlaps instruction at (ram,0x100122b5)
+    */
+
+void __fastcall CompressMode9_1030(uint sourceBuffer,uint *seedBuffer)
+
+{
+  uint *puVar1;
+  uint uVar2;
+  uint uVar3;
+  uint uVar4;
+  uint uVar5;
+  uint uVar6;
+  uint uVar7;
+  byte *pbVar8;
+  uint *puVar9;
+  uint uVar10;
+  byte bVar11;
+  byte bVar12;
+  uint in_EAX;
+  uint uVar13;
+  uint uVar14;
+  int iVar15;
+  undefined3 uVar16;
+  uint uVar17;
+  uint *unaff_EBX;
+  char *pcVar18;
+  uint *unaff_ESI;
+  uint *unaff_EDI;
+  undefined2 in_SS;
+  bool bVar19;
+  bool bVar20;
+  byte in_AF;
+  byte in_TF;
+  byte in_IF;
+  byte in_NT;
+  byte in_AC;
+  byte in_VIF;
+  byte in_VIP;
+  byte in_ID;
+  uint uVar21;
+  undefined1 auStack_28 [8];
+  int iStack_20;
+  undefined4 uStack_c;
+  
+                    /* .NET CLR Managed Code */
+  uVar13 = in_EAX | 0xc7d6f04;
+  bVar11 = (byte)uVar13;
+  *(byte *)unaff_ESI = (byte)*unaff_ESI + bVar11;
+  *(uint *)(uVar13 * 2) = *(uint *)(uVar13 * 2) | 0x5136806;
+  uVar21 = CONCAT31((int3)(uVar13 >> 8),bVar11 + 0x6f);
+  LOCK();
+  uVar13 = *(uint *)(uVar21 * 2);
+  *(uint *)(uVar21 * 2) = sourceBuffer;
+  UNLOCK();
+  uVar14 = uVar21 + *unaff_ESI + (uint)(0x90 < bVar11);
+  uVar21 = (uint)(CARRY4(uVar21,*unaff_ESI) || CARRY4(uVar21 + *unaff_ESI,(uint)(0x90 < bVar11)));
+  bVar19 = CARRY4(uRam242f0411,uVar14);
+  uVar6 = uRam242f0411 + uVar14;
+  uRam242f0411 = uVar6 + uVar21;
+  iRam182b0a13 = iRam182b0a13 + uVar14 + (uint)(bVar19 || CARRY4(uVar6,uVar21));
+  bVar11 = (char)uVar14 + 0x6f;
+  puVar1 = (uint *)(CONCAT31((int3)(uVar14 >> 8),bVar11) * 2);
+  *puVar1 = *puVar1 | 6;
+  bVar12 = (char)uVar14 - 0x22;
+  if (bVar12 != 0 && -0x70 < (char)bVar11) {
+    bVar19 = CARRY4(uVar13,*seedBuffer);
+    uVar21 = uVar13 + *seedBuffer;
+    uVar13 = uVar21 + (0x90 < bVar11);
+    *seedBuffer = *seedBuffer + uVar13 + (uint)(bVar19 || CARRY4(uVar21,(uint)(0x90 < bVar11)));
+  }
+  uVar21 = *unaff_ESI;
+  *(byte *)unaff_ESI = (byte)*unaff_ESI + bVar12;
+  uVar4 = (uint)CARRY1((byte)uVar21,bVar12);
+  uVar21 = *seedBuffer;
+  uVar7 = *seedBuffer + uVar13;
+  bVar19 = CARRY4(*seedBuffer,uVar13) || CARRY4(uVar7,uVar4);
+  *seedBuffer = uVar7 + uVar4;
+  uVar2 = *seedBuffer;
+  uVar14 = *seedBuffer;
+  uVar6 = *seedBuffer;
+  uVar10 = CONCAT22((short)((uint)uStack_c >> 0x10),in_SS);
+  uVar5 = (uint)bVar19;
+  uVar3 = *seedBuffer;
+  uVar17 = *seedBuffer;
+  *seedBuffer = uVar17 + uVar13 + uVar5;
+  puVar1 = (uint *)((int)seedBuffer + (int)unaff_ESI);
+  uVar17 = (uint)(CARRY4(uVar3,uVar13) || CARRY4(uVar17 + uVar13,uVar5));
+  bVar20 = CARRY4(*puVar1,uVar10) || CARRY4(*puVar1 + uVar10,uVar17);
+  *puVar1 = *puVar1 + uVar10 + uVar17;
+  uVar17 = uVar13 - 1;
+  if (uVar17 == 0) {
+    out(*unaff_ESI,(short)seedBuffer);
+    LOCK();
+    bVar11 = *(byte *)(uVar10 * 2);
+    *(byte *)(uVar10 * 2) = 0;
+    uVar17 = (uint)bVar11;
+    UNLOCK();
+    unaff_ESI = unaff_ESI + 1;
+  }
+  else {
+    bVar20 = CARRY1((byte)*unaff_ESI,(byte)in_SS);
+    *(byte *)unaff_ESI = (byte)*unaff_ESI + (byte)in_SS;
+  }
+  iVar15 = uVar10 + *unaff_EDI + (uint)bVar20;
+  puVar1 = (uint *)(CONCAT31((int3)((uint)iVar15 >> 8),(char)iVar15 + 'o') * 2);
+  *puVar1 = *puVar1 | 6;
+  iStack_20 = CONCAT22(iStack_20._2_2_,
+                       (ushort)(in_NT & 1) * 0x4000 |
+                       (ushort)(SCARRY4(uVar21,uVar13) != SCARRY4(uVar7,uVar4)) * 0x800 |
+                       (ushort)(in_IF & 1) * 0x200 | (ushort)(in_TF & 1) * 0x100 |
+                       (ushort)((int)uVar2 < 0) * 0x80 | (ushort)(uVar14 == 0) * 0x40 |
+                       (ushort)(in_AF & 1) * 0x10 | (ushort)((POPCOUNT(uVar6 & 0xff) & 1U) == 0) * 4
+                       | (ushort)bVar19);
+  uVar21 = (uint)(in_NT & 1) * 0x4000 | (uint)(in_IF & 1) * 0x200 | (uint)(in_TF & 1) * 0x100 |
+           (uint)((int)*puVar1 < 0) * 0x80 | (uint)(*puVar1 == 0) * 0x40 | (uint)(in_AF & 1) * 0x10
+           | (uint)((POPCOUNT(*puVar1 & 0xff) & 1U) == 0) * 4 | (uint)(in_ID & 1) * 0x200000 |
+           (uint)(in_VIP & 1) * 0x100000 | (uint)(in_VIF & 1) * 0x80000 |
+           (uint)(in_AC & 1) * 0x40000;
+  puVar1 = unaff_ESI + 1;
+  out(*unaff_ESI,(short)seedBuffer);
+  pbVar8 = (byte *)(uVar17 + *unaff_EBX);
+  *unaff_EBX = (uint)(pbVar8 + (uint)CARRY4(uVar17,*unaff_EBX) + *unaff_EBX);
+  *(uint *)((int)unaff_EDI + -0x7a) = *(uint *)((int)unaff_EDI + -0x7a) >> 1;
+  uVar13 = *unaff_EDI;
+  *unaff_EDI = *unaff_EDI + uVar21;
+  uVar21 = iStack_20 + *unaff_EDI + (uint)CARRY4(uVar13,uVar21);
+  pcVar18 = (char *)CONCAT31((int3)((uint)unaff_EBX >> 8),(byte)unaff_EBX | *pbVar8);
+  *(byte *)(uVar21 + 0x9c000000) = *(byte *)(uVar21 + 0x9c000000) & (byte)uVar21;
+  uVar13 = *puVar1;
+  *puVar1 = *puVar1 + uVar21;
+  uVar16 = (undefined3)(uVar21 >> 8);
+  bVar11 = (byte)uVar21 + *pcVar18 + CARRY4(uVar13,uVar21);
+  pcVar18 = pcVar18 + 7;
+  *pcVar18 = *pcVar18 - (char)((uint)pbVar8 >> 8);
+  uVar13 = *puVar1;
+  *(byte *)puVar1 = (byte)*puVar1 + bVar11;
+  *puVar1 = *puVar1 + CONCAT31(uVar16,bVar11) + (
+... [truncated]
+
+============================================================
+=== SetCommand  @ 10012788
+============================================================
+Body: 21 bytes
+
+/* WARNING: Control flow encountered bad instruction data */
+
+void SetCommand(void)
+
+{
+  byte bVar1;
+  byte bVar2;
+  undefined4 in_EAX;
+  uint *puVar4;
+  undefined1 *puVar5;
+  undefined4 unaff_EBX;
+  byte *pbVar6;
+  int unaff_EBP;
+  byte *unaff_ESI;
+  int *unaff_EDI;
+  byte in_AF;
+  byte in_TF;
+  byte in_IF;
+  byte in_NT;
+  byte in_AC;
+  byte in_VIF;
+  byte in_VIP;
+  byte in_ID;
+  int *piVar3;
+  
+                    /* .NET CLR Managed Code */
+  bVar1 = ((byte)in_EAX | 3) + 0x58;
+  bVar2 = bVar1 + *unaff_ESI;
+  piVar3 = (int *)CONCAT31((int3)((uint)in_EAX >> 8),bVar2);
+  puVar4 = (uint *)(CONCAT31((uint3)(in_NT & 1) * 0x40 | (uint3)SCARRY1(bVar1,*unaff_ESI) * 8 |
+                             (uint3)(in_IF & 1) * 2 | (uint3)(in_TF & 1) |
+                             (uint3)(in_ID & 1) * 0x2000 | (uint3)(in_VIP & 1) * 0x1000 |
+                             (uint3)(in_VIF & 1) * 0x800 | (uint3)(in_AC & 1) * 0x400,
+                             ((char)bVar2 < '\0') * -0x80 | (bVar2 == 0) * '@' |
+                             (in_AF & 1) * '\x10' | ((POPCOUNT(bVar2) & 1U) == 0) * '\x04' |
+                             CARRY1(bVar1,*unaff_ESI) | *unaff_ESI) + 0x2af032);
+  *(char *)puVar4 = *(char *)puVar4 + (char)puVar4;
+  puVar5 = (undefined1 *)(*puVar4 & 0xffff00);
+  pbVar6 = (byte *)CONCAT22((short)((uint)unaff_EBX >> 0x10),
+                            CONCAT11((char)((uint)unaff_EBX >> 8) + (char)unaff_EBX,(char)unaff_EBX)
+                           );
+  *puVar5 = *puVar5;
+  puRam16025317 = puVar5 + (int)puRam16025317;
+  *(byte *)(piVar3 + 0x10000000) = *(byte *)(piVar3 + 0x10000000) & bVar2;
+  *piVar3 = *piVar3 + (int)piVar3;
+  bVar1 = *pbVar6;
+  *pbVar6 = *pbVar6 + bVar2;
+  *unaff_EDI = (*unaff_EDI - unaff_EBP) - (uint)CARRY1(bVar1,bVar2);
+                    /* WARNING: Bad instruction - Truncating control flow here */
+  halt_baddata();
+}
+
+
+============================================================
+=== CheckOptionalByte  @ 100127ac
+============================================================
+Body: 527 bytes
+
+/* WARNING: Control flow encountered bad instruction data */
+
+void __fastcall CheckOptionalByte(int *com)
+
+{
+  byte bVar1;
+  byte bVar2;
+  byte *unaff_EBX;
+  int unaff_EBP;
+  int *unaff_EDI;
+  
+                    /* .NET CLR Managed Code */
+  bVar2 = (byte)com;
+  *(byte *)(com + 0x10000000) = *(byte *)(com + 0x10000000) & bVar2;
+  *com = *com + (int)com;
+  bVar1 = *unaff_EBX;
+  *unaff_EBX = *unaff_EBX + bVar2;
+  *unaff_EDI = (*unaff_EDI - unaff_EBP) - (uint)CARRY1(bVar1,bVar2);
+                    /* WARNING: Bad instruction - Truncating control flow here */
+  halt_baddata();
+}
+
