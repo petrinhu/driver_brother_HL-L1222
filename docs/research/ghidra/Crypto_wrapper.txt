@@ -1,0 +1,653 @@
+=== Crypto.dll wrapper (Crypto.dll) ===
+
+============================================================
+=== Export: Check_Crypto_Pjl
+============================================================
+Addr: 10007c90  Body: 979 bytes
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4 __cdecl Check_Crypto_Pjl(void *param_1,wchar_t *param_2,uint *param_3)
+
+{
+  code *pcVar1;
+  byte *pbVar2;
+  undefined4 *puVar3;
+  undefined4 *puVar4;
+  uint uVar5;
+  int *piVar6;
+  char cVar7;
+  uint *puVar8;
+  int iVar9;
+  int *piVar10;
+  uint *puVar11;
+  int *piVar12;
+  void *pvVar13;
+  undefined4 uVar14;
+  undefined1 auStack_b8 [8];
+  int *piStack_b0;
+  uint *local_ac;
+  int *piStack_a8;
+  void *local_a4;
+  undefined1 *puStack_a0;
+  int *piStack_9c;
+  undefined4 *puStack_98;
+  int iStack_94;
+  undefined8 uStack_90;
+  void *apvStack_88 [4];
+  int iStack_78;
+  uint uStack_74;
+  void *apvStack_70 [4];
+  int iStack_60;
+  uint uStack_5c;
+  uint auStack_58 [2];
+  tm tStack_50;
+  uint local_14;
+  
+                    /* 0x7c90  1  Check_Crypto_Pjl */
+  local_14 = DAT_10057050 ^ (uint)auStack_b8;
+  local_ac = param_3;
+  local_a4 = param_1;
+  cVar7 = FUN_10004d00(param_1,param_2);
+  if (cVar7 == '\0') {
+    return 0xffffffff;
+  }
+  uStack_90 = 0;
+  FUN_10004ba0(param_1,(undefined4 *)&uStack_90);
+  piVar12 = (int *)*(int *)uStack_90;
+  if (piVar12 != (int *)uStack_90) {
+    piStack_a8 = (int *)((int)param_1 + 0x4020);
+    do {
+      piStack_b0 = (int *)piVar12[2];
+      pcVar1 = *(code **)(*piStack_b0 + 4);
+      guard_check_icall();
+      cVar7 = (*pcVar1)();
+      if (cVar7 == '\x01') {
+        piStack_9c = (int *)0x0;
+        iVar9 = *piStack_a8;
+        puStack_a0 = &stack0xffffff34;
+        FUN_100079a0(&puStack_a0,(int *)**(int **)((int)local_a4 + 0x4010),
+                     *(int **)((int)local_a4 + 0x4010));
+        piVar10 = operator_new(0xc);
+        piVar6 = piStack_9c;
+        piStack_b0 = piStack_9c;
+        piStack_9c = (int *)0x0;
+        if (piVar6 == (int *)0x0) {
+          *piVar10 = (int)piVar10;
+          piVar10[1] = (int)piVar10;
+        }
+        else {
+          *piVar10 = iStack_94;
+          piVar10[1] = (int)puStack_98;
+          *(int **)(iStack_94 + 4) = piVar10;
+          *puStack_98 = piVar10;
+        }
+        uVar14 = FUN_10003b40((void *)piVar12[2],piVar10,(uint)piVar6,iVar9);
+        piStack_a8 = piStack_a8 + 1;
+        if ((char)uVar14 == '\0') {
+          uVar14 = 0x18;
+          piVar12 = (int *)uStack_90;
+          goto LAB_10007f7e;
+        }
+      }
+      else {
+        if (cVar7 == '\x02') {
+          puVar8 = local_ac;
+          do {
+            uVar5 = *puVar8;
+            puVar8 = (uint *)((int)puVar8 + 1);
+          } while ((char)uVar5 != '\0');
+          if (puVar8 != (uint *)((int)local_ac + 1)) {
+            iVar9 = piVar12[2];
+            apvStack_70[0] = (void *)0x0;
+            iStack_60 = 0;
+            uStack_5c = 0xf;
+            puVar8 = local_ac;
+            do {
+              uVar5 = *puVar8;
+              puVar8 = (uint *)((int)puVar8 + 1);
+            } while ((char)uVar5 != '\0');
+            FUN_10003170(apvStack_70,local_ac,(int)puVar8 - ((int)local_ac + 1));
+            puVar8 = *(uint **)(iVar9 + 8);
+            apvStack_88[0] = (void *)0x0;
+            iStack_78 = 0;
+            uStack_74 = 0xf;
+            puVar11 = puVar8;
+            do {
+              uVar5 = *puVar11;
+              puVar11 = (uint *)((int)puVar11 + 1);
+            } while ((char)uVar5 != '\0');
+            FUN_10003170(apvStack_88,puVar8,(int)puVar11 - ((int)puVar8 + 1));
+            if (iStack_60 == iStack_78) {
+              iVar9 = FUN_10003e00(apvStack_70,(byte *)apvStack_88);
+              if (0xf < uStack_74) {
+                pvVar13 = apvStack_88[0];
+                if ((0xfff < uStack_74 + 1) &&
+                   (pvVar13 = *(void **)((int)apvStack_88[0] + -4),
+                   0x1f < (uint)((int)apvStack_88[0] + (-4 - (int)pvVar13)))) goto LAB_1000805e;
+                FUN_10020159(pvVar13);
+              }
+              if (0xf < uStack_5c) {
+                pvVar13 = apvStack_70[0];
+                if ((0xfff < uStack_5c + 1) &&
+                   (pvVar13 = *(void **)((int)apvStack_70[0] + -4),
+                   0x1f < (uint)((int)apvStack_70[0] + (-4 - (int)pvVar13)))) {
+LAB_1000805e:
+                    /* WARNING: Subroutine does not return */
+                  FUN_10024dc4();
+                }
+                FUN_10020159(pvVar13);
+              }
+              if (iVar9 != -1) goto LAB_10007f6e;
+            }
+            else {
+              if (0xf < uStack_74) {
+                pvVar13 = apvStack_88[0];
+                if ((0xfff < uStack_74 + 1) &&
+                   (pvVar13 = *(void **)((int)apvStack_88[0] + -4),
+                   0x1f < (uint)((int)apvStack_88[0] + (-4 - (int)pvVar13)))) goto LAB_1000805e;
+                FUN_10020159(pvVar13);
+              }
+              if (0xf < uStack_5c) {
+                pvVar13 = apvStack_70[0];
+                if ((0xfff < uStack_5c + 1) &&
+                   (pvVar13 = *(void **)((int)apvStack_70[0] + -4),
+                   0x1f < (uint)((int)apvStack_70[0] + (-4 - (int)pvVar13)))) goto LAB_1000805e;
+                FUN_10020159(pvVar13);
+              }
+            }
+          }
+          uVar14 = 0x16;
+          piVar12 = (int *)uStack_90;
+          goto LAB_10007f7e;
+        }
+        if (cVar7 == '\x03') {
+          tStack_50.tm_sec = 0;
+          tStack_50.tm_min = 0;
+          tStack_50.tm_hour = 0;
+          tStack_50.tm_mday = 0;
+          tStack_50.tm_mon = 0;
+          tStack_50.tm_year = 0;
+          tStack_50.tm_wday = 0;
+          tStack_50.tm_yday = 0;
+          tStack_50.tm_isdst = 0;
+          pbVar2 = *(byte **)(piVar12[2] + 8);
+          FID_conflict___time64((__time64_t *)auStack_58);
+          FUN_10024be2(&tStack_50,auStack_58);
+          if ((int)(((uint)*pbVar2 * 100 + (uint)pbVar2[1]) * 100 + (uint)pbVar2[2]) <
+              (tStack_50.tm_mon + -9999 + tStack_50.tm_year * 100) * 100 + tStack_50.tm_mday) {
+            uVar14 = 0x15;
+            piVar12 = (int *)uStack_90;
+            goto LAB_10007f7e;
+          }
+        }
+      }
+LAB_10007f6e:
+      piVar12 = (int *)*piVar12;
+    } while (piVar12 != (int *)uStack_90);
+  }
+  uVar14 = 0;
+  piVar12 = (int *)uStack_90;
+LAB_10007f7e:
+  *(undefined4 *)piVar12[1] = 0;
+  puVar4 = (undefined4 *)*piVar12;
+  while (puVar4 != (undefined4 *)0x0) {
+    puVar3 = (undefined4 *)*puVar4;
+    FUN_10020159(puVar4);
+    puVar4 = puVar3;
+  }
+  FUN_10020159((int *)uStack_90);
+  return uVar14;
+}
+
+
+============================================================
+=== Export: Check_Model_Code
+============================================================
+Addr: 10008430  Body: 619 bytes
+
+/* WARNING: Function: __alloca_probe replaced with injection: alloca_probe */
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4 __cdecl Check_Model_Code(void *param_1,uint *param_2)
+
+{
+  code *pcVar1;
+  undefined4 *puVar2;
+  undefined4 *puVar3;
+  uint uVar4;
+  char cVar5;
+  uint uVar6;
+  int iVar7;
+  uint *puVar8;
+  char *pcVar9;
+  int *piVar10;
+  void *pvVar11;
+  undefined4 uVar12;
+  bool bVar13;
+  undefined1 auStack_1054 [4];
+  uint *local_1050;
+  void *apvStack_104c [4];
+  int iStack_103c;
+  uint uStack_1038;
+  undefined8 local_1030;
+  void *apvStack_1028 [4];
+  int iStack_1018;
+  uint uStack_1014;
+  undefined4 uStack_1010;
+  uint local_c;
+  
+                    /* 0x8430  2  Check_Model_Code */
+  local_c = DAT_10057050 ^ (uint)auStack_1054;
+  local_1050 = param_2;
+  if (param_2 == (uint *)0x0) {
+    return 0xffffffff;
+  }
+  local_1030 = 0;
+  FUN_10004ba0(param_1,(undefined4 *)&local_1030);
+  piVar10 = (int *)*(int *)local_1030;
+  if (piVar10 != (int *)local_1030) {
+    do {
+      pcVar1 = *(code **)(*(int *)piVar10[2] + 4);
+      guard_check_icall();
+      cVar5 = (*pcVar1)();
+      if (cVar5 == '\x04') {
+        puVar8 = local_1050;
+        do {
+          uVar4 = *puVar8;
+          puVar8 = (uint *)((int)puVar8 + 1);
+        } while ((char)uVar4 != '\0');
+        if (puVar8 != (uint *)((int)local_1050 + 1)) {
+          apvStack_104c[0] = (void *)0x0;
+          iStack_103c = 0;
+          uStack_1038 = 0xf;
+          puVar8 = local_1050;
+          do {
+            uVar4 = *puVar8;
+            puVar8 = (uint *)((int)puVar8 + 1);
+          } while ((char)uVar4 != '\0');
+          FUN_10003170(apvStack_104c,local_1050,(int)puVar8 - ((int)local_1050 + 1));
+          uVar4 = *(uint *)(piVar10[2] + 4);
+          uVar6 = 0;
+          if ((0 < (int)uVar4) &&
+             (FUN_100215c0(&uStack_1010,*(uint **)(piVar10[2] + 8),uVar4), uVar6 = uVar4,
+             0xfff < uVar4)) {
+            FUN_1002004e();
+LAB_10008696:
+                    /* WARNING: Subroutine does not return */
+            FUN_10024dc4();
+          }
+          pcVar9 = (char *)&uStack_1010;
+          *(undefined1 *)((int)&uStack_1010 + uVar6) = 0;
+          apvStack_1028[0] = (void *)0x0;
+          iStack_1018 = 0;
+          uStack_1014 = 0xf;
+          do {
+            cVar5 = *pcVar9;
+            pcVar9 = pcVar9 + 1;
+          } while (cVar5 != '\0');
+          FUN_10003170(apvStack_1028,&uStack_1010,(int)pcVar9 - ((int)&uStack_1010 + 1));
+          if (iStack_103c == iStack_1018) {
+            iVar7 = FUN_10003e00(apvStack_104c,(byte *)apvStack_1028);
+            if (0xf < uStack_1014) {
+              pvVar11 = apvStack_1028[0];
+              if ((0xfff < uStack_1014 + 1) &&
+                 (pvVar11 = *(void **)((int)apvStack_1028[0] + -4),
+                 0x1f < (uint)((int)apvStack_1028[0] + (-4 - (int)pvVar11)))) goto LAB_10008696;
+              FUN_10020159(pvVar11);
+            }
+            bVar13 = iVar7 == -1;
+          }
+          else {
+            if (0xf < uStack_1014) {
+              pvVar11 = apvStack_1028[0];
+              if ((0xfff < uStack_1014 + 1) &&
+                 (pvVar11 = *(void **)((int)apvStack_1028[0] + -4),
+                 0x1f < (uint)((int)apvStack_1028[0] + (-4 - (int)pvVar11)))) goto LAB_10008696;
+              FUN_10020159(pvVar11);
+            }
+            bVar13 = true;
+          }
+          if (0xf < uStack_1038) {
+            pvVar11 = apvStack_104c[0];
+            if ((0xfff < uStack_1038 + 1) &&
+               (pvVar11 = *(void **)((int)apvStack_104c[0] + -4),
+               0x1f < (uint)((int)apvStack_104c[0] + (-4 - (int)pvVar11)))) goto LAB_10008696;
+            FUN_10020159(pvVar11);
+          }
+          if (!bVar13) goto LAB_10008631;
+        }
+        uVar12 = 0xffffffff;
+        piVar10 = (int *)local_1030;
+        goto LAB_10008641;
+      }
+LAB_10008631:
+      piVar10 = (int *)*piVar10;
+    } while (piVar10 != (int *)local_1030);
+  }
+  uVar12 = 0;
+  piVar10 = (int *)local_1030;
+LAB_10008641:
+  *(undefined4 *)piVar10[1] = 0;
+  puVar3 = (undefined4 *)*piVar10;
+  while (puVar3 != (undefined4 *)0x0) {
+    puVar2 = (undefined4 *)*puVar3;
+    FUN_10020159(puVar3);
+    puVar3 = puVar2;
+  }
+  FUN_10020159((int *)local_1030);
+  return uVar12;
+}
+
+
+============================================================
+=== Export: Close_Crypto_PjlFile
+============================================================
+Addr: 10007ae0  Body: 429 bytes
+
+void __cdecl Close_Crypto_PjlFile(int *param_1)
+
+{
+  undefined4 *puVar1;
+  undefined4 *puVar2;
+  void *pvVar3;
+  int iVar4;
+  int local_8;
+  
+                    /* 0x7ae0  3  Close_Crypto_PjlFile */
+  if (param_1[0x1000] != 0) {
+    local_8 = 0;
+    if (*param_1 != 0) {
+      iVar4 = 0;
+      do {
+        FUN_10020159(*(void **)(iVar4 + param_1[0x1000]));
+        FUN_10020159(*(void **)(iVar4 + param_1[0x1001]));
+        local_8 = local_8 + 1;
+        iVar4 = local_8 * 4;
+      } while (param_1[local_8] != 0);
+    }
+    thunk_FUN_10024bed((void *)param_1[0x1000]);
+    thunk_FUN_10024bed((void *)param_1[0x1001]);
+  }
+  puVar1 = (undefined4 *)param_1[0x1004];
+  for (puVar2 = (undefined4 *)*puVar1; puVar2 != puVar1; puVar2 = (undefined4 *)*puVar2) {
+    pvVar3 = (void *)puVar2[2];
+    thunk_FUN_10024bed(pvVar3);
+    if (pvVar3 != (void *)0x0) {
+      puVar2[2] = 0x8123;
+    }
+  }
+  puVar1 = (undefined4 *)param_1[0x1004];
+  *(undefined4 *)puVar1[1] = 0;
+  puVar1 = (undefined4 *)*puVar1;
+  while (puVar1 != (undefined4 *)0x0) {
+    puVar2 = (undefined4 *)*puVar1;
+    FUN_10020159(puVar1);
+    puVar1 = puVar2;
+  }
+  *(int *)param_1[0x1004] = param_1[0x1004];
+  *(int *)(param_1[0x1004] + 4) = param_1[0x1004];
+  param_1[0x1005] = 0;
+  puVar1 = (undefined4 *)param_1[0x1006];
+  *(undefined4 *)puVar1[1] = 0;
+  puVar1 = (undefined4 *)*puVar1;
+  while (puVar1 != (undefined4 *)0x0) {
+    puVar2 = (undefined4 *)*puVar1;
+    FUN_10020159(puVar1);
+    puVar1 = puVar2;
+  }
+  FUN_10020159((void *)param_1[0x1006]);
+  puVar1 = (undefined4 *)param_1[0x1004];
+  *(undefined4 *)puVar1[1] = 0;
+  puVar1 = (undefined4 *)*puVar1;
+  while (puVar1 != (undefined4 *)0x0) {
+    puVar2 = (undefined4 *)*puVar1;
+    FUN_10020159(puVar1);
+    puVar1 = puVar2;
+  }
+  FUN_10020159((void *)param_1[0x1004]);
+  puVar1 = (undefined4 *)param_1[0x1002];
+  *(undefined4 *)puVar1[1] = 0;
+  puVar1 = (undefined4 *)*puVar1;
+  while (puVar1 != (undefined4 *)0x0) {
+    puVar2 = (undefined4 *)*puVar1;
+    FUN_10020159(puVar1);
+    puVar1 = puVar2;
+  }
+  FUN_10020159((void *)param_1[0x1002]);
+  FUN_10020159(param_1);
+  return;
+}
+
+
+============================================================
+=== Export: Get_Pjl_Count
+============================================================
+Addr: 10008070  Body: 614 bytes
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+int __cdecl Get_Pjl_Count(int param_1,undefined4 param_2,int param_3,int param_4)
+
+{
+  uint _Size;
+  undefined4 *puVar1;
+  undefined4 *puVar2;
+  int iVar3;
+  undefined4 uVar4;
+  int *piVar5;
+  int iVar6;
+  int *piVar7;
+  undefined *puVar8;
+  int local_3c;
+  uint local_38;
+  int local_34;
+  undefined4 local_30;
+  int local_2c;
+  int *local_28;
+  int **local_24;
+  int local_20;
+  undefined4 *local_1c;
+  int local_18;
+  int *local_14;
+  int local_10;
+  uint local_c;
+  
+                    /* 0x8070  4  Get_Pjl_Count */
+  local_c = DAT_10057050 ^ (uint)&local_3c;
+  iVar6 = 0;
+  local_30 = param_2;
+  local_34 = 0;
+  if (param_3 != 0x80) {
+    return 0;
+  }
+  local_24 = &local_14;
+  local_14 = (int *)0x0;
+  local_10 = 0;
+  local_20 = 0;
+  FUN_100079a0(&local_24,(int *)**(int **)(param_1 + 0x4010),*(int **)(param_1 + 0x4010));
+  local_14 = operator_new(0xc);
+  if (local_20 == 0) {
+    *local_14 = (int)local_14;
+    local_14[1] = (int)local_14;
+  }
+  else {
+    *local_14 = local_18;
+    local_14[1] = (int)local_1c;
+    *(int **)(local_18 + 4) = local_14;
+    *local_1c = local_14;
+  }
+  local_10 = local_20;
+  uVar4 = FUN_10020167(0x400);
+  *(undefined4 *)(param_1 + 0x4000) = uVar4;
+  uVar4 = FUN_10020167(0x400);
+  *(undefined4 *)(param_1 + 0x4004) = uVar4;
+  local_28 = local_14;
+  piVar7 = (int *)*local_14;
+  if (piVar7 != local_14) {
+    local_3c = 0;
+    do {
+      local_38 = *(uint *)(local_3c + 0x4020 + param_1);
+      _Size = local_38 + 1;
+      uVar4 = FUN_10020167(_Size);
+      *(undefined4 *)(local_3c + *(int *)(param_1 + 0x4000)) = uVar4;
+      uVar4 = FUN_10020167(0x4000);
+      iVar3 = local_3c;
+      *(undefined4 *)(local_3c + *(int *)(param_1 + 0x4004)) = uVar4;
+      _memset(*(void **)(*(int *)(param_1 + 0x4000) + local_3c),0,_Size);
+      _memset(*(void **)(*(int *)(param_1 + 0x4004) + iVar3),0,0x4000);
+      FUN_100215c0(*(uint **)(*(int *)(param_1 + 0x4000) + iVar3),(uint *)piVar7[2],local_38);
+      if (param_4 == 2) {
+        puVar8 = &DAT_10051c98;
+      }
+      else {
+        puVar8 = &DAT_10051cf8;
+      }
+      local_38 = cryptopjl_challenge_ekek3
+                           (local_30,*(undefined4 *)(*(int *)(param_1 + 0x4004) + iVar3),
+                            *(undefined4 *)(*(int *)(param_1 + 0x4000) + iVar3),local_38,puVar8);
+      local_3c = *(int *)(iVar3 + *(int *)(param_1 + 0x4004));
+      local_2c = *(int *)(param_1 + 0x4018);
+      if (*(int *)(param_1 + 0x401c) == 0x15555555) {
+                    /* WARNING: Subroutine does not return */
+        FUN_100089da("list too long");
+      }
+      piVar5 = operator_new(0xc);
+      iVar6 = local_34 + 1;
+      piVar5[2] = local_3c;
+      *(int *)(param_1 + 0x401c) = *(int *)(param_1 + 0x401c) + 1;
+      puVar1 = *(undefined4 **)(local_2c + 4);
+      piVar5[1] = (int)puVar1;
+      *piVar5 = local_2c;
+      *(int **)(local_2c + 4) = piVar5;
+      *puVar1 = piVar5;
+      *(uint *)(iVar3 + param_1) = local_38;
+      local_3c = iVar3 + 4;
+      piVar7 = (int *)*piVar7;
+      local_34 = iVar6;
+    } while (piVar7 != local_28);
+  }
+  *(undefined4 *)local_14[1] = 0;
+  puVar1 = (undefined4 *)*local_14;
+  while (puVar1 != (undefined4 *)0x0) {
+    puVar2 = (undefined4 *)*puVar1;
+    FUN_10020159(puVar1);
+    puVar1 = puVar2;
+  }
+  FUN_10020159(local_14);
+  return iVar6;
+}
+
+
+============================================================
+=== Export: Get_Recrypt_Pjl_Size
+============================================================
+Addr: 10008390  Body: 153 bytes
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4 __cdecl Get_Recrypt_Pjl_Size(void *param_1,int param_2)
+
+{
+  undefined4 *puVar1;
+  undefined4 *puVar2;
+  int iVar3;
+  undefined4 uVar4;
+  undefined1 auStack_18 [4];
+  undefined8 local_14;
+  uint local_c;
+  
+                    /* 0x8390  5  Get_Recrypt_Pjl_Size */
+  local_c = DAT_10057050 ^ (uint)auStack_18;
+  local_14 = 0;
+  FUN_10004c50(param_1,(undefined4 *)&local_14);
+  iVar3 = 0;
+  puVar1 = (undefined4 *)*(undefined4 *)local_14;
+  do {
+    if (puVar1 == (undefined4 *)local_14) {
+      uVar4 = 0xffffffff;
+LAB_100083de:
+      *(undefined4 *)((undefined4 *)local_14)[1] = 0;
+      puVar1 = (undefined4 *)*(undefined4 *)local_14;
+      while (puVar1 != (undefined4 *)0x0) {
+        puVar2 = (undefined4 *)*puVar1;
+        FUN_10020159(puVar1);
+        puVar1 = puVar2;
+      }
+      FUN_10020159((undefined4 *)local_14);
+      return uVar4;
+    }
+    if (iVar3 == param_2) {
+      uVar4 = *(undefined4 *)((int)param_1 + iVar3 * 4);
+      goto LAB_100083de;
+    }
+    puVar1 = (undefined4 *)*puVar1;
+    iVar3 = iVar3 + 1;
+  } while( true );
+}
+
+
+============================================================
+=== Export: New_Crypto_PjlFile
+============================================================
+Addr: 10007ab0  Body: 37 bytes
+
+void New_Crypto_PjlFile(void)
+
+{
+  void *_Dst;
+  
+                    /* 0x7ab0  6  New_Crypto_PjlFile */
+  _Dst = operator_new(0x4220);
+  _memset(_Dst,0,0x4220);
+  FUN_100048c0(_Dst);
+  return;
+}
+
+
+============================================================
+=== Export: Recrypt_PJL
+============================================================
+Addr: 100082e0  Body: 163 bytes
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void __cdecl Recrypt_PJL(void *param_1,int param_2,uint *param_3)
+
+{
+  undefined4 *puVar1;
+  undefined4 *puVar2;
+  int iVar3;
+  undefined8 local_14;
+  uint local_c;
+  
+                    /* 0x82e0  7  Recrypt_PJL */
+  local_c = DAT_10057050 ^ (uint)&local_14;
+  *(undefined1 *)param_3 = 0;
+  local_14 = 0;
+  FUN_10004c50(param_1,(undefined4 *)&local_14);
+  puVar2 = (undefined4 *)local_14;
+  iVar3 = 0;
+  puVar1 = (undefined4 *)*(undefined4 *)local_14;
+  do {
+    if (puVar1 == (undefined4 *)local_14) {
+LAB_10008340:
+      *(undefined4 *)puVar2[1] = 0;
+      puVar1 = (undefined4 *)*puVar2;
+      while (puVar1 != (undefined4 *)0x0) {
+        puVar2 = (undefined4 *)*puVar1;
+        FUN_10020159(puVar1);
+        puVar1 = puVar2;
+      }
+      FUN_10020159((undefined4 *)local_14);
+      return;
+    }
+    if (iVar3 == param_2) {
+      FUN_100215c0(param_3,(uint *)puVar1[2],*(uint *)((int)param_1 + iVar3 * 4));
+      goto LAB_10008340;
+    }
+    puVar1 = (undefined4 *)*puVar1;
+    iVar3 = iVar3 + 1;
+  } while( true );
+}
+

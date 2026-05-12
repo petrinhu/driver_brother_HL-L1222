@@ -94,6 +94,53 @@ public:
         const std::vector<std::uint8_t>& key32,
         const std::vector<std::uint8_t>& iv16);
 
+    // SHA-256 hash (32 bytes output). Spec aprendida via decompile de
+    // CryptoUtil.dll::FUN_10002cc0/d20/29e0 (constantes initial state
+    // FIPS 180-4 §5.3.3 confirmadas). Implementação via OpenSSL EVP.
+    [[nodiscard]] static std::vector<std::uint8_t> sha256(
+        const std::vector<std::uint8_t>& data);
+
+    // Material derivado para AES-256-GCM CRYPTOPJL.
+    struct DerivedKeys {
+        std::vector<std::uint8_t> key;   // 32 bytes AES-256
+        std::vector<std::uint8_t> iv;    // 12 bytes GCM nonce (truncado de 32)
+        std::vector<std::uint8_t> aad;   // 32 bytes additional authenticated data
+    };
+
+    // KDF Brother CRYPTOPJL: 3× SHA-256(password ‖ blob ‖ item_slice) →
+    // key, IV, AAD. Spec aprendida via Ghidra de CryptoUtil.dll::FUN_10001000
+    // (encrypt core) e FUN_10001240 (decrypt core).
+    //
+    // - password: ~64 bytes (hardcoded em CryptoUtil.dll para ekek1; device-
+    //   password derivada para ekek3 — runtime).
+    // - blob: 128 bytes (state buffer EDPK).
+    // - item: 96 bytes (3× 32-byte slices, cada uma alimenta um SHA-256).
+    [[nodiscard]] static DerivedKeys derive_keys(
+        const std::vector<std::uint8_t>& password,
+        const std::vector<std::uint8_t>& blob_128,
+        const std::vector<std::uint8_t>& item_96);
+
+    // AES-256-GCM encrypt/decrypt via OpenSSL EVP. GCM tag 16 bytes,
+    // appended ao ciphertext quando do_encrypt=true. Retorna vector vazio
+    // em caso de falha de auth (tag mismatch) ou input inválido.
+    [[nodiscard]] static std::vector<std::uint8_t> aes_gcm_encrypt(
+        const std::vector<std::uint8_t>& plaintext,
+        const std::vector<std::uint8_t>& key32,
+        const std::vector<std::uint8_t>& iv12,
+        const std::vector<std::uint8_t>& aad);
+
+    [[nodiscard]] static std::vector<std::uint8_t> aes_gcm_decrypt(
+        const std::vector<std::uint8_t>& ciphertext_with_tag,
+        const std::vector<std::uint8_t>& key32,
+        const std::vector<std::uint8_t>& iv12,
+        const std::vector<std::uint8_t>& aad);
+
+    // Acesso à password ekek1 hardcoded em CryptoUtil.dll Brother (64 bytes
+    // extraídos via Ghidra de DAT_100a8150). Considerada segredo equivalente
+    // — qualquer implementação que decripte EDPK ekek1 precisa expor esses
+    // mesmos bytes. Detalhes em docs/research/cryptopjl_protocol.md.
+    [[nodiscard]] static std::vector<std::uint8_t> ekek1_password();
+
     // Decrypt de container EDPK serializado (`.edpk`) com magic Brother
     // `ekek1`. Equivalente a CryptoUtil.dll::decryptopjl_ekek1.
     //

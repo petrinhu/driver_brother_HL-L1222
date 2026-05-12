@@ -110,3 +110,137 @@ TEST(BrCryptoPjlIntegrity, EmptyHashFailsCheck) {
     EdpkContainer c;
     EXPECT_FALSE(codec.check_integrity(c));
 }
+
+TEST(BrCryptoPjlSha256, EmptyInputKnownDigest) {
+    // SHA-256("") = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    const auto d = BrCryptoPjl::sha256({});
+    EXPECT_EQ(hex(d),
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+}
+
+TEST(BrCryptoPjlSha256, AbcKnownDigest) {
+    // SHA-256("abc") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    const auto d = BrCryptoPjl::sha256(bytes("abc"));
+    EXPECT_EQ(hex(d),
+              "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+}
+
+TEST(BrCryptoPjlEkek1Password, HardcodedBytesPresentAndCorrect) {
+    const auto pw = BrCryptoPjl::ekek1_password();
+    EXPECT_EQ(pw.size(), 64U);
+    // Primeiros 8 bytes byte-exato do DAT_100a8150.
+    EXPECT_EQ(pw[0], 0x1e);
+    EXPECT_EQ(pw[1], 0x37);
+    EXPECT_EQ(pw[2], 0x39);
+    EXPECT_EQ(pw[3], 0x9f);
+    EXPECT_EQ(pw[4], 0x2e);
+    EXPECT_EQ(pw[5], 0xca);
+    EXPECT_EQ(pw[6], 0x65);
+    EXPECT_EQ(pw[7], 0x8b);
+    // Últimos 4 do blob 64B.
+    EXPECT_EQ(pw[60], 0x0c);
+    EXPECT_EQ(pw[61], 0xa4);
+    EXPECT_EQ(pw[62], 0x6a);
+    EXPECT_EQ(pw[63], 0x23);
+}
+
+TEST(BrCryptoPjlKdf, DeriveKeysProducesKeyIvAad) {
+    const auto pw = BrCryptoPjl::ekek1_password();
+    std::vector<std::uint8_t> blob(128, 0x55);
+    // Item com 3 slices DIFERENTES, senão 3 SHA-256 com mesmos inputs
+    // produzem mesmos outputs.
+    std::vector<std::uint8_t> item(96);
+    for (std::size_t i = 0; i < 32; ++i) {
+        item[i] = 0xA0;
+        item[32 + i] = 0xB1;
+        item[64 + i] = 0xC2;
+    }
+    const auto d = BrCryptoPjl::derive_keys(pw, blob, item);
+    EXPECT_EQ(d.key.size(), 32U);
+    EXPECT_EQ(d.iv.size(), 12U);
+    EXPECT_EQ(d.aad.size(), 32U);
+    // Determinístico: re-execute deve produzir mesmo output.
+    const auto d2 = BrCryptoPjl::derive_keys(pw, blob, item);
+    EXPECT_EQ(d.key, d2.key);
+    EXPECT_EQ(d.iv, d2.iv);
+    EXPECT_EQ(d.aad, d2.aad);
+    // Material diferente entre os 3 (3 SHA-256 com slices diferentes).
+    EXPECT_NE(std::vector<std::uint8_t>(d.key.begin(), d.key.begin() + 12), d.iv);
+}
+
+TEST(BrCryptoPjlKdf, RejectsBadBlobSize) {
+    const auto pw = BrCryptoPjl::ekek1_password();
+    std::vector<std::uint8_t> blob(64);  // wrong size (deve ser 128)
+    std::vector<std::uint8_t> item(96);
+    const auto d = BrCryptoPjl::derive_keys(pw, blob, item);
+    EXPECT_TRUE(d.key.empty());
+}
+
+TEST(BrCryptoPjlKdf, RejectsBadItemSize) {
+    const auto pw = BrCryptoPjl::ekek1_password();
+    std::vector<std::uint8_t> blob(128);
+    std::vector<std::uint8_t> item(32);  // wrong size (deve ser 96)
+    const auto d = BrCryptoPjl::derive_keys(pw, blob, item);
+    EXPECT_TRUE(d.key.empty());
+}
+
+TEST(BrCryptoPjlAesGcm, EncryptDecryptRoundtripPreservesPlaintext) {
+    std::vector<std::uint8_t> key(32, 0x42);
+    std::vector<std::uint8_t> iv(12, 0x77);
+    std::vector<std::uint8_t> aad(32, 0xBE);
+    const auto pt = bytes("brhll1222 EDPK GCM vector 0001");
+    const auto ct = BrCryptoPjl::aes_gcm_encrypt(pt, key, iv, aad);
+    ASSERT_GT(ct.size(), pt.size());  // ciphertext + tag 16B
+    EXPECT_EQ(ct.size(), pt.size() + 16);
+    const auto rt = BrCryptoPjl::aes_gcm_decrypt(ct, key, iv, aad);
+    EXPECT_EQ(rt, pt);
+}
+
+TEST(BrCryptoPjlAesGcm, DecryptDetectsTamperedTag) {
+    std::vector<std::uint8_t> key(32, 0x11);
+    std::vector<std::uint8_t> iv(12, 0x22);
+    std::vector<std::uint8_t> aad{};
+    const auto pt = bytes("authenticated payload");
+    auto ct = BrCryptoPjl::aes_gcm_encrypt(pt, key, iv, aad);
+    ct.back() ^= 0x01;  // flip last bit do tag
+    const auto rt = BrCryptoPjl::aes_gcm_decrypt(ct, key, iv, aad);
+    EXPECT_TRUE(rt.empty());
+}
+
+TEST(BrCryptoPjlAesGcm, DecryptDetectsTamperedAad) {
+    std::vector<std::uint8_t> key(32, 0x33);
+    std::vector<std::uint8_t> iv(12, 0x44);
+    std::vector<std::uint8_t> aad{0x01, 0x02, 0x03};
+    const auto pt = bytes("payload");
+    const auto ct = BrCryptoPjl::aes_gcm_encrypt(pt, key, iv, aad);
+    std::vector<std::uint8_t> bad_aad{0x01, 0x02, 0x04};
+    const auto rt = BrCryptoPjl::aes_gcm_decrypt(ct, key, iv, bad_aad);
+    EXPECT_TRUE(rt.empty());
+}
+
+TEST(BrCryptoPjlAesGcm, RejectsShortInputForDecrypt) {
+    std::vector<std::uint8_t> key(32, 0x55);
+    std::vector<std::uint8_t> iv(12, 0x66);
+    std::vector<std::uint8_t> short_in(8);  // < 16 bytes tag
+    const auto rt = BrCryptoPjl::aes_gcm_decrypt(short_in, key, iv, {});
+    EXPECT_TRUE(rt.empty());
+}
+
+TEST(BrCryptoPjlIntegration, EkekDeriveRoundtripEndToEnd) {
+    // Simula full path: password ekek1 + SHA-256 KDF + AES-256-GCM
+    // roundtrip. Não valida contra EDPK real (aguarda test vector
+    // capturado em Windows), mas confirma pipeline interno coerente.
+    const auto pw = BrCryptoPjl::ekek1_password();
+    std::vector<std::uint8_t> blob(128);
+    std::vector<std::uint8_t> item(96);
+    for (std::size_t i = 0; i < blob.size(); ++i) blob[i] = static_cast<std::uint8_t>(i);
+    for (std::size_t i = 0; i < item.size(); ++i) item[i] = static_cast<std::uint8_t>(i * 3);
+    const auto d = BrCryptoPjl::derive_keys(pw, blob, item);
+    ASSERT_EQ(d.key.size(), 32U);
+
+    const auto pt = bytes("EDPK Auth*Item TLV payload skeleton 1234567890");
+    const auto ct = BrCryptoPjl::aes_gcm_encrypt(pt, d.key, d.iv, d.aad);
+    ASSERT_FALSE(ct.empty());
+    const auto rt = BrCryptoPjl::aes_gcm_decrypt(ct, d.key, d.iv, d.aad);
+    EXPECT_EQ(rt, pt);
+}

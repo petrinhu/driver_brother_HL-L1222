@@ -1,0 +1,247 @@
+=== BRAdmin.UsbNative.dll (UsbNative.dll) ===
+
+============================================================
+=== Export: Connect
+============================================================
+Addr: 10008530  Body: 262 bytes
+
+undefined1 __cdecl Connect(undefined4 *param_1,undefined4 param_2,undefined4 param_3,uint *param_4)
+
+{
+  code *pcVar1;
+  undefined1 uVar2;
+  undefined4 *this;
+  int *piVar3;
+  uint *puVar4;
+  uint uVar5;
+  int extraout_ECX;
+  int extraout_ECX_00;
+  int iVar6;
+  int local_8;
+  
+                    /* 0x8530  2  Connect */
+  this = operator_new(0xc);
+  if (this == (undefined4 *)0x0) {
+    this = (undefined4 *)0x0;
+  }
+  else {
+    this[1] = 0xffffffff;
+    *this = 0xffffffff;
+    this[2] = 0xffffffff;
+  }
+  piVar3 = (int *)FUN_100045d0();
+  if (piVar3 == (int *)0x0) {
+                    /* WARNING: Subroutine does not return */
+    FUN_10003200(0x80004005);
+  }
+  pcVar1 = *(code **)(*piVar3 + 0xc);
+  guard_check_icall();
+  local_8 = (*pcVar1)();
+  local_8 = local_8 + 0x10;
+  if (param_4 == (uint *)0x0) {
+    uVar5 = 0;
+  }
+  else {
+    if (((uint)param_4 & 0xffff0000) == 0) {
+      FUN_10007ef0(&local_8,(uint)param_4 & 0xffff);
+      iVar6 = extraout_ECX;
+      goto LAB_100085cd;
+    }
+    puVar4 = param_4;
+    do {
+      uVar5 = *puVar4;
+      puVar4 = (uint *)((int)puVar4 + 2);
+    } while ((short)uVar5 != 0);
+    uVar5 = (int)puVar4 - ((int)param_4 + 2) >> 1;
+  }
+  FUN_10008090(&local_8,param_4,uVar5);
+  iVar6 = extraout_ECX_00;
+LAB_100085cd:
+  FUN_100073f0(&stack0xffffffe4,&local_8);
+  uVar2 = FUN_100074e0(this,param_2,param_3,iVar6);
+  param_1[1] = this[1];
+  *param_1 = *this;
+  param_1[2] = this[2];
+  LOCK();
+  piVar3 = (int *)(local_8 + -4);
+  iVar6 = *piVar3;
+  *piVar3 = *piVar3 + -1;
+  UNLOCK();
+  if (iVar6 == 1 || iVar6 + -1 < 0) {
+    pcVar1 = *(code **)(**(int **)(local_8 + -0x10) + 4);
+    guard_check_icall();
+    (*pcVar1)();
+  }
+  return uVar2;
+}
+
+
+============================================================
+=== Export: Close
+============================================================
+Addr: 100084b0  Body: 128 bytes
+
+void __cdecl Close(undefined4 *param_1)
+
+{
+  HANDLE hObject;
+  undefined4 *puVar1;
+  
+                    /* 0x84b0  1  Close */
+  puVar1 = operator_new(0xc);
+  if (puVar1 == (undefined4 *)0x0) {
+    puVar1 = (undefined4 *)0x0;
+  }
+  else {
+    puVar1[1] = 0xffffffff;
+    *puVar1 = 0xffffffff;
+    puVar1[2] = 0xffffffff;
+  }
+  puVar1[1] = param_1[1];
+  hObject = (HANDLE)*param_1;
+  *puVar1 = hObject;
+  puVar1[2] = param_1[2];
+  if (hObject != (HANDLE)0xffffffff) {
+    CloseHandle(hObject);
+    *puVar1 = 0xffffffff;
+  }
+  if ((HANDLE)puVar1[1] != (HANDLE)0xffffffff) {
+    CloseHandle((HANDLE)puVar1[1]);
+    puVar1[1] = 0xffffffff;
+  }
+  if ((HANDLE)puVar1[2] != (HANDLE)0xffffffff) {
+    CloseHandle((HANDLE)puVar1[2]);
+    puVar1[2] = 0xffffffff;
+  }
+  return;
+}
+
+
+============================================================
+=== Export: EnumerateDevices
+============================================================
+Addr: 10007370  Body: 37 bytes
+
+void __cdecl EnumerateDevices(int *param_1)
+
+{
+                    /* 0x7370  3  EnumerateDevices */
+  _setlocale(0,(char *)&PTR_1004bbd8);
+  operator_new(1);
+  FUN_100037c0(param_1);
+  return;
+}
+
+
+============================================================
+=== Export: Read
+============================================================
+Addr: 10008640  Body: 136 bytes
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+DWORD __cdecl Read(undefined4 *param_1,int param_2,int param_3,DWORD param_4)
+
+{
+  HANDLE hFile;
+  undefined4 *puVar1;
+  BOOL BVar2;
+  DWORD DVar3;
+  DWORD local_c;
+  uint local_8;
+  
+                    /* 0x8640  5  Read */
+  local_8 = DAT_1005e044 ^ (uint)&stack0xfffffffc;
+  puVar1 = operator_new(0xc);
+  if (puVar1 == (undefined4 *)0x0) {
+    puVar1 = (undefined4 *)0x0;
+  }
+  else {
+    puVar1[1] = 0xffffffff;
+    *puVar1 = 0xffffffff;
+    puVar1[2] = 0xffffffff;
+  }
+  local_c = 0;
+  hFile = (HANDLE)param_1[1];
+  puVar1[1] = hFile;
+  *puVar1 = *param_1;
+  puVar1[2] = param_1[2];
+  BVar2 = ReadFile(hFile,(LPVOID)(param_3 + param_2),param_4,&local_c,(LPOVERLAPPED)0x0);
+  DVar3 = 0xffffffff;
+  if (BVar2 != 0) {
+    DVar3 = local_c;
+  }
+  return DVar3;
+}
+
+
+============================================================
+=== Export: Write
+============================================================
+Addr: 100086d0  Body: 224 bytes
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+uint __cdecl Write(undefined4 *param_1,DWORD param_2,int param_3,uint param_4)
+
+{
+  undefined4 *puVar1;
+  BOOL BVar2;
+  DWORD nNumberOfBytesToWrite;
+  int iVar3;
+  uint uVar4;
+  DWORD local_c;
+  uint local_8;
+  
+                    /* 0x86d0  6  Write */
+  local_8 = DAT_1005e044 ^ (uint)&stack0xfffffffc;
+  local_c = param_2;
+  puVar1 = operator_new(0xc);
+  if (puVar1 == (undefined4 *)0x0) {
+    puVar1 = (undefined4 *)0x0;
+  }
+  else {
+    puVar1[1] = 0xffffffff;
+    *puVar1 = 0xffffffff;
+    puVar1[2] = 0xffffffff;
+  }
+  puVar1[1] = param_1[1];
+  *puVar1 = *param_1;
+  puVar1[2] = param_1[2];
+  if ((int)param_4 < 0) {
+    return 0xffffffff;
+  }
+  iVar3 = local_c + param_3;
+  uVar4 = 0;
+  if (param_4 != 0) {
+    do {
+      local_c = 0;
+      nNumberOfBytesToWrite = param_4 - uVar4;
+      if (0x2000 < (int)nNumberOfBytesToWrite) {
+        nNumberOfBytesToWrite = 0x2000;
+      }
+      BVar2 = WriteFile((HANDLE)*puVar1,(LPCVOID)(iVar3 + uVar4),nNumberOfBytesToWrite,&local_c,
+                        (LPOVERLAPPED)0x0);
+      if (BVar2 == 0) {
+        return 0xffffffff;
+      }
+      uVar4 = uVar4 + local_c;
+    } while (uVar4 < param_4);
+  }
+  return uVar4;
+}
+
+
+============================================================
+=== Export: FreeBuffers
+============================================================
+Addr: 100073a0  Body: 5 bytes
+
+void __cdecl FreeBuffers(void *param_1)
+
+{
+                    /* 0x73a0  4  FreeBuffers */
+  FID_conflict__free(param_1);
+  return;
+}
+

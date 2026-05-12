@@ -2,12 +2,31 @@
 
 #include <openssl/evp.h>
 #include <openssl/md5.h>
+#include <openssl/sha.h>
 
+#include <array>
 #include <cstring>
-#include <stdexcept>
 
 namespace brhll1222 {
 namespace crypto {
+
+namespace {
+
+// Password ekek1 hardcoded extraída de Brother CryptoUtil.dll @
+// DAT_100a8150 (64 bytes). Documentado em
+// docs/research/cryptopjl_protocol.md.
+constexpr std::array<std::uint8_t, 64> kEkek1Password = {
+    0x1e, 0x37, 0x39, 0x9f, 0x2e, 0xca, 0x65, 0x8b,
+    0xe0, 0xc2, 0x24, 0x40, 0x03, 0x93, 0xd6, 0x21,
+    0x75, 0xd3, 0xff, 0x30, 0xff, 0xbe, 0xc8, 0x79,
+    0x8d, 0x58, 0x21, 0x58, 0x7d, 0x04, 0x8e, 0x01,
+    0xb7, 0x51, 0x31, 0x31, 0x77, 0x5f, 0x4d, 0x4c,
+    0x0c, 0x24, 0x74, 0xf7, 0x66, 0x34, 0x4b, 0x8e,
+    0xc7, 0x47, 0x33, 0x8d, 0xce, 0x67, 0x3b, 0x5e,
+    0xec, 0xff, 0xdb, 0xa5, 0x0c, 0xa4, 0x6a, 0x23,
+};
+
+}  // namespace
 
 BrCryptoPjl::BrCryptoPjl() = default;
 BrCryptoPjl::~BrCryptoPjl() = default;
@@ -130,6 +149,174 @@ bool BrCryptoPjl::check_integrity(const EdpkContainer& c) {
     // hash). Skeleton retorna false enquanto spec exata não estiver
     // decifrada.
     return false;
+}
+
+std::vector<std::uint8_t> BrCryptoPjl::sha256(
+    const std::vector<std::uint8_t>& data) {
+    std::vector<std::uint8_t> digest(32);
+    const EVP_MD* md = EVP_sha256();
+    EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+    if (ctx == nullptr) {
+        return {};
+    }
+    unsigned int len = 0;
+    if (EVP_DigestInit_ex(ctx, md, nullptr) != 1
+        || EVP_DigestUpdate(ctx, data.data(), data.size()) != 1
+        || EVP_DigestFinal_ex(ctx, digest.data(), &len) != 1) {
+        EVP_MD_CTX_free(ctx);
+        return {};
+    }
+    EVP_MD_CTX_free(ctx);
+    digest.resize(len);
+    return digest;
+}
+
+std::vector<std::uint8_t> BrCryptoPjl::ekek1_password() {
+    return {kEkek1Password.begin(), kEkek1Password.end()};
+}
+
+BrCryptoPjl::DerivedKeys BrCryptoPjl::derive_keys(
+    const std::vector<std::uint8_t>& password,
+    const std::vector<std::uint8_t>& blob_128,
+    const std::vector<std::uint8_t>& item_96) {
+    DerivedKeys d;
+    if (blob_128.size() != 128 || item_96.size() != 96) {
+        return d;  // tudo vazio (sinal de erro)
+    }
+    // 3 SHA-256 sequenciais para key/IV/AAD.
+    std::vector<std::uint8_t> tmp;
+    const EVP_MD* md = EVP_sha256();
+    for (int i = 0; i < 3; ++i) {
+        EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+        if (ctx == nullptr) {
+            return {};
+        }
+        std::vector<std::uint8_t> out(32);
+        unsigned int len = 0;
+        if (EVP_DigestInit_ex(ctx, md, nullptr) != 1
+            || EVP_DigestUpdate(ctx, password.data(), password.size()) != 1
+            || EVP_DigestUpdate(ctx, blob_128.data(), 128) != 1
+            || EVP_DigestUpdate(ctx, item_96.data() + (i * 32), 32) != 1
+            || EVP_DigestFinal_ex(ctx, out.data(), &len) != 1) {
+            EVP_MD_CTX_free(ctx);
+            return {};
+        }
+        EVP_MD_CTX_free(ctx);
+        if (i == 0) {
+            d.key = std::move(out);
+        } else if (i == 1) {
+            // GCM IV padrão 12 bytes — Brother usa primeiros 12 do hash 32.
+            d.iv.assign(out.begin(), out.begin() + 12);
+        } else {
+            d.aad = std::move(out);
+        }
+    }
+    return d;
+}
+
+namespace {
+
+std::vector<std::uint8_t> aes_gcm_op(
+    const std::vector<std::uint8_t>& input,
+    const std::vector<std::uint8_t>& key32,
+    const std::vector<std::uint8_t>& iv12,
+    const std::vector<std::uint8_t>& aad,
+    int do_encrypt) {
+    if (key32.size() != 32 || iv12.size() != 12) {
+        return {};
+    }
+    constexpr int kTagSize = 16;
+    EVP_CIPHER_CTX* ctx = EVP_CIPHER_CTX_new();
+    if (ctx == nullptr) {
+        return {};
+    }
+    if (EVP_CipherInit_ex(ctx, EVP_aes_256_gcm(), nullptr,
+                          nullptr, nullptr, do_encrypt) != 1
+        || EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_AEAD_SET_IVLEN,
+                               static_cast<int>(iv12.size()), nullptr) != 1
+        || EVP_CipherInit_ex(ctx, nullptr, nullptr,
+                             key32.data(), iv12.data(), do_encrypt) != 1) {
+        EVP_CIPHER_CTX_free(ctx);
+        return {};
+    }
+    int dummy = 0;
+    if (!aad.empty()
+        && EVP_CipherUpdate(ctx, nullptr, &dummy,
+                            aad.data(), static_cast<int>(aad.size())) != 1) {
+        EVP_CIPHER_CTX_free(ctx);
+        return {};
+    }
+    std::vector<std::uint8_t> ct_payload;
+    int actual = 0;
+    if (do_encrypt == 1) {
+        const int in_size = static_cast<int>(input.size());
+        ct_payload.resize(static_cast<std::size_t>(in_size));
+        if (EVP_CipherUpdate(ctx, ct_payload.data(), &actual,
+                             input.data(), in_size) != 1) {
+            EVP_CIPHER_CTX_free(ctx);
+            return {};
+        }
+        int final_len = 0;
+        std::array<std::uint8_t, 16> final_block{};
+        if (EVP_CipherFinal_ex(ctx, final_block.data(), &final_len) != 1) {
+            EVP_CIPHER_CTX_free(ctx);
+            return {};
+        }
+        ct_payload.resize(static_cast<std::size_t>(actual + final_len));
+        std::array<std::uint8_t, kTagSize> tag{};
+        if (EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_AEAD_GET_TAG, kTagSize,
+                                tag.data()) != 1) {
+            EVP_CIPHER_CTX_free(ctx);
+            return {};
+        }
+        EVP_CIPHER_CTX_free(ctx);
+        ct_payload.insert(ct_payload.end(), tag.begin(), tag.end());
+        return ct_payload;
+    }
+    // decrypt path: input = ciphertext || tag (16 bytes)
+    if (input.size() < kTagSize) {
+        EVP_CIPHER_CTX_free(ctx);
+        return {};
+    }
+    const std::size_t ct_size = input.size() - kTagSize;
+    std::vector<std::uint8_t> pt(ct_size);
+    if (EVP_CipherUpdate(ctx, pt.data(), &actual,
+                         input.data(), static_cast<int>(ct_size)) != 1) {
+        EVP_CIPHER_CTX_free(ctx);
+        return {};
+    }
+    if (EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_AEAD_SET_TAG, kTagSize,
+                            const_cast<std::uint8_t*>(input.data() + ct_size)) != 1) {
+        EVP_CIPHER_CTX_free(ctx);
+        return {};
+    }
+    int final_len = 0;
+    std::array<std::uint8_t, 16> final_block{};
+    if (EVP_CipherFinal_ex(ctx, final_block.data(), &final_len) != 1) {
+        EVP_CIPHER_CTX_free(ctx);
+        return {};  // auth tag mismatch — input corrompido ou key errada
+    }
+    EVP_CIPHER_CTX_free(ctx);
+    pt.resize(static_cast<std::size_t>(actual + final_len));
+    return pt;
+}
+
+}  // namespace
+
+std::vector<std::uint8_t> BrCryptoPjl::aes_gcm_encrypt(
+    const std::vector<std::uint8_t>& plaintext,
+    const std::vector<std::uint8_t>& key32,
+    const std::vector<std::uint8_t>& iv12,
+    const std::vector<std::uint8_t>& aad) {
+    return aes_gcm_op(plaintext, key32, iv12, aad, 1);
+}
+
+std::vector<std::uint8_t> BrCryptoPjl::aes_gcm_decrypt(
+    const std::vector<std::uint8_t>& ciphertext_with_tag,
+    const std::vector<std::uint8_t>& key32,
+    const std::vector<std::uint8_t>& iv12,
+    const std::vector<std::uint8_t>& aad) {
+    return aes_gcm_op(ciphertext_with_tag, key32, iv12, aad, 0);
 }
 
 }  // namespace crypto
