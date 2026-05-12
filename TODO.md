@@ -461,9 +461,9 @@
 | | | | | | | | |
 | 22.1 | História | Como ops, quero ler/escrever EDPK para backup/restore criptografado de settings (sem firmware OTA — risco brick). | Baixa | E22 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
-| 22.1.1 | Tarefa | Ghidra estática de `CryptoUtil.dll::decryptopjl_ekek1` + `cryptopjl_challenge_ekek3` para extrair KDF, IV layout, padding scheme. Documentar bytes em `docs/research/edpk_format.md` §"Spec byte-exata". | Baixa | 22.0 | Difícil | ⏳ Pendente | — |
+| 22.1.1 | Tarefa | Ghidra estática de `CryptoUtil.dll::decryptopjl_ekek1` + `cryptopjl_challenge_ekek3` para extrair KDF, IV layout, padding scheme. Documentar bytes em `docs/research/edpk_format.md` §"Spec byte-exata". | Baixa | 22.0 | Difícil | ✅ Concluído (Ghidra 12.0.4 user-local + pyghidra) | ✓ |
 | | | | | | | | |
-| 22.1.2 | Tarefa | Implementar `BrCryptoPjl::decrypt_edpk_ekek1` + `reencrypt_edpk_ekek3` completos. TDD com test vectors gerados via Windows VM rodando BRAdmin Pro 4. | Baixa | 22.1.1 | Difícil | ⏳ Pendente | — |
+| 22.1.2 | Tarefa | Implementar `BrCryptoPjl::decrypt_edpk_ekek1` + `reencrypt_edpk_ekek3` completos. TDD com test vectors gerados via Windows VM rodando BRAdmin Pro 4. | Baixa | 22.1.1 | Difícil | 🟡 Parcial (KDF/AES-GCM impl; falta parse wire EDPK + test vector) | — |
 | | | | | | | | |
 | 22.1.3 | Tarefa | CLI `brhll1222-edpk` C++20: subcomandos `decrypt`, `encrypt`, `inspect`, `verify`. Flags `--password`, `--model`. | Baixa | 22.1.2 | Média | ⏳ Pendente | — |
 | | | | | | | | |
