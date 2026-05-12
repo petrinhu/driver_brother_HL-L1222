@@ -218,7 +218,7 @@
 | | | | | | | | |
 | 13.2.3 | Tarefa | Benchmark Mode9 vs RLE byte-pair em fixtures variadas (sólido, gradiente, texto, ruído). Esperado: redução 15-30% típica. | Alta | 13.2.2 | Fácil | ❌ Cancelado | — |
 | | | | | | | | |
-| 13.2.4 | Tarefa | Factory: encoder selecionável via flag `BRHLL1222_ENCODER=rle\|mode9` (env) ou opção PPD `*BrCompression: RLE\|Mode9`. Default Mode9 quando estável. | Média | 13.2.2 | Média | ⏳ Pendente | — |
+| 13.2.4 | Tarefa | Factory: encoder selecionável via flag `BRHLL1222_ENCODER=rle\|mode9` (env) ou opção PPD `*BrCompression: RLE\|Mode9`. Default Mode9 quando estável. | Média | 13.2.2 | Média | ❌ Cancelado (E13 cadeia) | — |
 | | | | | | | | |
 | **E20** | **ÉPICO** | **Validação Mode9 sem hardware — encoder + decoder + roundtrip** | Alta | E13 | Média | ❌ Cancelado | — |
 | | | | | | | | |
