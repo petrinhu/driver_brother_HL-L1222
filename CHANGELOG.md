@@ -5,7 +5,54 @@ Versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
-(nada acumulado desde v1.1.0)
+(nada acumulado desde v1.2.0)
+
+---
+
+## [1.2.0] - 2026-05-12
+
+### Release notes
+Release stable adicionando: HTTP-USB Bridge REST gateway (`brhll1222-bridge` + systemd unit), codec EDPK skeleton (`BrCryptoPjl` com SHA-256 KDF + AES-256-GCM real via OpenSSL libcrypto), CLI `brhll1222-edpk` (inspect/verify), GUI Diagnóstico expandido (FunctionCapability/MaintenanceInfo/ModelInfo/DateTime), PPD MediaWeight (4 buckets g/m²) + 6 MediaType extras, query catalog expansion (7 novos subcomandos `brhll1222-admin`), GUI-LEDS GreenBlink fallback durante print. Reverse engineering via Ghidra de 5 DLLs Brother (CryptoUtil, Crypto, BRAdmin.UsbNative, BrMuSNMP, brlm04a) com docs em `docs/research/`. Backlog reduzido a 1 item ⏳ (VAL.4-EXT papel não-A4). Total 142 tests passing.
+
+### Added
+- **HTTP-USB Bridge** (`src/infra/http/HttpToUsbBridge.{hpp,cpp}` + `src/cli/bridge_main.cpp`): REST gateway raw socket POSIX (zero deps externas) com endpoints `GET /health`, `GET /status`, `POST /print`. Binary `brhll1222-bridge` + systemd unit `brhll1222-bridge.service` (opt-in, hardening completo). Validado E2E em hardware: HTTP -> bridge -> lp -> CUPS -> rastertobrother -> USB -> folha física.
+- **`BrCryptoPjl` codec EDPK** (`src/infra/crypto/`): KDF SHA-256 (3 derivações) + AES-256-GCM real via OpenSSL libcrypto. Password ekek1 hardcoded (64 bytes extraídos de `DAT_100a8150` em CryptoUtil.dll). Wire format CRYPTOPJL parser/builder (`@PJL ENTER LANGUAGE=CRYPTOPJL` + chunks hex). Decrypt/encrypt completos como skeleton aguardando test vector real (E22 deferred enterprise).
+- CLI `brhll1222-edpk` (`src/cli/edpk_main.cpp`): subcomandos `inspect` (JSON dump), `verify` (validate wire), `decrypt`/`encrypt` (skeleton).
+- 7 novos subcomandos em `brhll1222-admin`: `capability`, `maintenance`, `modelinfo`, `datetime`, `supplies`, `alerts`, `all`.
+- **GUI E23.3 expandido** (`StatusTab`): seções Capacidades (FunctionCapability), Manutenção detalhada (MaintenanceInfo), Metadata (ModelInfo+DateTime).
+- **GUI-LEDS.1+.3** (`StatusTab`): logging via qDebug + GreenBlink preservado durante falhas transient (até 3 falhas) durante PRINTING.
+- **Sparkline** custom QPainter em `PressureTab` (E10.2.2): mini-gráficos auto-scale para `bytes_in_flight` + `backpressure_retries`, deque 120 pontos.
+- **PPD MediaWeight** (`cupswrapper/brhll1222.ppd`): 4 buckets g/m² (G65_75, G75_90, G90_105, G105_163) + 6 MediaType extras (THIN, THICK, THICKER, BOND, ENVELOPE, LABEL). `JobConfig::media_weight` campo novo. `rastertobrother` mapeia bucket para peso médio + auto `paper_feed_speed=HALF` para papel pesado.
+- `IPrinterStatus`: 4 métodos novos com default `{}` (`function_capability`, `maintenance_info`, `model_info`, `device_datetime`).
+- `BrotherPrinterStatus`: 5 métodos novos implementados + parsing soft-fail.
+- 4 structs novas em `PrinterStatus.hpp`: `FunctionCapability`, `MaintenanceInfo`, `ModelInfo`, `DeviceDateTime`.
+- 24+ tests novos (BrCryptoPjl wire/AES-GCM/KDF, HTTP bridge, query expansion).
+
+### CLEANUP
+- **CLEANUP.1**: `/etc/sudoers.d/printer-test` substituído por `scripts/udev/99-brother-l1222.rules` (MODE 0660 GROUP lp + TAG uaccess) + petrus em group lp.
+- **CLEANUP.2**: `scripts/modprobe.d/blacklist-usblp.conf` versionado (libusb-only architecture).
+
+### Documentation
+- `docs/research/cryptopjl_protocol.md`: protocolo CRYPTOPJL completo (wire format + algoritmo AES-256-GCM + KDF SHA-256 + magic constants ekek1, ekek3).
+- `docs/research/edpk_format.md`: spec EDPK textual.
+- `docs/research/win_driver_analysis.md`: inventário completo Brother iPrint&Scan + RE policy.
+- `docs/research/snmp_brother.md`: Brother SNMP stack + Phoenix REST framework.
+- `docs/research/usb_transport_brother.md`: mapping Brother Win USB para libusb Linux.
+- `docs/research/ghidra/`: outputs Ghidra de CryptoUtil, Crypto, BRAdmin.UsbNative, BrMuSNMP, brlm04a (todas native PE32 i386). ADKCore .NET CIL não decompilável via Ghidra (notes documentadas).
+- README.md badge bump v1.1.0 para v1.2.0; nova seção troubleshooting BUG-BRAVE.6 (workaround upstream Chromium).
+
+### CI / packaging
+- `packaging/brhll1222.spec`: RPM Fedora completo com BuildRequires, Requires, scriptlets systemd/udev/modprobe, %files manifest com binários + units + PPD.
+
+### Fixed
+- BUG-BRAVE workaround documentado (Firefox alternativa, PDF para Okular, lp direto). Bug confirmado upstream Brave-stack (não Chromium genérico) por reprodução com driver Brother oficial.
+
+### Removed
+- 24 itens cancelados no TODO (E13/E19/E20/E22 cadeias + BUG-BRAVE.1-.4 obsoletas + 16.1.2/18.1.2 sem ROI).
+
+---
+
+## [1.1.0] - 2026-05-12
 
 ---
 

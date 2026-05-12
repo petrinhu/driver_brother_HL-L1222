@@ -1,6 +1,6 @@
 # Driver Brother HL-L1222 (Native C++20)
 
-![Version](https://img.shields.io/badge/version-v1.1.0-blue)
+![Version](https://img.shields.io/badge/version-v1.2.0-blue)
 ![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-red)
 [![CI](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml/badge.svg?branch=main)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions)
 ![C++ Standard](https://img.shields.io/badge/c++-20-brightgreen)
