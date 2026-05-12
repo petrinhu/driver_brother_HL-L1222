@@ -449,7 +449,7 @@
 | | | | | | | | |
 | 21.1 | História | Como dev/ops, quero expor `brhll1222` como API REST para imprimir via curl/POST de qualquer host. | Média | E21 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-✅ Concluído (skeleton + 9 tests) | ✓ || 21.1.1 | Tarefa | Criar `src/infra/http/HttpToUsbBridge.{hpp,cpp}` servidor HTTP minimalista (sem deps externas, raw socket TCP + parser stdlib). Endpoints: `POST /print` (raw bytes ou PDF→pdftoraster→rastertobrother), `GET /status` (JSON), `GET /supplies`, `GET /maintenance`. Suporte multipart/form-data + application/pdf. | Média | 21.1 | Difícil | ⏳ Pendente | — |
+| 21.1.1 | Tarefa | Criar `src/infra/http/HttpToUsbBridge.{hpp,cpp}` servidor HTTP minimalista (sem deps externas, raw socket TCP + parser stdlib). Endpoints: `POST /print` (raw bytes ou PDF→pdftoraster→rastertobrother), `GET /status` (JSON), `GET /supplies`, `GET /maintenance`. Suporte multipart/form-data + application/pdf. **CONCLUÍDO 2026-05-12 (skeleton)**: C++20 raw socket POSIX, endpoints `GET /health`, `GET /status` (handler injetável), `POST /print` (handler injetável + body bytes). 9 unit tests passando. Multipart/JSON parsing real fica para 21.1.2. | Média | 21.1 | Difícil | ✅ Concluído (skeleton) | ✓ |
 | | | | | | | | |
 | 21.1.2 | Tarefa | Tests integration: subir bridge em port random + curl POST PDF + esperar 200 + spawn rastertobrother stub para validar pipeline. | Média | 21.1.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
