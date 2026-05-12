@@ -222,19 +222,156 @@ AuthItem            (base abstract)
 
 **KERNEL32 imports**: apenas boilerplate MSVCRT (locale, file I/O, heap, exception handling). **Não usa BCrypt/CryptoAPI Win32 nativo**. Logo a cripto **não é AES via API Microsoft** — está totalmente em `CryptoUtil.dll` (provável OpenSSL static link conforme OSS license doc).
 
-### Próximo bloqueio: CryptoUtil.dll
+### CryptoUtil.dll capturada (2026-05-12 segundo turno)
 
-Sem `CryptoUtil.dll` não é possível invocar `Crypto.dll` (load falha em LoadLibrary do dependent). Para destravar análise completa, usuário precisa copiar **também**:
+Usuário forneceu instalação Brother completa em `exemplos/win/Brother/` cobrindo 18 subpastas (AppLogLib, BrBOCSwitch, BrLauncher, brmfl14h, iPrint&Scan, package, SoftwareUpdateNotification, etc). Arquivo `CryptoUtil.dll` localizado em:
 
 ```
-C:\Program Files (x86)\Brother\BRAdmin Professional 4\CryptoUtil.dll
+exemplos/win/Brother/iPrint&Scan/CryptoUtil.dll
+exemplos/win/Brother/iPrint&Scan/IPSMONITOR/CryptoUtil.dll
 ```
 
-Para o mesmo dir do projeto. Análise estática dessa segunda DLL revelará:
-- Algoritmo simétrico real (AES? RC4? proprietário?)
-- Modo de operação (CBC/GCM/ECB)
-- Derivação de chave (PBKDF2? HKDF? hardcoded?)
-- Como `ekek3` é misturado no IV/key.
+(2 cópias idênticas, presumivelmente para iPrint&Scan main + monitor service.)
+
+| Campo | Valor |
+|:---|:---|
+| Arquitetura | PE32 i386 |
+| Tamanho | 720384 bytes |
+| SHA256 | `cf8683ba6bb9d4d62a966a2454218c0ad0df737a5a4869850bac9a67b6512bc9` |
+
+**6 exports**:
+
+| # | Nome | RVA | Função |
+|:---:|:---|---:|:---|
+| 1 | `cryptopjl` | 0x1510 | Encrypt PJL container |
+| 2 | `cryptopjl_challenge` | 0x16C0 | Gera challenge (variant genérica) |
+| 3 | `cryptopjl_challenge_ekek3` | 0x19A0 | Gera challenge com magic `"ekek3"` |
+| 4 | `decryptopjl` | 0x1610 | Decrypt PJL container |
+| 5 | `decryptopjl_ekek1` | 0x18F0 | Decrypt com magic `"ekek1"` |
+| 6 | `hash_md5` | 0x14F0 | MD5 hash wrapper |
+
+**Algoritmo confirmado: OpenSSL 1.0.2s (28 May 2019) static link**. Strings explícitas:
+
+- `EVP part of OpenSSL 1.0.2s  28 May 2019`
+- `AES part of OpenSSL 1.0.2s  28 May 2019`
+- `SHA-256 part of OpenSSL 1.0.2s  28 May 2019`
+- `MD5 part of OpenSSL 1.0.2s  28 May 2019`
+- `RAND part of OpenSSL 1.0.2s  28 May 2019`
+- `RSA-MD5`, `md5WithRSAEncryption` (RSA signature com MD5 hash)
+- `PBE-MD5-DES`, `pbeWithMD5AndDES-CBC` (Password-Based Encryption legacy)
+- DES-ECB, DES-CBC, IDEA-CBC, IDEA-ECB, RC2-CBC, RC2-ECB (todos cipher names, podem ser usados ou não)
+
+**KERNEL32 imports**: apenas boilerplate (CreateFile/CloseHandle/etc + MSVCRT internals). **Sem BCrypt nem Win32 CryptoAPI** — toda cripto vem do OpenSSL embarcado.
+
+### Magic constants Brother
+
+`"ekek1"` e `"ekek3"` aparecem como sufixos em duas variants:
+
+- `cryptopjl_challenge_ekek3` (encrypt path, re-encrypt)
+- `decryptopjl_ekek1` (decrypt path inicial)
+
+Provável protocolo:
+
+1. Cliente recebe PJL container Brother (EDPK) lacrado com `ekek1`.
+2. Cliente chama `decryptopjl_ekek1(blob)` para abrir.
+3. Modifica items internos (`CryptoFileUtil::AuthBrModelCode`, `AuthPjlHash`, etc).
+4. Cliente chama `cryptopjl_challenge_ekek3(...)` para re-encriptar com novo challenge (re-lacrar para outro device).
+5. `hash_md5` provavelmente compõe assinatura final (`AuthPjlHash`).
+
+Os magic strings `"ekek1"`/`"ekek3"` são provavelmente salts para derivação de chave AES — `KDF(magic || device_password || timestamp) -> AES_key` ou similar. Decompile estático de `decryptopjl_ekek1` revelaria a sequência exata.
+
+### Próximos passos viáveis
+
+Com Crypto.dll + CryptoUtil.dll em mãos, **análise estática completa via Ghidra** é viável e desbloqueia E19:
+
+1. Decompile de `cryptopjl_challenge_ekek3` para extrair derivação de chave.
+2. Decompile de `decryptopjl_ekek1` para identificar modo AES + IV layout.
+3. Validar protocolo escrevendo decoder C++20 usando `libcrypto` (OpenSSL 1.x ou 3.x compatível) + comparar byte-a-byte contra container EDPK conhecido.
+4. Implementar `crypto_pjl_open(blob, password) -> items[]` em `src/infra/crypto/` (header-only com libcrypto link).
+
+Riscos:
+- OpenSSL 1.0.2s é EOL (suporte expirou 2019). Versões modernas mudaram API; código nosso usa interface compatível ou wrapper.
+- "Brick risk" para firmware OTA permanece — só testar com modelo sacrificável.
+- EDPK decrypt para backup/restore é low-risk e seria primeiro target.
+
+### Bônus: BouncyCastle no path
+
+`exemplos/win/Brother/iPrint&Scan/BouncyCastle.Cryptography.dll` (BouncyCastle 2.5.0 — license file confirma) aparece na pasta iPrint&Scan. Não é dependência da `Crypto.dll` (que usa apenas OpenSSL embarcado em CryptoUtil), mas indica que Brother usa BouncyCastle em outras partes do iPrint&Scan (provável crypto cliente-side para .NET parts: SSL pinning, X.509 parsing, JWT, etc).
+
+## Inventário completo de DLLs/EXEs Brother úteis (pasta `exemplos/win/Brother/`)
+
+Instalação completa do Brother iPrint&Scan + drivers + utilitários encontrada em 21 subpastas top-level. Total ~700 MB. Arquivos úteis para o projeto:
+
+### Configs e identificação do modelo
+
+| Arquivo | Conteúdo útil |
+|:---|:---|
+| `BrLauncher/HL-L1222.ini` | URLs CDN Brother por seção: IPS, TOOL, MORE, SUPPORT, SUPPLY, SUPPLY. Código modelo CDN = `m00687`. Status Monitor command-line = `BrStMonW.exe HL-L1222 /BRINFOSHOW` |
+| `brmfl14h/Brmfinfo.ini` | Driver legacy HL-1200 series com `USBPID=USB\Vid_04f9&Pid_0074` (modelo predecessor genérico, não L1222) |
+| `BrLauncher/HL-1200 series.ini` | Análogo do HL-L1222 para HL-1200 series legacy |
+| `iPrint&Scan/BRLMW03A.INI` | Brother Layer Manager Wrapper 03A config (Log/Wraper/Debug stubs) |
+| `iPrint&Scan/IPSMONITOR/iPSMonitor.deps.json` | Dependency manifest .NET 6 do iPSMonitor (lista todas DLLs e versões) |
+| `iPrint&Scan/IPSMONITOR/iPSMonitor.runtimeconfig.json` | .NET runtime config |
+| `iPrint&Scan/TOOLS/OfflineChecker/BrotherOfflineChk_rc.ini` | Config offline checker (verifica conectividade USB+rede) |
+
+### DLLs Brother CRÍTICAS (em `iPrint&Scan/`)
+
+| DLL | Função | Relevância |
+|:---|:---|:---:|
+| `Crypto.dll` (373 KB native) | Wrapper EDPK (ver §Crypto.dll REAL acima) | ⭐⭐⭐ E19 |
+| `CryptoUtil.dll` (720 KB native) | OpenSSL 1.0.2s static + AES/MD5/RSA (ver §CryptoUtil.dll acima) | ⭐⭐⭐ E19 |
+| **`BRAdmin.UsbNative.dll`** (i386 native) | Wrapper USB nativo Win32, 6 exports: `Connect`, `Close`, `EnumerateDevices`, `Read`, `Write`, `FreeBuffers`. Pode revelar protocolo USB Brother de baixo nível | ⭐⭐⭐ |
+| **`BRAdmin.UsbWrapper.dll`** (.NET) | C# wrapper sobre BRAdmin.UsbNative.dll | ⭐⭐ |
+| `BRAppDevKitPrint.dll` (.NET) | Types `Brooklyn.AppDevKit.Print.*`: `ADKCorePrintService`, `ADKPrintDriver`, `ADKPrintJobSettings`, `ADKXpsDocumentWriter`, `DriverPrintJobParameters`, `PrinterIpResolver`, `CustomXPSPrintCapabilities` | ⭐⭐ |
+| `BRAppDevKitDataControl.dll` (.NET) | Data control primitives | ⭐ |
+| `BRAppDevKitDiscovery.dll` (.NET) | Device discovery (VID/PID/mDNS) | ⭐⭐ E15/E18 |
+| `BRAppDevKitQuery2.dll` (.NET) | DINQUIRE wrappers | ⭐⭐ E14 |
+| `BRAppDevKitCommon.dll` (.NET) | Common types | ⭐ |
+| `BRAppDevKitCopy.WinDesktop.dll` (.NET) | Copy operations (irrelevante HL-L1222 mono-only) | — |
+| `BRAppDevKitScan.dll` (.NET) | Scan (irrelevante HL-L1222 sem scanner) | — |
+| `BRAppDevKitFaxTx.dll` (.NET) | Fax (irrelevante) | — |
+| `ADKCore.dll` (.NET) | `BrMode1030Compression` Mode 9 encoder | ⭐⭐⭐ E13 (já analisado) |
+| `ADKCore.WinDesktop.Win32.dll` (.NET) | Win32 desktop wrappers | ⭐ |
+| `brlm03a.dll` (.NET) | Brother Layer Manager 03A | ⭐ |
+| `brlm04a.dll` (.NET) | Brother Layer Manager 04A | ⭐ |
+| `BRLMW03A.DLL` (native) | LM Wrapper 03A native | ⭐ |
+| `brml04DllWrapper.dll` / `brml04Wrapper.dll` (.NET) | LM 04A wrappers | ⭐ |
+| `BrMuSNMP.dll` (.NET) | SNMP MIB stack (já tem excerpt Ghidra) | ⭐⭐ |
+| `BrotherUpdateCheck.dll` / `BrotherUpdateCheck.PCL.dll` (.NET) | Update service URLs (já analisado) | ⭐⭐ |
+| `BRAdmin.Common.dll` / `BRAdmin.PF.dll` (.NET) | BRAdmin Pro 4 logic (referenciam Crypto.dll P/Invoke) | ⭐⭐⭐ |
+
+### EXEs standalone úteis (debugging/inspection)
+
+| EXE | Função | Relevância |
+|:---|:---|:---:|
+| `iPrint&Scan/TOOLS/OfflineChecker/BrotherOfflineChk.exe` | Offline checker GUI | ⭐⭐ |
+| `iPrint&Scan/TOOLS/OfflineChecker/BrotherUSBTool.exe` | **USB tool standalone** — rodar em VM Windows + capturar com `usbmon` pode revelar comandos USB nunca vistos | ⭐⭐⭐ |
+| `iPrint&Scan/TOOLS/OfflineChecker/BrotherNetTool.exe` | Network tool | ⭐⭐ |
+| `iPrint&Scan/UsbAppControl/USBAppControl.exe` | USB app control | ⭐⭐ |
+| `iPrint&Scan/Updater/iPSUpdater.exe` | Auto-updater iPrint&Scan | ⭐ |
+| `DriverInfoTool/DriverInfoTool.exe` | Driver info introspection | ⭐⭐ |
+| `SoftwareUpdateNotification/*.exe` | Service de notificação updates (4 exes) | ⭐ |
+| `HttpToUsbBridge/HttpToUsbBridge.exe` | **HTTP→USB bridge** — útil para expor impressora USB via HTTP/REST | ⭐⭐⭐ |
+| `Uninst/BrUninstTool.exe` | Uninstaller (irrelevante) | — |
+| `BrBOCSwitch/BrBOCSwitch.exe` | BOC Switch (irrelevante L1222) | — |
+
+### Recursos adicionais
+
+- `iPrint&Scan/Converter/lib/CSDK/ssdoc-schema3.xsd` — XML Schema Document Brother (provável formato de configuração interna).
+- `iPrint&Scan/Resources/License/` — 8+ licenses de OSS embarcada (BouncyCastle, System.Security.Cryptography.*, etc).
+- `iPrint&Scan/Updater/<locale>/iPSUpdater.resources.dll` — localizações em 25+ idiomas.
+- `SoftwareUpdateNotification/` — 23 MB de subpasta com DLLs reutilizadas + service binaries.
+
+### Achados de alto valor para próximas sprints
+
+1. **`BRAdmin.UsbNative.dll`** decompilação revelaria USB protocol Brother completo (`Connect`, `EnumerateDevices`, `Read`, `Write` interface). Permite confirmar se nosso `BackchannelReader` é byte-equivalente.
+2. **`BRAppDevKitDiscovery.dll`** mapeia VID/PID + mDNS discovery — útil para E15 (Discovery USB tipada).
+3. **`BRAppDevKitQuery2.dll`** lista DINQUIRE commands aceitos pelo firmware — útil para E14 (telemetria firmware completa).
+4. **`BrotherUSBTool.exe`** standalone rodável em VM Windows + `usbmon` Linux pode revelar comandos USB ainda não documentados pelo projeto.
+5. **`HttpToUsbBridge.exe`** dá ideia de feature alternativa para o projeto: expor `brhll1222d` como serviço HTTP/REST (E9.x?).
+6. **`BrotherUpdateCheck.dll`** já analisada (URLs CDN Brother extraídas) — explica fluxo update.
+7. Schema `ssdoc-schema3.xsd` documenta formato de configuração XML que pode ser convertido para JSON estruturado equivalente ao nosso `JobConfig`.
+
 
 ## E13.1.2 fixtures — agora resolvido SEM VM Windows
 
