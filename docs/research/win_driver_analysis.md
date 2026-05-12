@@ -2,6 +2,29 @@
 
 Análise de 2026-05-12, pós-release v1.1.0. Driver Windows oficial baixado pelo usuário em `exemplos/win/`. Análise **estática apenas** (Linux, sem rodar binários Windows), via `binwalk`, `7z`, `strings`, `dnfile` (Python parser .NET).
 
+## Policy de Reverse Engineering
+
+> **Os binários Brother em `exemplos/win/` são exclusivamente material de RE.** São propriedade da Brother Industries (licença proprietária) e **NUNCA** devem ser:
+>
+> - Distribuídos junto com este projeto (gitignored em `.gitignore` linha 41).
+> - Linkados, carregados ou chamados em runtime pelo nosso código.
+> - Empacotados em release artifacts, deb/rpm, snap, container images.
+> - Copiados para `src/`, `tests/`, `scripts/`, `cupswrapper/`, ou qualquer diretório versionado.
+>
+> Quando o conhecimento extraído via análise estática precisa virar código, **geramos arquivos próprios do projeto** (com licença PolyForm-NC) que reimplementam a interface ou o algoritmo, sem incluir bytes Brother. Exemplos já no projeto:
+>
+> | Aprendido de | Artifact próprio (PolyForm-NC) |
+> |:---|:---|
+> | `ADKCore.dll` → `BrMode1030Compression.CompressMode9_1030` IL | `src/infra/encoders/Mode9Codec.{hpp,cpp}` (decompilação manual em [`mode9_decompiled.md`](mode9_decompiled.md), reimplementado em C++20) |
+> | `ADKCore.dll` → tipo wire Brother PCL Mode 1030 | `src/infra/encoders/BrotherBlockEncoder.{hpp,cpp}` (PJL+PCL+band layout, validado byte-a-byte vs captura USB) |
+> | `BRAdmin.PF.dll` → P/Invoke targets `Crypto.dll` | Futuro `src/infra/crypto/BrCryptoPjl.{hpp,cpp}` se quisermos EDPK encrypt/decrypt — interface nossa, link contra `libcrypto` (OpenSSL system), zero binário Brother em runtime |
+> | `BrMuSNMP.dll` IL | Não convertido ainda; baseline `BackchannelReader` cobre o suficiente via PJL DINQUIRE/INFO |
+> | `BRAdmin.UsbNative.dll` exports `Connect/Read/Write` | `src/infra/usb/BackchannelReader.{hpp,cpp}` (já existe, libusb direto) |
+> | `BrotherUpdateCheck.PCL.dll` strings URLs | Documentadas no presente arquivo, sem código cliente (E19 bloqueado de propósito) |
+> | OSS license PDF (`cv_eng_license_10.pdf`) | Confirmação textual aqui, sem inclusão dos próprios PDFs |
+>
+> **Resumo**: tudo que aprendermos virou ou virará header/source nosso. Os arquivos Brother em `exemplos/win/` são só fonte de consulta durante o desenvolvimento, descartáveis a qualquer momento. Nada do projeto compila ou executa sem eles.
+
 ## Conteúdo do pacote
 
 | Arquivo | Tamanho | Tipo |

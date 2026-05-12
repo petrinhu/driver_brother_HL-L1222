@@ -84,5 +84,6 @@ The `runner/` subdirectory is a vendored Forgejo Runner (Go) — its own README,
 ## Reference assets
 
 - `exemplos/` — vendored upstream Brother driver materials (PPD, original cupswrapper). Treat as read-only reference for the reverse-engineering work tracked in épico **E1**. Never delete without confirmation.
+- `exemplos/win/` — driver Windows oficial Brother + DLLs proprietárias (gitignored, ~890 MB). **Apenas para reverse engineering estático.** Nenhum binário Brother deve ser linkado/carregado/distribuído pelo nosso código. Quando conhecimento extraído via análise estática vira código, gerar arquivo próprio em `src/` sob licença PolyForm-NC (zero bytes Brother em runtime). Ver `docs/research/win_driver_analysis.md` §"Policy de Reverse Engineering" para lista de artifacts próprios já gerados (Mode9Codec, BrotherBlockEncoder, BackchannelReader, etc).
 - `expected.bin` — golden binary output used by `tests/sandbox/conformity_test.sh`.
 - `data/`, `logs/` — runtime artifacts, gitignored where applicable.
