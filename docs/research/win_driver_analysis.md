@@ -61,6 +61,23 @@ Nosso `Mode9Codec` (`src/infra/encoders/Mode9Codec.{hpp,cpp}`) implementa `Compr
 
 A DLL provavelmente é baixada **runtime** pelo driver via Brother Update Service (vide `BrotherUpdateCheck.dll` presente no firmware updater) ou só ativada quando recurso secure-print é solicitado. Pacote standalone não contém.
 
+### Falso positivo dll-files.com
+
+Em 2026-05-12 o usuário acrescentou `exemplos/win/crypto.zip` contendo `crypto.dll` (1.1 MB, x86-64 native PE32+). Análise revelou que **NÃO é a Brother**:
+
+- README acompanhante: "DLL-Files.com" (site terceiro genérico que redistribui DLLs).
+- Export `DASSAULT_SYSTEMES_CAA2_INTERNAL_crypto` confirma origem **Dassault Systèmes CATIA** (framework CAA2 / Component Application Architecture 2).
+- Outros exports padrão `CATf_*` (CATIA naming convention).
+- Build path interno `G:\R421\BSF\SysSSL\` (Dassault R421 Build System Framework, OpenSSL wrapper genérico).
+- Funções Brother esperadas (`New_Crypto_PjlFile`, `Open_Crypto_PjlFile`, `Get_Pjl_Count`, `Recrypt_PJL`, `Check_Model_Code`, `Get_Recrypt_Pjl_Size`): **0 matches** nos exports.
+
+dll-files.com distribui DLLs com mesmo nome de produtos diferentes — pegou a `crypto.dll` do CATIA e oferece como replacement genérico. NÃO usar.
+
+Para obter a `Crypto.dll` real da Brother, opções:
+1. **Capturar runtime** de máquina Windows com BRAdmin Pro 4 instalado: após instalação, procurar em `C:\Program Files\Brother\BRAdminPro4\` ou `%LOCALAPPDATA%\Brother\` (a DLL é provavelmente baixada na primeira execução via update service).
+2. **Pacote firmware mais novo** Brother que possa empacotar diferente (incomum, mas possível).
+3. **Request developer support** Brother com NDA (improvável pra modelos entry-level).
+
 ## E19 — Evidência de uso AES no firmware
 
 `binwalk` em `Y23E_C1_U-inst-C1.EXE` detecta **AES S-Box** em offset `0x3C608` (decimal 247304). Confirma que o firmware embarca rotinas AES nativas (algoritmo simétrico 128/192/256 bits). Provável uso:
