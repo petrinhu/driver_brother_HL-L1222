@@ -78,6 +78,55 @@ Para obter a `Crypto.dll` real da Brother, opções:
 2. **Pacote firmware mais novo** Brother que possa empacotar diferente (incomum, mas possível).
 3. **Request developer support** Brother com NDA (improvável pra modelos entry-level).
 
+### Confirmação P/Invoke + URLs de update Brother
+
+Análise via `dnfile` (Python parser .NET puro, user-local) de `exemplos/win/brmain/BRAdmin.PF.dll` revelou:
+
+**ModuleRef table** (DLLs externas referenciadas):
+```
+USER32.DLL
+user32.dll
+shlwapi.dll
+winspool.drv
+brlm03a.dll
+brsmtp.dll
+Crypto.dll     <-- p/invoke target
+```
+
+**ImplMap P/Invoke imports apontando `Crypto.dll`**:
+```
+New_Crypto_PjlFile   <- Crypto.dll
+Get_Pjl_Count        <- Crypto.dll
+Recrypt_PJL          <- Crypto.dll
+Check_Model_Code     <- Crypto.dll
+Get_Recrypt_Pjl_Size <- Crypto.dll
+```
+
+5 das 6 funções esperadas confirmadas como P/Invoke (`[DllImport("Crypto.dll")]` em C#). A 6ª (`Open_Crypto_PjlFile`) provavelmente é wrapper interno C# que chama as outras 5 + ajusta state.
+
+**Default search order** Windows pra `Crypto.dll`: dir do exe (BRAdmin) → System32 → Windows → PATH. BRAdmin Pro 4 ao instalar provavelmente extrai todas as DLLs incluindo `Crypto.dll` em `C:\Program Files\Brother\BRAdminPro4\`. Sem instalar = sem DLL.
+
+**URLs Brother update extraídas do heap `#US`** (`BrotherUpdateCheck.PCL.dll`):
+
+```
+https://firmverup.brother.co.jp/KNE_NOTICE_SSL/version.asmx/notice
+https://firmverup.brother.co.jp/KNE_APP_UPDATE/app_update.asmx/fileUpdate
+https://firmverup.brother.co.jp/kne_bh7_update_nt_ssl/ifax2.asmx/fileUpdate
+```
+
+- `KNE_NOTICE_SSL/version.asmx/notice`: check de versão de notice (changelog).
+- **`KNE_APP_UPDATE/app_update.asmx/fileUpdate`**: endpoint provável que distribui DLLs runtime do BRAdmin Pro 4, incluindo provavelmente a `Crypto.dll`. ASMX WSDL público (`?WSDL` retorna definitions), mas `fileUpdate` declara `complexType` vazio — parâmetros reais via form POST (handler ASP.NET interno). Cliente BRAdmin envia campos como `model`, `serial`, `version`, `language`, `country`, `osType`, `machineId`. Sem instalar BRAdmin real e capturar o request, replicar manualmente exige adivinhar form fields.
+- `kne_bh7_update_nt_ssl/ifax2.asmx/fileUpdate`: I-FAX file update (não relevante para HL-L1222 mono laser).
+
+### Caminho prático recomendado para o usuário
+
+1. Instalar BRAdmin Pro 4 em uma máquina Windows real ou VM (1.22.0000 já baixada em `exemplos/win/`).
+2. Rodar BRAdmin uma vez (aceitar update se solicitado).
+3. Procurar `C:\Program Files\Brother\BRAdminPro4\Crypto.dll` (ou subpasta).
+4. Capturar opcionalmente o POST inicial com `Wireshark` ou Burp Suite na rota a `firmverup.brother.co.jp` para documentar o protocol.
+5. Copiar a `Crypto.dll` capturada para `exemplos/win/crypto_brother_real.dll` em diretório do projeto.
+6. Análise Ghidra estática + comparação byte-a-byte com excerpt `BrMuSNMP.dll` (mesma pipeline já validada).
+
 ## E19 — Evidência de uso AES no firmware
 
 `binwalk` em `Y23E_C1_U-inst-C1.EXE` detecta **AES S-Box** em offset `0x3C608` (decimal 247304). Confirma que o firmware embarca rotinas AES nativas (algoritmo simétrico 128/192/256 bits). Provável uso:
