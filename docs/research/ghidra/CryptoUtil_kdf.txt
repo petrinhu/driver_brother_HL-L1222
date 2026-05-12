@@ -1,0 +1,456 @@
+
+============================================================
+=== FUN_10002cc0  // KDF_init (MD5 ctx init?)
+============================================================
+Body: 90 bytes
+
+undefined4 __cdecl FUN_10002cc0(undefined4 *param_1)
+
+{
+  _memset(param_1 + 8,0,0x4c);
+  *param_1 = 0x6a09e667;
+  param_1[1] = 0xbb67ae85;
+  param_1[2] = 0x3c6ef372;
+  param_1[3] = 0xa54ff53a;
+  param_1[4] = 0x510e527f;
+  param_1[5] = 0x9b05688c;
+  param_1[6] = 0x1f83d9ab;
+  param_1[7] = 0x5be0cd19;
+  param_1[0x1b] = 0x20;
+  return 1;
+}
+
+
+============================================================
+=== FUN_10002d20  // KDF_update (digest update?)
+============================================================
+Body: 216 bytes
+
+undefined8 __cdecl FUN_10002d20(uint *param_1,uint *param_2,uint param_3)
+
+{
+  uint uVar1;
+  uint uVar2;
+  uint in_EDX;
+  uint extraout_EDX;
+  uint extraout_EDX_00;
+  ulonglong uVar3;
+  
+  if (param_3 != 0) {
+    uVar2 = param_1[9];
+    in_EDX = param_1[8] + param_3 * 8;
+    if (in_EDX < param_1[8]) {
+      uVar2 = uVar2 + 1;
+    }
+    param_1[8] = in_EDX;
+    uVar1 = param_1[0x1a];
+    param_1[9] = (param_3 >> 0x1d) + uVar2;
+    if (uVar1 != 0) {
+      if ((param_3 < 0x40) && (uVar1 + param_3 < 0x40)) {
+        uVar3 = FUN_10062000((uint *)((int)param_1 + uVar1 + 0x28),param_2,param_3);
+        param_1[0x1a] = param_1[0x1a] + param_3;
+        return CONCAT44((int)(uVar3 >> 0x20),1);
+      }
+      uVar2 = 0x40 - uVar1;
+      FUN_10062000((uint *)((int)param_1 + uVar1 + 0x28),param_2,uVar2);
+      FUN_10002e00(param_1,(byte *)(param_1 + 10),1);
+      param_1[0x1a] = 0;
+      param_2 = (uint *)((int)param_2 + uVar2);
+      param_3 = param_3 - uVar2;
+      _memset(param_1 + 10,0,0x40);
+      in_EDX = extraout_EDX;
+    }
+    uVar2 = param_3 >> 6;
+    if (uVar2 != 0) {
+      FUN_10002e00(param_1,(byte *)param_2,uVar2);
+      param_2 = param_2 + uVar2 * 0x10;
+      param_3 = param_3 + uVar2 * -0x40;
+      in_EDX = extraout_EDX_00;
+    }
+    if (param_3 != 0) {
+      param_1[0x1a] = param_3;
+      uVar3 = FUN_10062000(param_1 + 10,param_2,param_3);
+      in_EDX = (uint)(uVar3 >> 0x20);
+    }
+  }
+  return CONCAT44(in_EDX,1);
+}
+
+
+============================================================
+=== FUN_100029e0  // KDF_final (digest final?)
+============================================================
+Body: 725 bytes
+
+undefined4 __cdecl FUN_100029e0(undefined1 *param_1,uint *param_2)
+
+{
+  uint *puVar1;
+  uint uVar2;
+  uint uVar3;
+  
+  puVar1 = param_2 + 10;
+  uVar2 = param_2[0x1a];
+  *(byte *)(uVar2 + (int)puVar1) = 0x80;
+  uVar2 = uVar2 + 1;
+  if (0x38 < uVar2) {
+    _memset((byte *)(uVar2 + (int)puVar1),0,0x40 - uVar2);
+    uVar2 = 0;
+    FUN_10002e00(param_2,(byte *)puVar1,1);
+  }
+  _memset((byte *)(uVar2 + (int)puVar1),0,0x38 - uVar2);
+  *(undefined1 *)(param_2 + 0x18) = *(undefined1 *)((int)param_2 + 0x27);
+  *(undefined1 *)((int)param_2 + 0x61) = *(undefined1 *)((int)param_2 + 0x26);
+  *(undefined1 *)((int)param_2 + 0x62) = *(undefined1 *)((int)param_2 + 0x25);
+  *(char *)((int)param_2 + 99) = (char)param_2[9];
+  *(undefined1 *)(param_2 + 0x19) = *(undefined1 *)((int)param_2 + 0x23);
+  *(undefined1 *)((int)param_2 + 0x65) = *(undefined1 *)((int)param_2 + 0x22);
+  *(undefined1 *)((int)param_2 + 0x66) = *(undefined1 *)((int)param_2 + 0x21);
+  *(char *)((int)param_2 + 0x67) = (char)param_2[8];
+  FUN_10002e00(param_2,(byte *)puVar1,1);
+  param_2[0x1a] = 0;
+  FUN_10006710(puVar1,0x40);
+  uVar2 = param_2[0x1b];
+  if (uVar2 == 0x1c) {
+    uVar2 = *param_2;
+    *param_1 = (char)(uVar2 >> 0x18);
+    param_1[1] = (char)(uVar2 >> 0x10);
+    param_1[2] = (char)(uVar2 >> 8);
+    param_1[3] = (char)uVar2;
+    uVar2 = param_2[1];
+    param_1[4] = (char)(uVar2 >> 0x18);
+    param_1[5] = (char)(uVar2 >> 0x10);
+    param_1[6] = (char)(uVar2 >> 8);
+    param_1[7] = (char)uVar2;
+    uVar2 = param_2[2];
+    param_1[8] = (char)(uVar2 >> 0x18);
+    param_1[9] = (char)(uVar2 >> 0x10);
+    param_1[10] = (char)(uVar2 >> 8);
+    param_1[0xb] = (char)uVar2;
+    uVar2 = param_2[3];
+    param_1[0xc] = (char)(uVar2 >> 0x18);
+    param_1[0xd] = (char)(uVar2 >> 0x10);
+    param_1[0xe] = (char)(uVar2 >> 8);
+    param_1[0xf] = (char)uVar2;
+    uVar2 = param_2[4];
+    param_1[0x10] = (char)(uVar2 >> 0x18);
+    param_1[0x11] = (char)(uVar2 >> 0x10);
+    param_1[0x12] = (char)(uVar2 >> 8);
+    param_1[0x13] = (char)uVar2;
+    uVar2 = param_2[5];
+    param_1[0x14] = (char)(uVar2 >> 0x18);
+    param_1[0x15] = (char)(uVar2 >> 0x10);
+    param_1[0x16] = (char)(uVar2 >> 8);
+    param_1[0x17] = (char)uVar2;
+    uVar2 = param_2[6];
+    param_1[0x18] = (char)(uVar2 >> 0x18);
+    param_1[0x19] = (char)(uVar2 >> 0x10);
+    param_1[0x1a] = (char)(uVar2 >> 8);
+    param_1[0x1b] = (char)uVar2;
+  }
+  else {
+    if (uVar2 == 0x20) {
+      uVar2 = *param_2;
+      *param_1 = (char)(uVar2 >> 0x18);
+      param_1[1] = (char)(uVar2 >> 0x10);
+      param_1[2] = (char)(uVar2 >> 8);
+      param_1[3] = (char)uVar2;
+      uVar2 = param_2[1];
+      param_1[4] = (char)(uVar2 >> 0x18);
+      param_1[5] = (char)(uVar2 >> 0x10);
+      param_1[6] = (char)(uVar2 >> 8);
+      param_1[7] = (char)uVar2;
+      uVar2 = param_2[2];
+      param_1[8] = (char)(uVar2 >> 0x18);
+      param_1[9] = (char)(uVar2 >> 0x10);
+      param_1[10] = (char)(uVar2 >> 8);
+      param_1[0xb] = (char)uVar2;
+      uVar2 = param_2[3];
+      param_1[0xc] = (char)(uVar2 >> 0x18);
+      param_1[0xd] = (char)(uVar2 >> 0x10);
+      param_1[0xe] = (char)(uVar2 >> 8);
+      param_1[0xf] = (char)uVar2;
+      uVar2 = param_2[4];
+      param_1[0x10] = (char)(uVar2 >> 0x18);
+      param_1[0x11] = (char)(uVar2 >> 0x10);
+      param_1[0x12] = (char)(uVar2 >> 8);
+      param_1[0x13] = (char)uVar2;
+      uVar2 = param_2[5];
+      param_1[0x14] = (char)(uVar2 >> 0x18);
+      param_1[0x15] = (char)(uVar2 >> 0x10);
+      param_1[0x16] = (char)(uVar2 >> 8);
+      param_1[0x17] = (char)uVar2;
+      uVar2 = param_2[6];
+      param_1[0x18] = (char)(uVar2 >> 0x18);
+      param_1[0x19] = (char)(uVar2 >> 0x10);
+      param_1[0x1a] = (char)(uVar2 >> 8);
+      param_1[0x1b] = (char)uVar2;
+      uVar2 = param_2[7];
+      param_1[0x1c] = (char)(uVar2 >> 0x18);
+      param_1[0x1d] = (char)(uVar2 >> 0x10);
+      param_1[0x1e] = (char)(uVar2 >> 8);
+      param_1[0x1f] = (char)uVar2;
+      return 1;
+    }
+    if (0x20 < uVar2) {
+      return 0;
+    }
+    uVar3 = 
+... [truncated]
+
+============================================================
+=== FUN_10002780  // EVP_CipherInit_ex?
+============================================================
+Body: 31 bytes
+
+void __cdecl FUN_10002780(int *param_1,int *param_2,int param_3,int param_4,uint *param_5)
+
+{
+  FUN_10001f50(param_1,param_2,param_3,param_4,param_5,1);
+  return;
+}
+
+
+============================================================
+=== FUN_100027a0  // EVP_CipherUpdate?
+============================================================
+Body: 52 bytes
+
+bool __cdecl FUN_100027a0(int *param_1,int param_2,uint *param_3,uint *param_4,uint param_5)
+
+{
+  bool bVar1;
+  
+  if (param_1[2] == 0) {
+    FUN_10005ce0(6,0xb4,0x94,".\\crypto\\evp\\evp_enc.c",0x185);
+    return false;
+  }
+  bVar1 = FUN_100027e0(param_1,param_2,param_3,param_4,param_5);
+  return bVar1;
+}
+
+
+============================================================
+=== FUN_10002680  // EVP_CipherFinal_ex?
+============================================================
+Body: 250 bytes
+
+int __cdecl FUN_10002680(int *param_1,undefined4 param_2,uint *param_3)
+
+{
+  uint uVar1;
+  uint uVar2;
+  int iVar3;
+  
+  if (param_1[2] == 0) {
+    FUN_10005ce0(6,0x7f,0x94,".\\crypto\\evp\\evp_enc.c",0x19a);
+    return 0;
+  }
+  iVar3 = *param_1;
+  if ((*(uint *)(iVar3 + 0x10) & 0x100000) == 0) {
+    uVar2 = *(uint *)(iVar3 + 4);
+    if (0x20 < uVar2) {
+      FUN_10006b00();
+    }
+    if (uVar2 != 1) {
+      uVar1 = param_1[3];
+      if ((param_1[0x17] & 0x100U) == 0) {
+        if (uVar1 < uVar2) {
+          _memset((void *)(uVar1 + 0x30 + (int)param_1),uVar2 - uVar1,uVar2 - uVar1);
+        }
+        iVar3 = (**(code **)(*param_1 + 0x18))(param_1,param_2,param_1 + 0xc,uVar2);
+        if (iVar3 == 0) {
+          return 0;
+        }
+        *param_3 = uVar2;
+        return iVar3;
+      }
+      if (uVar1 != 0) {
+        FUN_10005ce0(6,0x7f,0x8a,".\\crypto\\evp\\evp_enc.c",0x1b1);
+        return 0;
+      }
+    }
+    *param_3 = 0;
+    return 1;
+  }
+  uVar2 = (**(code **)(iVar3 + 0x18))(param_1,param_2,0,0);
+  if ((int)uVar2 < 0) {
+    return 0;
+  }
+  *param_3 = uVar2;
+  return 1;
+}
+
+
+============================================================
+=== FUN_10001d60  // EVP_CIPHER_CTX_ctrl?
+============================================================
+Body: 130 bytes
+
+int __cdecl FUN_10001d60(int *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  code *pcVar1;
+  int iVar2;
+  
+  if (*param_1 == 0) {
+    FUN_10005ce0(6,0x7c,0x83,".\\crypto\\evp\\evp_enc.c",0x284);
+    return 0;
+  }
+  pcVar1 = *(code **)(*param_1 + 0x2c);
+  if (pcVar1 == (code *)0x0) {
+    FUN_10005ce0(6,0x7c,0x84,".\\crypto\\evp\\evp_enc.c",0x289);
+    return 0;
+  }
+  iVar2 = (*pcVar1)(param_1,param_2,param_3,param_4);
+  if (iVar2 == -1) {
+    FUN_10005ce0(6,0x7c,0x85,".\\crypto\\evp\\evp_enc.c",0x290);
+    iVar2 = 0;
+  }
+  return iVar2;
+}
+
+
+============================================================
+=== FUN_10001f50  // init_helper called from FUN_10002500
+============================================================
+Body: 702 bytes
+
+undefined4 __cdecl
+FUN_10001f50(int *param_1,int *param_2,int param_3,int param_4,uint *param_5,int param_6)
+
+{
+  int iVar1;
+  uint uVar2;
+  int *piVar3;
+  uint uVar4;
+  uint *puVar5;
+  undefined4 uVar6;
+  
+  if (param_6 == -1) {
+    uVar4 = param_1[2];
+  }
+  else {
+    uVar4 = (uint)(param_6 != 0);
+    param_1[2] = uVar4;
+  }
+  if (((param_1[1] == 0) || (piVar3 = (int *)*param_1, piVar3 == (int *)0x0)) ||
+     ((param_2 != (int *)0x0 && (*param_2 != *piVar3)))) {
+    piVar3 = (int *)*param_1;
+    if (param_2 == (int *)0x0) {
+      if (piVar3 == (int *)0x0) {
+        FUN_10005ce0(6,0x7b,0x83,".\\crypto\\evp\\evp_enc.c",0xcb);
+        return 0;
+      }
+    }
+    else {
+      if (piVar3 != (int *)0x0) {
+        iVar1 = param_1[0x17];
+        FUN_10001bd0(param_1);
+        param_1[2] = uVar4;
+        param_1[0x17] = iVar1;
+      }
+      if (param_3 == 0) {
+        param_3 = FUN_10007080(*param_2);
+      }
+      else {
+        iVar1 = FUN_10007190(param_3);
+        if (iVar1 == 0) {
+          uVar6 = 0x8e;
+          goto LAB_10001fcf;
+        }
+      }
+      if (param_3 == 0) {
+        param_3 = 0;
+      }
+      else {
+        param_2 = (int *)FUN_10007030(param_3,*param_2);
+        if (param_2 == (int *)0x0) {
+          uVar6 = 0x9d;
+          goto LAB_10001fcf;
+        }
+      }
+      param_1[1] = param_3;
+      *param_1 = (int)param_2;
+      if (param_2[8] == 0) {
+        param_1[0x18] = 0;
+        piVar3 = param_2;
+      }
+      else {
+        iVar1 = FUN_10006570(param_2[8],".\\crypto\\evp\\evp_enc.c",0xb7);
+        param_1[0x18] = iVar1;
+        if (iVar1 == 0) {
+          *param_1 = 0;
+          FUN_10005ce0(6,0x7b,0x41,".\\crypto\\evp\\evp_enc.c",0xba);
+          return 0;
+        }
+        piVar3 = (int *)*param_1;
+      }
+      iVar1 = param_2[2];
+      param_1[0x17] = param_1[0x17] & 1;
+      param_1[0x16] = iVar1;
+      if (((*(byte *)(piVar3 + 4) & 0x40) != 0) && (iVar1 = FUN_10001d60(param_1,0,0,0), iVar1 == 0)
+         ) {
+        *param_1 = 0;
+        uVar6 = 0xc6;
+LAB_10001fcf:
+        FUN_10005ce0(6,0x7b,0x86,".\\crypto\\evp\\evp_enc.c",uVar6);
+        return 0;
+      }
+      piVar3 = (int *)*param_1;
+    }
+  }
+  iVar1 = piVar3[1];
+  if (((iVar1 != 1) && (iVar1 != 8)) && (iVar1 != 0x10)) {
+    FUN_10006b00();
+  }
+  if (((*(byte *)(param_1 + 0x17) & 1) == 0) &&
+     (uVar2 = FUN_10006b50(param_1), (uVar2 & 0xf0007) == 0x10002)) {
+    FUN_10005ce0(6,0x7b,0xaa,".\\crypto\\evp\\evp_enc.c",0xdc);
+    return 0;
+  }
+  uVar2 = FUN_10006b50(param_1);
+  if ((uVar2 & 0x10) == 0) {
+    uVar2 = FUN_10006b50(param_1);
+    switch(uVar2 & 0xf0007) {
+    case 0:
+    case 1:
+      goto switchD_10002153_caseD_0;
+    case 3:
+    case 4:
+      param_1[0x14] = 0;
+    case 2:
+      iVar1 = FUN_10006b60(param_1);
+      if (0x10 < iVar1) {
+        FUN_10006b00();
+      }
+      puVar5 = (uint *)(param_1 + 4);
+      if (param_5 != (uint *)0x0) {
+        uVar2 = FUN_10006b60(param_1);
+        FUN_10062000(puVar5,param_5,uVar2);
+      }
+      uVar2 = FUN_10006b60(param_1);
+      break;
+    case 5:
+      param_1[0x14] = 0;
+      if (param_5 == (uint *)0x0) goto switchD_10002153_caseD_0;
+      uVar2 = FUN_10006b60(param_1);
+      puVar5 = param_5;
+      break;
+    default:
+      goto switchD_10002153_default;
+    }
+    FUN_10062000((uint *)(param_1 + 8),puVar5,uVar2);
+  }
+switchD_10002153_caseD_0:
+  if (((param_4 == 0) && ((*(byte *)(*param_1 + 0x10) & 0x20) == 0)) ||
+     (iVar1 = (**(code **)(*param_1 + 0x14))(param_1,param_4,param_5,uVar4), iVar1 != 0)) {
+    param_1[3] = 0;
+    param_1[0x19] = 0;
+    param_1[0x1a] = *(int *)(*param_1 + 4) + -1;
+    return 1;
+  }
+switchD_10002153_default:
+  return 0;
+}
+

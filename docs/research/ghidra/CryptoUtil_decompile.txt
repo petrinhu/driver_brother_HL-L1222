@@ -1,0 +1,342 @@
+=== Decompile CryptoUtil.dll ===
+Arch: x86
+
+
+============================================================
+=== Export: cryptopjl
+============================================================
+Addr: 10001510  Body: 244 bytes
+
+int __cdecl cryptopjl(uint *param_1,uint *param_2,uint *param_3,uint param_4)
+
+{
+  uint uVar1;
+  int *piVar2;
+  int *piVar3;
+  FILE *_File;
+  undefined4 extraout_ECX;
+  int iVar4;
+  uint *puVar5;
+  uint *puVar6;
+  char *_Format;
+  uint local_8;
+  
+                    /* 0x1510  1  cryptopjl */
+  piVar2 = FUN_10001e30();
+  if (piVar2 != (int *)0x0) {
+    puVar6 = param_1 + 0x14;
+    puVar5 = param_1 + 0xc;
+    iVar4 = 0;
+    piVar3 = (int *)FUN_10005090();
+    iVar4 = FUN_10002500(piVar2,piVar3,iVar4,(int)puVar5,puVar6);
+    if (iVar4 == 1) {
+      FUN_10002520(piVar2,(uint *)&DAT_100af2e0,&local_8,param_1,0x30);
+      uVar1 = local_8;
+      FUN_10002380(piVar2,(int)(&DAT_100af2e0 + local_8),(int *)&local_8);
+      FUN_10001df0(piVar2);
+      if (uVar1 + local_8 != 0) {
+        if (DAT_100b0420 == 0) {
+          DAT_100b0420 = 100;
+          FUN_10006400();
+        }
+        FUN_10006340();
+        FUN_10001000(extraout_ECX,(uint *)0x0,param_2,(uint *)&DAT_100af2e0,param_3,param_4,
+                     (int)(param_2 + 0x18),(int)param_2 + param_4 + 0x60);
+        return param_4 + 0x70;
+      }
+    }
+  }
+  _Format = "***decrypto ek error***\n";
+  _File = (FILE *)___acrt_iob_func(2);
+  _fprintf(_File,_Format);
+  return 0;
+}
+
+
+============================================================
+=== Export: cryptopjl_challenge
+============================================================
+Addr: 100016c0  Body: 556 bytes
+
+int __cdecl
+cryptopjl_challenge(uint *param_1,uint *param_2,char *param_3,uint *param_4,uint param_5)
+
+{
+  int *piVar1;
+  int *piVar2;
+  int iVar3;
+  int iVar4;
+  int iVar5;
+  FILE *_File;
+  undefined4 extraout_ECX;
+  uint uVar6;
+  int iVar7;
+  uint *puVar8;
+  char *_Format;
+  uint *puVar9;
+  uint local_8;
+  
+                    /* 0x16c0  2  cryptopjl_challenge */
+  piVar1 = FUN_10001e30();
+  if (piVar1 != (int *)0x0) {
+    puVar9 = param_1 + 0x14;
+    puVar8 = param_1 + 0xc;
+    iVar7 = 0;
+    piVar2 = (int *)FUN_10005090();
+    iVar7 = FUN_10002500(piVar1,piVar2,iVar7,(int)puVar8,puVar9);
+    if (iVar7 == 1) {
+      FUN_10002520(piVar1,(uint *)&DAT_100af300,&local_8,param_1,0x30);
+      uVar6 = local_8;
+      FUN_10002380(piVar1,(int)(&DAT_100af300 + local_8),(int *)&local_8);
+      FUN_10001df0(piVar1);
+      if (uVar6 + local_8 != 0) {
+        iVar3 = FUN_100014b0(param_3,"%c%%-12345X@PJL\n");
+        iVar4 = FUN_100014b0(param_3 + iVar3,"@PJL ENTER LANGUAGE=CRYPTOPJL\n");
+        iVar7 = FUN_100014b0(param_3 + iVar3 + iVar4,"01");
+        iVar7 = iVar3 + iVar4 + iVar7;
+        local_8 = 0;
+        iVar3 = 0;
+        do {
+          iVar4 = FUN_100014b0(param_3 + local_8 + iVar7,"%02X");
+          iVar3 = iVar3 + 1;
+          local_8 = local_8 + iVar4;
+        } while (iVar3 < 0x80);
+        iVar7 = iVar7 + local_8;
+        iVar3 = FUN_100014b0(param_3 + iVar7,"01");
+        iVar7 = iVar7 + iVar3;
+        iVar3 = FUN_100014b0(param_3 + iVar7,"\n");
+        iVar7 = iVar7 + iVar3;
+        while( true ) {
+          if (param_5 == 0) {
+            iVar3 = FUN_100014b0(param_3 + iVar7,"%c%%-12345X\n");
+            FUN_10005dd0((undefined4 *)0x0);
+            return iVar7 + iVar3;
+          }
+          uVar6 = param_5;
+          if (0x1070 < param_5) {
+            uVar6 = 0x1070;
+          }
+          if (DAT_100b0420 == 0) {
+            DAT_100b0420 = 100;
+            FUN_10006400();
+          }
+          FUN_10006340();
+          FUN_10001000(extraout_ECX,param_2,(uint *)&DAT_100ae1e0,(uint *)&DAT_100af300,param_4,
+                       uVar6,0x100ae240,&DAT_100ae240 + uVar6);
+          local_8 = uVar6 + 0x70;
+          if (local_8 == 0) break;
+          param_4 = (uint *)((int)param_4 + uVar6);
+          param_5 = param_5 - uVar6;
+          iVar4 = 0;
+          iVar3 = 0;
+          if (0 < (int)local_8) {
+            do {
+              iVar5 = FUN_100014b0(param_3 + iVar3 + iVar7,"%02X");
+              iVar4 = iVar4 + 1;
+              iVar3 = iVar3 + iVar5;
+            } while (iVar4 < (int)local_8);
+          }
+          iVar4 = FUN_100014b0(param_3 + iVar7 + iVar3,"\n");
+          iVar7 = iVar7 + iVar3 + iVar4;
+        }
+        _Format = "***encrypt error***\n";
+        _File = (FILE *)___acrt_iob_func(2);
+        _fprintf(_File,_Format);
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+
+============================================================
+=== Export: cryptopjl_challenge_ekek3
+============================================================
+Addr: 100019a0  Body: 556 bytes
+
+int __cdecl
+cryptopjl_challenge_ekek3(uint *param_1,char *param_2,uint *param_3,uint param_4,uint *param_5)
+
+{
+  int *piVar1;
+  int *piVar2;
+  int iVar3;
+  int iVar4;
+  int iVar5;
+  FILE *_File;
+  undefined4 extraout_ECX;
+  uint uVar6;
+  int iVar7;
+  uint *puVar8;
+  char *_Format;
+  uint *puVar9;
+  uint local_8;
+  
+                    /* 0x19a0  3  cryptopjl_challenge_ekek3 */
+  piVar1 = FUN_10001e30();
+  if (piVar1 != (int *)0x0) {
+    puVar9 = param_5 + 0x14;
+    puVar8 = param_5 + 0xc;
+    iVar7 = 0;
+    piVar2 = (int *)FUN_10005090();
+    iVar7 = FUN_10002500(piVar1,piVar2,iVar7,(int)puVar8,puVar9);
+    if (iVar7 == 1) {
+      FUN_10002520(piVar1,(uint *)&DAT_100b0400,&local_8,param_5,0x30);
+      uVar6 = local_8;
+      FUN_10002380(piVar1,(int)(&DAT_100b0400 + local_8),(int *)&local_8);
+      FUN_10001df0(piVar1);
+      if (uVar6 + local_8 != 0) {
+        iVar3 = FUN_100014b0(param_2,"%c%%-12345X@PJL\n");
+        iVar4 = FUN_100014b0(param_2 + iVar3,"@PJL ENTER LANGUAGE=CRYPTOPJL\n");
+        iVar7 = FUN_100014b0(param_2 + iVar3 + iVar4,"01");
+        iVar7 = iVar3 + iVar4 + iVar7;
+        local_8 = 0;
+        iVar3 = 0;
+        do {
+          iVar4 = FUN_100014b0(param_2 + local_8 + iVar7,"%02X");
+          iVar3 = iVar3 + 1;
+          local_8 = local_8 + iVar4;
+        } while (iVar3 < 0x80);
+        iVar7 = iVar7 + local_8;
+        iVar3 = FUN_100014b0(param_2 + iVar7,"01");
+        iVar7 = iVar7 + iVar3;
+        iVar3 = FUN_100014b0(param_2 + iVar7,"\n");
+        iVar7 = iVar7 + iVar3;
+        while( true ) {
+          if (param_4 == 0) {
+            iVar3 = FUN_100014b0(param_2 + iVar7,"%c%%-12345X\n");
+            FUN_10005dd0((undefined4 *)0x0);
+            return iVar7 + iVar3;
+          }
+          uVar6 = param_4;
+          if (0x1070 < param_4) {
+            uVar6 = 0x1070;
+          }
+          if (DAT_100b0420 == 0) {
+            DAT_100b0420 = 100;
+            FUN_10006400();
+          }
+          FUN_10006340();
+          FUN_10001000(extraout_ECX,param_1,(uint *)&DAT_100af320,(uint *)&DAT_100b0400,param_3,
+                       uVar6,0x100af380,&DAT_100af380 + uVar6);
+          local_8 = uVar6 + 0x70;
+          if (local_8 == 0) break;
+          param_3 = (uint *)((int)param_3 + uVar6);
+          param_4 = param_4 - uVar6;
+          iVar4 = 0;
+          iVar3 = 0;
+          if (0 < (int)local_8) {
+            do {
+              iVar5 = FUN_100014b0(param_2 + iVar3 + iVar7,"%02X");
+              iVar4 = iVar4 + 1;
+              iVar3 = iVar3 + iVar5;
+            } while (iVar4 < (int)local_8);
+          }
+          iVar4 = FUN_100014b0(param_2 + iVar7 + iVar3,"\n");
+          iVar7 = iVar7 + iVar3 + iVar4;
+        }
+        _Format = "***encrypt error***\n";
+        _File = (FILE *)___acrt_iob_func(2);
+        _fprintf(_File,_Format);
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+
+============================================================
+=== Export: decryptopjl
+============================================================
+Addr: 10001610  Body: 172 bytes
+
+int __cdecl decryptopjl(uint *param_1,uint *param_2,uint *param_3,int param_4)
+
+{
+  uint uVar1;
+  int *piVar2;
+  int *piVar3;
+  int iVar4;
+  uint *puVar5;
+  uint *puVar6;
+  uint local_8;
+  
+                    /* 0x1610  4  decryptopjl */
+  piVar2 = FUN_10001e30();
+  if (piVar2 != (int *)0x0) {
+    puVar6 = param_1 + 0x14;
+    puVar5 = param_1 + 0xc;
+    iVar4 = 0;
+    piVar3 = (int *)FUN_10005090();
+    iVar4 = FUN_10002500(piVar2,piVar3,iVar4,(int)puVar5,puVar6);
+    if (iVar4 == 1) {
+      FUN_10002520(piVar2,(uint *)&DAT_100af2c0,&local_8,param_1,0x30);
+      uVar1 = local_8;
+      FUN_10002380(piVar2,(int)(&DAT_100af2c0 + local_8),(int *)&local_8);
+      FUN_10001df0(piVar2);
+      if (uVar1 + local_8 != 0) {
+        iVar4 = FUN_10001240(param_3,(uint *)&DAT_100af2c0,param_3 + 0x18,param_4 - 0x70,
+                             param_4 + -0x10 + (int)param_3,param_2);
+        return iVar4;
+      }
+    }
+  }
+  return 0;
+}
+
+
+============================================================
+=== Export: decryptopjl_ekek1
+============================================================
+Addr: 100018f0  Body: 174 bytes
+
+int __cdecl decryptopjl_ekek1(uint *param_1,uint *param_2,int param_3)
+
+{
+  uint uVar1;
+  int *piVar2;
+  int *piVar3;
+  int iVar4;
+  undefined *puVar5;
+  uint *puVar6;
+  uint local_8;
+  
+                    /* 0x18f0  5  decryptopjl_ekek1 */
+  piVar2 = FUN_10001e30();
+  if (piVar2 != (int *)0x0) {
+    puVar6 = (uint *)&DAT_100a81a0;
+    puVar5 = &DAT_100a8180;
+    iVar4 = 0;
+    piVar3 = (int *)FUN_10005090();
+    iVar4 = FUN_10002500(piVar2,piVar3,iVar4,(int)puVar5,puVar6);
+    if (iVar4 == 1) {
+      FUN_10002520(piVar2,(uint *)&DAT_100ae1c0,&local_8,(uint *)&DAT_100a8150,0x30);
+      uVar1 = local_8;
+      FUN_10002380(piVar2,(int)(&DAT_100ae1c0 + local_8),(int *)&local_8);
+      FUN_10001df0(piVar2);
+      if (uVar1 + local_8 != 0) {
+        iVar4 = FUN_10001240(param_2,(uint *)&DAT_100ae1c0,param_2 + 0x18,param_3 - 0x70,
+                             param_3 + -0x10 + (int)param_2,param_1);
+        return iVar4;
+      }
+    }
+  }
+  return 0;
+}
+
+
+============================================================
+=== Export: hash_md5
+============================================================
+Addr: 100014f0  Body: 24 bytes
+
+undefined4 __cdecl hash_md5(uint *param_1,uint param_2,undefined1 *param_3)
+
+{
+                    /* 0x14f0  6  hash_md5 */
+  FUN_10006230(param_1,param_2,param_3);
+  return 0;
+}
+

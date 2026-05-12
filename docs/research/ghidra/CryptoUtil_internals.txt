@@ -1,0 +1,420 @@
+=== CryptoUtil.dll core functions ===
+
+
+============================================================
+=== FUN_10001000  // encrypt_core (chunks)
+============================================================
+Addr: 10001000  Body: 569 bytes
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+int __fastcall
+FUN_10001000(undefined4 param_1,uint *param_2,uint *param_3,uint *param_4,uint *param_5,uint param_6
+            ,int param_7,undefined4 param_8)
+
+{
+  uint uVar1;
+  int *piVar2;
+  int *piVar3;
+  int iVar4;
+  int iVar5;
+  uint *puVar6;
+  undefined1 auStack_94 [4];
+  uint local_90;
+  uint *local_8c;
+  int local_88;
+  undefined4 local_84;
+  uint local_80 [29];
+  uint local_c;
+  
+  local_c = DAT_100aaf34 ^ (uint)auStack_94;
+  local_8c = param_5;
+  local_88 = param_7;
+  local_84 = param_8;
+  FUN_10002cc0(local_80);
+  if (param_4 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_4,0x20);
+  }
+  if (param_2 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_2,0x80);
+  }
+  if (param_3 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_3,0x20);
+  }
+  FUN_100029e0(&DAT_100ae1a0,local_80);
+  FUN_10002cc0(local_80);
+  if (param_4 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_4,0x20);
+  }
+  if (param_2 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_2,0x80);
+  }
+  if (param_3 + 8 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_3 + 8,0x20);
+  }
+  FUN_100029e0(&DAT_100ae180,local_80);
+  FUN_10002cc0(local_80);
+  if (param_4 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_4,0x20);
+  }
+  if (param_2 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_2,0x80);
+  }
+  if (param_3 + 0x10 != (uint *)0x0) {
+    FUN_10002d20(local_80,param_3 + 0x10,0x20);
+  }
+  FUN_100029e0(&DAT_100ae160,local_80);
+  piVar2 = FUN_10001e30();
+  if (piVar2 != (int *)0x0) {
+    puVar6 = (uint *)0x0;
+    iVar5 = 0;
+    iVar4 = 0;
+    piVar3 = (int *)FUN_100050a0();
+    iVar4 = FUN_10002780(piVar2,piVar3,iVar4,iVar5,puVar6);
+    if (iVar4 == 1) {
+      iVar4 = FUN_10001d60(piVar2,9,0x10,0);
+      if (iVar4 == 1) {
+        iVar4 = FUN_10002780(piVar2,(int *)0x0,0,0x100ae1a0,(uint *)&DAT_100ae180);
+        if (iVar4 == 1) {
+          FUN_100027a0(piVar2,0,&local_90,(uint *)&DAT_100ae160,0x20);
+          iVar4 = local_88;
+          FUN_100027a0(piVar2,local_88,&local_90,local_8c,param_6);
+          uVar1 = local_90;
+          FUN_10002680(piVar2,iVar4 + local_90,&local_90);
+          FUN_10001d60(piVar2,0x10,0x10,local_84);
+          FUN_10001df0(piVar2);
+          return uVar1 + local_90;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+
+============================================================
+=== FUN_10001240  // decrypt_core
+============================================================
+Addr: 10001240  Body: 547 bytes
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+int __cdecl
+FUN_10001240(uint *param_1,uint *param_2,uint *param_3,uint param_4,undefined4 param_5,uint *param_6
+            )
+
+{
+  uint uVar1;
+  int *piVar2;
+  int *piVar3;
+  int iVar4;
+  int iVar5;
+  uint *puVar6;
+  undefined1 auStack_f4 [4];
+  uint local_f0;
+  undefined4 local_ec;
+  uint *local_e8;
+  uint *local_e4;
+  uint local_e0 [29];
+  uint local_6c [8];
+  undefined1 local_4c [32];
+  uint local_2c [8];
+  uint local_c;
+  
+  local_c = DAT_100aaf34 ^ (uint)auStack_f4;
+  local_e8 = param_3;
+  local_ec = param_5;
+  local_e4 = param_6;
+  FUN_10002cc0(local_e0);
+  if (param_2 != (uint *)0x0) {
+    FUN_10002d20(local_e0,param_2,0x20);
+  }
+  if (param_1 != (uint *)0x0) {
+    FUN_10002d20(local_e0,param_1,0x20);
+  }
+  FUN_100029e0(local_4c,local_e0);
+  FUN_10002cc0(local_e0);
+  if (param_2 != (uint *)0x0) {
+    FUN_10002d20(local_e0,param_2,0x20);
+  }
+  if (param_1 + 8 != (uint *)0x0) {
+    FUN_10002d20(local_e0,param_1 + 8,0x20);
+  }
+  FUN_100029e0((undefined1 *)local_6c,local_e0);
+  FUN_10002cc0(local_e0);
+  if (param_2 != (uint *)0x0) {
+    FUN_10002d20(local_e0,param_2,0x20);
+  }
+  if (param_1 + 0x10 != (uint *)0x0) {
+    FUN_10002d20(local_e0,param_1 + 0x10,0x20);
+  }
+  FUN_100029e0((undefined1 *)local_2c,local_e0);
+  piVar2 = FUN_10001e30();
+  if (piVar2 != (int *)0x0) {
+    puVar6 = (uint *)0x0;
+    iVar5 = 0;
+    iVar4 = 0;
+    piVar3 = (int *)FUN_100050a0();
+    iVar4 = FUN_10002500(piVar2,piVar3,iVar4,iVar5,puVar6);
+    if (iVar4 != 0) {
+      iVar4 = FUN_10001d60(piVar2,9,0x10,0);
+      if (iVar4 != 0) {
+        iVar4 = FUN_10002500(piVar2,(int *)0x0,0,(int)local_4c,local_6c);
+        if (iVar4 != 0) {
+          FUN_10002520(piVar2,(uint *)0x0,&local_f0,local_2c,0x20);
+          iVar4 = FUN_10001d60(piVar2,0x11,0x10,local_ec);
+          puVar6 = local_e4;
+          if (iVar4 != 0) {
+            FUN_10002520(piVar2,local_e4,&local_f0,local_e8,param_4);
+            uVar1 = local_f0;
+            iVar4 = FUN_10002380(piVar2,(int)puVar6 + local_f0,(int *)&local_f0);
+            FUN_10001df0(piVar2);
+            FUN_100059e0();
+            if (0 < iVar4) {
+              return local_f0 + uVar1;
+            }
+          }
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+
+============================================================
+=== FUN_10002500  // key_init / auth
+============================================================
+Addr: 10002500  Body: 31 bytes
+
+void __cdecl FUN_10002500(int *param_1,int *param_2,int param_3,int param_4,uint *param_5)
+
+{
+  FUN_10001f50(param_1,param_2,param_3,param_4,param_5,0);
+  return;
+}
+
+
+============================================================
+=== FUN_10002520  // state_format
+============================================================
+Addr: 10002520  Body: 345 bytes
+
+bool __cdecl FUN_10002520(int *param_1,uint *param_2,uint *param_3,uint *param_4,uint param_5)
+
+{
+  int iVar1;
+  bool bVar2;
+  uint uVar3;
+  undefined3 extraout_var;
+  
+  if (param_1[2] != 0) {
+    FUN_10005ce0(6,0xb5,0x94,".\\crypto\\evp\\evp_enc.c",0x1cb);
+    return false;
+  }
+  iVar1 = *param_1;
+  if ((*(uint *)(iVar1 + 0x10) & 0x100000) != 0) {
+    uVar3 = (**(code **)(iVar1 + 0x18))(param_1,param_2,param_4,param_5);
+    if (-1 < (int)uVar3) {
+      *param_3 = uVar3;
+      return true;
+    }
+    *param_3 = 0;
+    return false;
+  }
+  if ((int)param_5 < 1) {
+    *param_3 = 0;
+    return param_5 == 0;
+  }
+  if ((param_1[0x17] & 0x100U) == 0) {
+    uVar3 = *(uint *)(iVar1 + 4);
+    if (0x20 < uVar3) {
+      FUN_10006b00();
+    }
+    iVar1 = param_1[0x19];
+    if (iVar1 != 0) {
+      FUN_10062000(param_2,(uint *)(param_1 + 0x1b),uVar3);
+      param_2 = (uint *)((int)param_2 + uVar3);
+    }
+    bVar2 = FUN_100027e0(param_1,(int)param_2,param_3,param_4,param_5);
+    if (CONCAT31(extraout_var,bVar2) != 0) {
+      if ((uVar3 < 2) || (param_1[3] != 0)) {
+        param_1[0x19] = 0;
+      }
+      else {
+        *param_3 = *param_3 - uVar3;
+        param_1[0x19] = 1;
+        FUN_10062000((uint *)(param_1 + 0x1b),(uint *)(*param_3 + (int)param_2),uVar3);
+      }
+      if (iVar1 != 0) {
+        *param_3 = *param_3 + uVar3;
+      }
+      return true;
+    }
+    return bVar2;
+  }
+  bVar2 = FUN_100027e0(param_1,(int)param_2,param_3,param_4,param_5);
+  return bVar2;
+}
+
+
+============================================================
+=== FUN_10002380  // state_finalize
+============================================================
+Addr: 10002380  Body: 376 bytes
+
+undefined4 __cdecl FUN_10002380(int *param_1,int param_2,int *param_3)
+
+{
+  byte *pbVar1;
+  uint uVar2;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
+  undefined4 uVar6;
+  
+  if (param_1[2] != 0) {
+    FUN_10005ce0(6,0x65,0x94,".\\crypto\\evp\\evp_enc.c",0x20d);
+    return 0;
+  }
+  *param_3 = 0;
+  iVar3 = *param_1;
+  if ((*(uint *)(iVar3 + 0x10) & 0x100000) != 0) {
+    iVar3 = (**(code **)(iVar3 + 0x18))(param_1,param_2,0,0);
+    if (iVar3 < 0) {
+      return 0;
+    }
+    *param_3 = iVar3;
+    return 1;
+  }
+  uVar2 = *(uint *)(iVar3 + 4);
+  if ((param_1[0x17] & 0x100U) == 0) {
+    if (uVar2 < 2) {
+      iVar3 = 0;
+    }
+    else {
+      if ((param_1[3] != 0) || (param_1[0x19] == 0)) {
+        FUN_10005ce0(6,0x65,0x6d,".\\crypto\\evp\\evp_enc.c",0x228);
+        return 0;
+      }
+      if (0x20 < uVar2) {
+        FUN_10006b00();
+      }
+      uVar4 = (uint)*(byte *)(uVar2 + 0x6b + (int)param_1);
+      if ((uVar4 == 0) || ((int)uVar2 < (int)uVar4)) {
+        uVar6 = 0x233;
+LAB_100024b4:
+        FUN_10005ce0(6,0x65,100,".\\crypto\\evp\\evp_enc.c",uVar6);
+        return 0;
+      }
+      iVar3 = 0;
+      if (uVar4 != 0) {
+        iVar5 = uVar2 + 0x6c + (int)param_1;
+        do {
+          pbVar1 = (byte *)(iVar5 + -1);
+          iVar5 = iVar5 + -1;
+          if (*pbVar1 != uVar4) {
+            uVar6 = 0x238;
+            goto LAB_100024b4;
+          }
+          iVar3 = iVar3 + 1;
+        } while (iVar3 < (int)uVar4);
+      }
+      iVar5 = 0;
+      iVar3 = *(int *)(*param_1 + 4) - uVar4;
+      if (0 < iVar3) {
+        do {
+          *(undefined1 *)(iVar5 + param_2) = *(undefined1 *)((int)param_1 + iVar5 + 0x6c);
+          iVar5 = iVar5 + 1;
+        } while (iVar5 < iVar3);
+        *param_3 = iVar3;
+        return 1;
+      }
+    }
+    *param_3 = iVar3;
+  }
+  else if (param_1[3] != 0) {
+    FUN_10005ce0(6,0x65,0x8a,".\\crypto\\evp\\evp_enc.c",0x220);
+    return 0;
+  }
+  return 1;
+}
+
+
+============================================================
+=== FUN_10001df0  // context_cleanup
+============================================================
+Addr: 10001df0  Body: 26 bytes
+
+void __cdecl FUN_10001df0(int *param_1)
+
+{
+  if (param_1 != (int *)0x0) {
+    FUN_10001bd0(param_1);
+    FUN_100064f0(param_1);
+  }
+  return;
+}
+
+
+============================================================
+=== FUN_10001e30  // context_get
+============================================================
+Addr: 10001e30  Body: 47 bytes
+
+void * FUN_10001e30(void)
+
+{
+  void *_Dst;
+  
+  _Dst = (void *)FUN_10006570(0x8c,".\\crypto\\evp\\evp_enc.c",0x58);
+  if (_Dst != (void *)0x0) {
+    _memset(_Dst,0,0x8c);
+  }
+  return _Dst;
+}
+
+
+============================================================
+=== FUN_10006230  // md5_impl
+============================================================
+Addr: 10006230  Body: 138 bytes
+
+/* WARNING: Function: __alloca_probe replaced with injection: alloca_probe */
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined1 * __cdecl FUN_10006230(uint *param_1,uint param_2,undefined1 *param_3)
+
+{
+  int iVar1;
+  undefined *puVar2;
+  int local_60 [23];
+  uint local_4;
+  
+  local_4 = DAT_100aaf34 ^ (uint)local_60;
+  puVar2 = &DAT_100acec0;
+  if (param_3 != (undefined1 *)0x0) {
+    puVar2 = param_3;
+  }
+  iVar1 = FUN_1000dc70(local_60);
+  if (iVar1 == 0) {
+    return (undefined1 *)0x0;
+  }
+  FUN_1000dcb0(local_60,param_1,param_2);
+  FUN_1000db50(puVar2,local_60);
+  FUN_10006710(local_60,0x5c);
+  return puVar2;
+}
+
+
+============================================================
+=== FUN_10005090  // source_data
+============================================================
+Addr: 10005090  Body: 6 bytes
+
+undefined * FUN_10005090(void)
+
+{
+  return &DAT_1007d540;
+}
+
