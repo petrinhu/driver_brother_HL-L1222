@@ -1,0 +1,120 @@
+name: Release RPM
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-rpm:
+    runs-on: codeberg-small
+    container:
+      image: registry.fedoraproject.org/fedora-minimal:43
+    steps:
+      - name: Checkout
+        run: |
+          dnf5 install -y git
+          # checkout do tag se evento for push de tag
+          if [[ "${GITHUB_REF:-${FORGEJO_REF:-}}" == refs/tags/* ]]; then
+            REF="${GITHUB_REF:-${FORGEJO_REF}}"
+            TAG="${REF#refs/tags/}"
+          else
+            TAG="${GITHUB_REF_NAME:-${FORGEJO_REF_NAME:-main}}"
+          fi
+          echo "TAG=$TAG" >> $GITHUB_ENV 2>/dev/null || echo "TAG=$TAG" >> ${GITHUB_ENV:-/tmp/env}
+          git clone --branch "$TAG" --depth 1 \
+              https://codeberg.org/petrinhu/driver_brother_HL-L1222.git . \
+              || git clone --depth 1 https://codeberg.org/petrinhu/driver_brother_HL-L1222.git .
+          echo "Checked out tag/ref: $TAG"
+
+      - name: Install build deps
+        run: |
+          dnf5 install -y rpm-build rpmdevtools \
+              gcc-c++ cmake ninja-build \
+              qt6-qtbase-devel qt6-qtdeclarative-devel \
+              cups-devel cups-filters openssl-devel \
+              gtest-devel gmock-devel systemd-rpm-macros tar gzip
+
+      - name: Build RPM
+        run: |
+          rpmdev-setuptree
+          # Extract version from spec
+          VERSION=$(grep "^Version:" packaging/brhll1222.spec | awk '{print $2}')
+          echo "Building brhll1222-${VERSION}"
+
+          # Tarball
+          TMPDIR=$(mktemp -d)
+          mkdir -p "$TMPDIR/brhll1222-${VERSION}"
+          cp -a . "$TMPDIR/brhll1222-${VERSION}/"
+          rm -rf "$TMPDIR/brhll1222-${VERSION}"/{build,.git,exemplos/win,runner,.claude}
+          tar czf "$HOME/rpmbuild/SOURCES/brhll1222-${VERSION}.tar.gz" \
+              -C "$TMPDIR" "brhll1222-${VERSION}/"
+
+          # Build
+          cp packaging/brhll1222.spec "$HOME/rpmbuild/SPECS/"
+          rpmbuild -bb "$HOME/rpmbuild/SPECS/brhll1222.spec"
+          rpmbuild -bs "$HOME/rpmbuild/SPECS/brhll1222.spec"
+
+          # Collect outputs
+          mkdir -p artifacts
+          cp "$HOME"/rpmbuild/RPMS/*/*.rpm artifacts/
+          cp "$HOME"/rpmbuild/SRPMS/*.rpm artifacts/
+          ls -la artifacts/
+
+      - name: Verify RPM contents
+        run: |
+          for rpm in artifacts/*.rpm; do
+            echo "=== $rpm ==="
+            rpm -qlp "$rpm" | head -20
+            echo ""
+            rpm -qip "$rpm" | head -15
+            echo ""
+          done
+
+      - name: Upload artifacts to Forgejo release
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+        run: |
+          dnf5 install -y jq curl
+          OWNER=petrinhu
+          REPO=driver_brother_HL-L1222
+          TAG="${TAG:-${GITHUB_REF_NAME:-${FORGEJO_REF_NAME:-}}}"
+          if [[ -z "$TAG" ]]; then
+              echo "ERROR: TAG vazio, skip release"
+              exit 0
+          fi
+          API="https://codeberg.org/api/v1/repos/${OWNER}/${REPO}"
+
+          # Check release existe
+          RELEASE_ID=$(curl -sS -H "Authorization: token $FORGEJO_TOKEN" \
+              "$API/releases/tags/$TAG" | jq -r '.id // empty')
+
+          if [[ -z "$RELEASE_ID" || "$RELEASE_ID" == "null" ]]; then
+              echo "Creating release $TAG..."
+              BODY=$(jq -n \
+                  --arg tag "$TAG" \
+                  --arg name "Brother HL-L1222 $TAG" \
+                  --arg body "Auto-built RPM artifacts. Vide CHANGELOG.md para release notes." \
+                  '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}')
+              RESP=$(curl -sS -X POST \
+                  -H "Authorization: token $FORGEJO_TOKEN" \
+                  -H "Content-Type: application/json" \
+                  -d "$BODY" "$API/releases")
+              RELEASE_ID=$(echo "$RESP" | jq -r '.id')
+              echo "Created release id=$RELEASE_ID"
+          else
+              echo "Release $TAG já existe (id=$RELEASE_ID), só uploading assets"
+          fi
+
+          # Upload assets
+          for f in artifacts/*.rpm; do
+              fname=$(basename "$f")
+              echo "Uploading $fname..."
+              curl -sS -X POST \
+                  -H "Authorization: token $FORGEJO_TOKEN" \
+                  -F "attachment=@${f}" \
+                  "$API/releases/${RELEASE_ID}/assets?name=${fname}" \
+                  | jq -r '.id, .name, .download_count' | head -3
+          done
+          echo "Release publicado: https://codeberg.org/${OWNER}/${REPO}/releases/tag/${TAG}"

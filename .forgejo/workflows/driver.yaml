@@ -21,7 +21,7 @@ jobs:
 
       - name: Setup and Build
         run: |
-          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel gtest-devel gmock-devel cppcheck clang-tools-extra
+          dnf5 install -y gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel gtest-devel gmock-devel cppcheck clang-tools-extra openssl-devel cups-devel
           mkdir -p build && cd build
           cmake .. -GNinja -DCMAKE_BUILD_TYPE=Release
           cmake --build .
@@ -47,6 +47,8 @@ jobs:
           ./build/test_brcm_package
           ./build/test_admin_job
           ./build/test_telemetry_event
+          ./build/test_br_crypto_pjl
+          ./build/test_http_bridge
           bash tests/integration/test_driver_tdd.sh
           if [ -f data/raw/captured/original.bin ]; then
             bash tests/sandbox/conformity_test.sh
