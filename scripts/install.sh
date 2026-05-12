@@ -45,7 +45,14 @@ sudo install -m 0644 scripts/brhll1222d.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now brhll1222d
 
-echo "===> Instalando udev rule (acesso sem sudo ao /dev/usb/lpN)"
+echo "===> Instalando blacklist usblp (libusb-only architecture)"
+# Driver acessa impressora via libusb (CUPS backend usb), nao via /dev/usb/lpN.
+# Blacklist usblp evita LIBUSB_ERROR_BUSY por concorrencia com kernel driver.
+sudo install -m 0644 scripts/modprobe.d/blacklist-usblp.conf /etc/modprobe.d/blacklist-usblp.conf
+# Descarrega usblp se ja estiver carregado (efetiva blacklist sem reboot)
+sudo modprobe -r usblp 2>/dev/null || true
+
+echo "===> Instalando udev rule (acesso ao device USB Brother)"
 sudo install -m 0644 scripts/udev/99-brother-l1222.rules /etc/udev/rules.d/99-brother-l1222.rules
 sudo udevadm control --reload-rules
 sudo udevadm trigger --action=add --subsystem-match=usbmisc 2>/dev/null || true

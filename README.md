@@ -77,6 +77,8 @@ Fluxo end-to-end PDF/PostScript até a impressora (E9):
 
 **Anti-trave (E10)**: env `BR_PAGES_PER_JOB=N` faz filter emitir EOJ e reabrir PJL job a cada N páginas, limitando memória da printer em jobs longos.
 
+**Acesso USB (libusb-only)**: o pipeline acessa a impressora exclusivamente via libusb através do CUPS backend `usb`. O módulo kernel `usblp` é colocado em blacklist (`scripts/modprobe.d/blacklist-usblp.conf` instalado em `/etc/modprobe.d/`) para evitar `LIBUSB_ERROR_BUSY` por concorrência entre kernel driver e libusb. Como consequência, `/dev/usb/lp0` não existe no sistema instalado, e ferramentas dev que escrevem direto neste char device requerem `sudo modprobe usblp` ad-hoc. Permissões finais via udev rule `scripts/udev/99-brother-l1222.rules` (MODE 0660 GROUP lp + TAG uaccess) e usuário em group `lp`.
+
 **Imprimir**:
 ```bash
 lp -d brhll1222 documento.pdf                          # default
