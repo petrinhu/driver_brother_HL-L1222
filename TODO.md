@@ -208,7 +208,7 @@
 | | | | | | | | |
 | 13.1.1 | Tarefa | Decompilar `CompressMode9_1030` de IL para C++ pseudocódigo. Documentar `CheckOptionalByte()` e `SetCommand()` em `docs/research/mode9_decompiled.md`. | Crítica | 13.1 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | ⏳ Pendente | — |
+| 13.1.2 | Tarefa | Identificar fixtures de teste: capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon (em VM Windows ou impressora física). Salvar em `tests/fixtures/mode9/`. | Alta | 13.1.1 | Média | 📦 redundante-vs-AUD-PCL.3 | — |
 | | | | | | | | |
 | 13.2 | História | Como dev, quero `Mode9Encoder` reutilizável via `IPrinterEncoder`. | Crítica | 13.1 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -362,13 +362,13 @@
 | | | | | | | | |
 | 17.2.2 | Tarefa | Capturar 10+ jobs variados (vazio, sólido, gradiente, multi-página, jam recovery). Cada um vira fixture + caso de teste. **MOVIDO PARA VAL-FINAL** (cobertura adicional, não bloqueia features). | Alta | 17.2.1 | Média | 📦 VAL-FINAL | — |
 | | | | | | | | |
-| **E19** | **ÉPICO** | **Crypto.dll — análise CHALLENGE / Recrypt_PJL** | Baixa | — | Difícil | ⏳ Pendente | — |
+| **E19** | **ÉPICO** | **Crypto.dll — análise CHALLENGE / Recrypt_PJL** | Baixa | — | Difícil | 📦 bloqueado-permanente | — |
 | | | | | | | | |
 | 19.0 | Contexto | DLL nativa `Crypto.dll` (não decompilada) implementa: `New_Crypto_PjlFile`, `Open_Crypto_PjlFile(filename, rProvId)`, `Get_Pjl_Count(challenge)`, `Recrypt_PJL(idx, s)`, `Check_Model_Code`, `Get_Recrypt_Pjl_Size`. Usado para firmware update e secure print. NÃO necessário para print job comum. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | ⏳ Pendente | — |
+| 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | 📦 bloqueado-permanente | — |
 | | | | | | | | |
-| 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. **BLOQUEADO**: Crypto.dll não está empacotado em BRAdmin Pro 4 nem no firmware installer; é P/Invoke target externo (provavelmente baixado runtime ou parte de outro pacote Brother). Pipeline Ghidra validado em `BrMuSNMP.dll` (180KB, x86, decompile excerpt em `docs/research/ghidra/BrMuSNMP_decompile_excerpt.txt`). | Baixa | 19.1 | Difícil | 🟡 Parcial | — |
+| 19.1.1 | Tarefa | Análise estática Crypto.dll via Ghidra/IDA: identificar algoritmo (AES? HMAC? proprietário?). Risk of brick — só implementar com modelo sacrificável. **BLOQUEADO**: Crypto.dll não está empacotado em BRAdmin Pro 4 nem no firmware installer; é P/Invoke target externo. **REFINAMENTO 2026-05-12 (vide `docs/research/win_driver_analysis.md`)**: análise estática dos 3 installers confirmou `Crypto.dll` definitivamente ausente em qualquer pacote distribuído. **Bônus**: `binwalk` em `Y23E_C1_U-inst-C1.EXE` detectou AES S-Box em offset 0x3C608 → algoritmo do firmware é AES (128/192/256). Recrypt_PJL deve ser challenge-response AES. Sem a DLL não há como replicar. Bloqueado-permanentemente até Brother publicar spec ou DLL ser capturada runtime de máquina Windows com driver instalado. | Baixa | 19.1 | Difícil | 🟡 Parcial (análise extensa) | — |
 | | | | | | | | |
 | **AUD-PCL-RASTER-WRAP** | **AUD** | **~Encoder atual emite RLE byte-pair sem PCL escape commands~ → RESOLVIDO via BrotherBlockEncoder** | Crítica | — | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |

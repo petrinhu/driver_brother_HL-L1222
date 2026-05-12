@@ -36,6 +36,7 @@ Hub central; cada documento é autossuficiente.
 - [`docs/research/mibs/BROTHER-MIB.txt`](docs/research/mibs/BROTHER-MIB.txt): MIB SNMP oficial Brother (1000+ OBJECT-TYPEs).
 - [`docs/research/protocol_mapping.md`](docs/research/protocol_mapping.md): mapeamento inicial dos dumps capturados (E1).
 - [`docs/research/ghidra/`](docs/research/ghidra/): excerpts de decompilação Ghidra de DLLs nativas Brother.
+- [`docs/research/win_driver_analysis.md`](docs/research/win_driver_analysis.md): análise estática do driver Windows oficial Brother (iPrintScan + firmware Y23E), confirmação de `ADKCore.dll`/`Crypto.dll` e correlação com `mode9_decompiled.md`.
 
 ### Auditorias (A1 a A10 concluídas)
 - [`docs/auditoria/`](docs/auditoria/): relatórios A1 a A10, mais relatório consolidado A10.

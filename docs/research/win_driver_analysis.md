@@ -1,0 +1,90 @@
+# Análise estática do driver Windows Brother HL-L1222
+
+Análise de 2026-05-12, pós-release v1.1.0. Driver Windows oficial baixado pelo usuário em `exemplos/win/`. Análise **estática apenas** (Linux, sem rodar binários Windows), via `binwalk`, `7z`, `strings`, `dnfile` (Python parser .NET).
+
+## Conteúdo do pacote
+
+| Arquivo | Tamanho | Tipo |
+|:---|---:|:---|
+| `Setup_BRAdminPro4_1.22.0000.exe` | 36 MB | PE32 GUI, BRAdmin Pro 4 installer |
+| `iPrintScan-Setup-15_1_0_46.exe` | 596 MB | PE32 WiX Toolset Bootstrapper, driver completo |
+| `firmware_novo/Y23E_C1_U-inst-C1.EXE` | 218 MB | PE32 GUI, firmware update binary com **zip embarcado** (offset 0x4EE00) |
+| `brmain/` (extraído manualmente) | — | `BRAdmin.Common.dll`, `BRAdmin.PF.dll` |
+
+## DLLs Brother no firmware updater
+
+`Y23E_C1_U-inst-C1.EXE` contém zip em `setup/Install/` com:
+
+| DLL | Função | Notas |
+|:---|:---|:---|
+| **`ADKCore.dll`** (602 KB, .NET) | App Dev Kit core. Contém `Brooklyn.DataBuilder.BrMode1030Compression` (Mode 9 encoder) | Já parcialmente decompilado em [`mode9_decompiled.md`](mode9_decompiled.md) |
+| `ADKCore.WinDesktop.Win32.dll` (352 KB, .NET) | Wrappers Win32 desktop | GUIDs DEVINTERFACE descobertos aqui |
+| `brlm04a.dll` (2 MB, .NET) | Brother Layer Manager | Pipeline interno |
+| `BrMuSNMP.dll` (180 KB, .NET) | SNMP MIB stack | Já tem excerpt em `ghidra/BrMuSNMP_decompile_excerpt.txt` |
+| `BRAppDevKitCommon.dll` (22 KB) | Common types DevKit | Pouco interesse |
+| `BRAppDevKitDiscovery.dll` (25 KB) | Discovery primitives | VID/PID lookup |
+| `BRAppDevKitQuery2.dll` (300 KB) | Query stack | DINQUIRE wrappers |
+
+## Confirmação Mode 9 (E13)
+
+Tipos enumerados via `dnfile`:
+
+- `Brooklyn.DataBuilder.BrFaxPDLBuilder`
+- `Brooklyn.DataBuilder.BrMHCompression`
+- **`Brooklyn.DataBuilder.BrMode1030Compression`** ← alvo principal
+- `Brooklyn.DataBuilder.BrPDLBuilderBase`
+- `Brooklyn.DataBuilder.BrPDLPclBuilder`
+- `Brooklyn.DataBuilder.BrPrintPDLBuilderFactory`
+
+Métodos de `BrMode1030Compression`:
+
+| Método | RVA | Documentado em `mode9_decompiled.md` |
+|:---|---:|:---:|
+| `CreateRasterData` | 72864 | parcial (wrapper top-level) |
+| `HalftonePixMap` | 73344 | não (auxiliar opcional) |
+| **`CompressMode9_1030`** | 73648 | sim, byte-exato |
+| `CopyReverseBytesOrder` | 74840 | não (utility) |
+| `CheckIfAllZeroData` | 74880 | não (skip page blank) |
+| `InvertData` | 74916 | não (utility) |
+| **`SetCommand`** | 74956 | sim |
+| **`CheckOptionalByte`** | 74992 | sim |
+| `.ctor` / `.cctor` | 10040 / 75531 | trivial |
+
+Nosso `Mode9Codec` (`src/infra/encoders/Mode9Codec.{hpp,cpp}`) implementa `CompressMode9_1030 + SetCommand + CheckOptionalByte` por decompilação manual e foi validado byte-a-byte via `tests/fixtures/usb/brother_official_print.bin` (captura USB do driver oficial), confirmando equivalência funcional sem necessidade de fixtures sintéticas geradas via VM Windows.
+
+## E19 (Crypto.dll) — CONFIRMADO INDISPONÍVEL
+
+`Crypto.dll` **não está em nenhum installer baixado**:
+- Ausente em `Y23E_C1_U-inst-C1.EXE` (firmware updater).
+- Não encontrada via grep de strings em `iPrintScan-Setup-15_1_0_46.exe`.
+- Ausente em `Setup_BRAdminPro4_1.22.0000.exe`.
+
+A DLL provavelmente é baixada **runtime** pelo driver via Brother Update Service (vide `BrotherUpdateCheck.dll` presente no firmware updater) ou só ativada quando recurso secure-print é solicitado. Pacote standalone não contém.
+
+## E19 — Evidência de uso AES no firmware
+
+`binwalk` em `Y23E_C1_U-inst-C1.EXE` detecta **AES S-Box** em offset `0x3C608` (decimal 247304). Confirma que o firmware embarca rotinas AES nativas (algoritmo simétrico 128/192/256 bits). Provável uso:
+
+1. **Decriptação do payload de firmware update** durante OTA (proteger contra reverse engineering / firmware injection).
+2. **Recrypt_PJL** mencionado em `Crypto.dll` (challenge-response com a impressora antes de aceitar updates).
+
+Sem a `Crypto.dll`, não é possível replicar a sequência challenge-response. Implementação OTA fica bloqueada permanentemente para este modelo de hardware exceto se Brother publicar a especificação.
+
+## E13.1.2 fixtures — agora resolvido SEM VM Windows
+
+Originalmente o item TODO `E13.1.2` ("Capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon") presumia geração de fixtures sintéticas em VM Windows. Com `ADKCore.dll` extraído, podemos:
+
+1. Executar `BrMode1030Compression.CompressMode9_1030` direto via Mono ou .NET runtime (Linux) com inputs controlados → gerar tabela de fixtures byte-exato.
+2. **OU**: continuar usando o approach atual (validação via captura USB do driver oficial), que já provou ser suficiente para validar nosso `Mode9Codec` byte-a-byte.
+
+Decisão YOLO: approach atual (USB capture) já fechou validação. Geração de fixtures sintéticas via Mono fica como future work se houver discrepância nova descoberta.
+
+## Licença e armazenamento
+
+DLLs Brother são proprietárias. **Não comitar binários** no repo. Permanecem em `exemplos/win/` (gitignored se necessário). Apenas extratos textuais/metadata vão para `docs/research/`.
+
+## Próximos passos (não-blocker release)
+
+- [ ] Re-decompilar `CheckIfAllZeroData` para confirmar que nosso encoder também detecta páginas em branco no caminho rápido (skip raster, emit `count=0`).
+- [ ] Mapear `BrPrintPDLBuilderFactory` para entender ordem de comandos de alto nível (provável wrapper acima do encoder + emissor PJL).
+- [ ] Inspecionar `BrAppDevKitDiscovery.dll` para confirmar VID/PID + GUIDs DEVINTERFACE (interop Linux→Windows futuro).
