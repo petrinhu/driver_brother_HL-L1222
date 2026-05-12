@@ -57,7 +57,14 @@ void print_usage() {
 "  write <key> <value>          Write BRCM key.\n"
 "  reboot {soft|hard}           Reboot printer via BRCM.\n"
 "  setsleep <seconds>           Set AUTOSLEEP via @PJL DEFAULT/SET.\n"
-"  identity                     Print model/serial/firmware identity.\n";
+"  identity                     Print model/serial/firmware identity.\n"
+"  capability                   Print INFO FUNCCAPABILITY (printer/scanner/fax/duplex/...).\n"
+"  maintenance                  Print INFO BRMAINTENANCE (jam_count/last_jam/next_drum/...).\n"
+"  modelinfo                    Print INFO BRMODELINFO (region/language/spec).\n"
+"  datetime                     Print DINQUIRE DATETIME (firmware clock).\n"
+"  supplies                     Print toner/drum/coverage levels.\n"
+"  alerts                       Print maintenance alerts (jam_count/next_care).\n"
+"  all                          Print all queries above.\n";
 }
 
 bool parse_args(int argc, char* argv[], Args& a) {
@@ -184,6 +191,127 @@ int cmd_reboot(const Args& a) {
     return 0;
 }
 
+int cmd_capability(const Args& a) {
+    BackchannelReader reader(resolve_device(a.device));
+    if (!reader.is_open()) {
+        std::fprintf(stderr, "ERRO: backchannel indisponível\n");
+        return 1;
+    }
+    BrotherPrinterStatus status(reader, a.timeout);
+    auto cap = status.function_capability();
+    std::cout << "printer:        " << (cap.printer ? (*cap.printer ? "yes" : "no") : "?") << "\n";
+    std::cout << "scanner:        " << (cap.scanner ? (*cap.scanner ? "yes" : "no") : "?") << "\n";
+    std::cout << "fax:            " << (cap.fax ? (*cap.fax ? "yes" : "no") : "?") << "\n";
+    std::cout << "duplex:         " << (cap.duplex ? (*cap.duplex ? "yes" : "no") : "?") << "\n";
+    std::cout << "color:          " << (cap.color ? (*cap.color ? "yes" : "no") : "?") << "\n";
+    std::cout << "wifi:           " << (cap.wifi ? (*cap.wifi ? "yes" : "no") : "?") << "\n";
+    std::cout << "ethernet:       " << (cap.ethernet ? (*cap.ethernet ? "yes" : "no") : "?") << "\n";
+    if (cap.max_resolution_dpi) std::cout << "max_resolution: " << *cap.max_resolution_dpi << " dpi\n";
+    if (cap.engine_type) std::cout << "engine_type:    " << *cap.engine_type << "\n";
+    return 0;
+}
+
+int cmd_maintenance(const Args& a) {
+    BackchannelReader reader(resolve_device(a.device));
+    if (!reader.is_open()) {
+        std::fprintf(stderr, "ERRO: backchannel indisponível\n");
+        return 1;
+    }
+    BrotherPrinterStatus status(reader, a.timeout);
+    auto info = status.maintenance_info();
+    if (info.total_pages_printed) std::cout << "total_pages:    " << *info.total_pages_printed << "\n";
+    if (info.jam_count)           std::cout << "jam_count:      " << *info.jam_count << "\n";
+    if (info.last_jam_page)       std::cout << "last_jam_page:  " << *info.last_jam_page << "\n";
+    if (info.last_jam_place)      std::cout << "last_jam_place: " << *info.last_jam_place << "\n";
+    if (info.next_drum_replacement_pages)
+        std::cout << "next_drum:      " << *info.next_drum_replacement_pages << " pgs\n";
+    if (info.next_toner_replacement_pages)
+        std::cout << "next_toner:     " << *info.next_toner_replacement_pages << " pgs\n";
+    if (info.next_pickup_roller_replacement_pages)
+        std::cout << "next_pickup:    " << *info.next_pickup_roller_replacement_pages << " pgs\n";
+    return 0;
+}
+
+int cmd_modelinfo(const Args& a) {
+    BackchannelReader reader(resolve_device(a.device));
+    if (!reader.is_open()) {
+        std::fprintf(stderr, "ERRO: backchannel indisponível\n");
+        return 1;
+    }
+    BrotherPrinterStatus status(reader, a.timeout);
+    auto info = status.model_info();
+    if (info.model)         std::cout << "model:          " << *info.model << "\n";
+    if (info.model_code)    std::cout << "model_code:     " << *info.model_code << "\n";
+    if (info.region)        std::cout << "region:         " << *info.region << "\n";
+    if (info.language)      std::cout << "language:       " << *info.language << "\n";
+    if (info.functional_id) std::cout << "functional_id:  " << *info.functional_id << "\n";
+    if (info.spec_version)  std::cout << "spec_version:   " << *info.spec_version << "\n";
+    return 0;
+}
+
+int cmd_datetime(const Args& a) {
+    BackchannelReader reader(resolve_device(a.device));
+    if (!reader.is_open()) {
+        std::fprintf(stderr, "ERRO: backchannel indisponível\n");
+        return 1;
+    }
+    BrotherPrinterStatus status(reader, a.timeout);
+    auto dt = status.device_datetime();
+    if (dt.raw) {
+        std::cout << "raw: " << *dt.raw << "\n";
+        if (dt.year && dt.month && dt.day && dt.hour && dt.minute && dt.second) {
+            std::printf("formatted: %04u-%02u-%02u %02u:%02u:%02u\n",
+                        *dt.year, *dt.month, *dt.day,
+                        *dt.hour, *dt.minute, *dt.second);
+        }
+    } else {
+        std::cout << "(no datetime returned by firmware)\n";
+    }
+    return 0;
+}
+
+int cmd_supplies(const Args& a) {
+    BackchannelReader reader(resolve_device(a.device));
+    if (!reader.is_open()) {
+        std::fprintf(stderr, "ERRO: backchannel indisponível\n");
+        return 1;
+    }
+    BrotherPrinterStatus status(reader, a.timeout);
+    auto s = status.supply_levels();
+    if (s.toner_remaining_pct)
+        std::cout << "toner: " << static_cast<int>(*s.toner_remaining_pct) << "%\n";
+    if (s.drum_remaining_pct)
+        std::cout << "drum:  " << static_cast<int>(*s.drum_remaining_pct) << "%\n";
+    if (s.coverage_pct)
+        std::cout << "coverage: " << *s.coverage_pct << "%\n";
+    return 0;
+}
+
+int cmd_alerts(const Args& a) {
+    BackchannelReader reader(resolve_device(a.device));
+    if (!reader.is_open()) {
+        std::fprintf(stderr, "ERRO: backchannel indisponível\n");
+        return 1;
+    }
+    BrotherPrinterStatus status(reader, a.timeout);
+    auto al = status.maintenance_alerts();
+    if (al.jam_count)       std::cout << "jam_count:      " << *al.jam_count << "\n";
+    if (al.next_care_pages) std::cout << "next_care_pgs:  " << *al.next_care_pages << "\n";
+    return 0;
+}
+
+int cmd_all(const Args& a) {
+    std::cout << "=== STATUS ===\n";   cmd_status(a);
+    std::cout << "\n=== IDENTITY ===\n"; cmd_identity(a);
+    std::cout << "\n=== CAPABILITY ===\n"; cmd_capability(a);
+    std::cout << "\n=== SUPPLIES ===\n"; cmd_supplies(a);
+    std::cout << "\n=== ALERTS ===\n"; cmd_alerts(a);
+    std::cout << "\n=== MAINTENANCE ===\n"; cmd_maintenance(a);
+    std::cout << "\n=== MODELINFO ===\n"; cmd_modelinfo(a);
+    std::cout << "\n=== DATETIME ===\n"; cmd_datetime(a);
+    return 0;
+}
+
 int cmd_setsleep(const Args& a) {
     if (a.positional.empty()) {
         std::fprintf(stderr, "ERRO: setsleep requer <segundos>\n");
@@ -218,6 +346,13 @@ int main(int argc, char* argv[]) {
     if (a.subcommand == "write") return cmd_write(a);
     if (a.subcommand == "reboot") return cmd_reboot(a);
     if (a.subcommand == "setsleep") return cmd_setsleep(a);
+    if (a.subcommand == "capability") return cmd_capability(a);
+    if (a.subcommand == "maintenance") return cmd_maintenance(a);
+    if (a.subcommand == "modelinfo") return cmd_modelinfo(a);
+    if (a.subcommand == "datetime") return cmd_datetime(a);
+    if (a.subcommand == "supplies") return cmd_supplies(a);
+    if (a.subcommand == "alerts") return cmd_alerts(a);
+    if (a.subcommand == "all") return cmd_all(a);
 
     std::fprintf(stderr, "ERRO: subcomando '%s' desconhecido\n",
                  a.subcommand.c_str());

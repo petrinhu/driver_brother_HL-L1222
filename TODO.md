@@ -473,6 +473,6 @@
 | | | | | | | | |
 | 23.1 | Tarefa | Expandir `IPrinterStatus` + `BrotherPrinterStatus` com novos métodos: `function_capability()`, `maintenance_info()`, `model_info()`, `device_datetime()`, `enable_maintenance_notifications()`. Structs novas em `PrinterStatus.hpp`: `FunctionCapability`, `MaintenanceInfo`, `ModelInfo`, `DeviceDateTime`. **CONCLUÍDO 2026-05-12**: 4 novos métodos + 4 structs + 6 tests passing. | Média | 23.0 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 23.2 | Tarefa | Live-test em hardware: rodar `brhll1222-admin` (CLI) com novos comandos + capturar resposta firmware para confirmar field names esperados. Atualizar parser se firmware retornar nomes diferentes do inferido. | Média | 23.1 | Média | ⏳ Pendente | — |
+| 23.2 | Tarefa | Live-test em hardware: rodar `brhll1222-admin` (CLI) com novos comandos + capturar resposta firmware para confirmar field names esperados. Atualizar parser se firmware retornar nomes diferentes do inferido. | Média | 23.1 | Média | ✅ Concluído (live-test HL-L1222: só STATUS responde; firmware entry-level subset reduzido) | ✓ |
 | | | | | | | | |
 | 23.3 | Tarefa | GUI: aba "Diagnóstico" expandir com `MaintenanceInfo.last_jam_place`, `next_drum_replacement_pages`, `device_datetime` mostrado. | Baixa | 23.1 | Fácil | ✅ Concluído (Capacidades + Manutenção detalhada + Metadata sections) | ✓ |
