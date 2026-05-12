@@ -136,6 +136,21 @@ https://firmverup.brother.co.jp/kne_bh7_update_nt_ssl/ifax2.asmx/fileUpdate
 
 Sem a `Crypto.dll`, não é possível replicar a sequência challenge-response. Implementação OTA fica bloqueada permanentemente para este modelo de hardware exceto se Brother publicar a especificação.
 
+### Confirmação OpenSSL via OSS license doc
+
+Brother publica em `https://download.brother.com/welcome/doc101271/cv_eng_license_10.pdf` o documento *Open Source Licensing Remarks* listando OSS embarcada no firmware. Inclui explicitamente:
+
+- **OpenSSL** — confirma que o AES S-Box detectado pelo `binwalk` é build padrão OpenSSL (não algoritmo proprietário). Recrypt_PJL provavelmente usa `EVP_aes_128_cbc` ou `EVP_aes_256_gcm` direto da API OpenSSL. Reduz risco de algoritmo customizado.
+- **gSOAP** — explica os endpoints `https://firmverup.brother.co.jp/*.asmx` (SOAP web services usando gSOAP client em C/C++).
+- SNMP software (WestHawk Ltd) — confirma a stack SNMP usada pelo `BrMuSNMP.dll`.
+- MIT Kerberos, Cyrus SASL, OpenLDAP — auth corporativa.
+- mDNSResponder — Bonjour/Avahi discovery (network printers).
+- libTIFF, libjpeg, libpng, OpenJpeg, expat, json-c, Lua, libstrophe (XMPP), wpa_supplicant/hostapd, LLVM/Clang, FreeBSD parts, NetBSD parts, Open SSH, Open NFC, linux_libnfc-nci.
+
+O doc não publica URLs concretas de download da `Crypto.dll` nem spec do protocolo Recrypt_PJL. Apenas declara licenças.
+
+**Conclusão**: o algoritmo do Recrypt_PJL é provavelmente OpenSSL EVP_aes_* (algoritmo padrão), mas a sequência de derivação de chave + IV + padding + handshake permanece proprietária Brother. Sem capturar a `Crypto.dll` real (P/Invoke target), não é possível replicar.
+
 ## E13.1.2 fixtures — agora resolvido SEM VM Windows
 
 Originalmente o item TODO `E13.1.2` ("Capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon") presumia geração de fixtures sintéticas em VM Windows. Com `ADKCore.dll` extraído, podemos:
