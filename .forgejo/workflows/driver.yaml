@@ -61,7 +61,7 @@ jobs:
           dnf5 install -y libasan libubsan
           mkdir -p build-san && cd build-san
           cmake .. -GNinja -DCMAKE_BUILD_TYPE=Sanitize
-          cmake --build . --target test_print_daemon test_logger test_mode9 test_brother_block_encoder test_pjl_parser test_backchannel_reader test_printer_status test_flow_controller test_usb_discovery test_brcm_package test_admin_job test_telemetry_event
+          cmake --build . --target test_print_daemon test_logger test_mode9 test_brother_block_encoder test_pjl_parser test_backchannel_reader test_printer_status test_flow_controller test_usb_discovery test_brcm_package test_admin_job test_telemetry_event test_br_crypto_pjl test_http_bridge
           export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
           export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
           ./test_print_daemon
@@ -76,13 +76,15 @@ jobs:
           ./test_brcm_package
           ./test_admin_job
           ./test_telemetry_event
+          ./test_br_crypto_pjl
+          ./test_http_bridge
 
       - name: Coverage Report (A6 / T1 — lcov)
         run: |
           dnf5 install -y lcov
           mkdir -p build-cov && cd build-cov
           cmake .. -GNinja -DENABLE_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug
-          cmake --build . --target test_encoder test_print_daemon test_logger
+          cmake --build . --target test_brother_block_encoder test_print_daemon test_logger
           cmake --build . --target coverage-lcov
           echo "Coverage report → build-cov/coverage-lcov/index.html"
 
