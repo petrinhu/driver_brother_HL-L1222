@@ -167,6 +167,75 @@ Implicação: `Crypto.dll` tem uso muito mais amplo que apenas firmware OTA. É 
 
 Manual também documenta o doc separado para integração Microsoft Azure (`https://download.brother.com/welcome/doc101334/bpr_pro4az_a.pdf`, 14 págs, 2022) cobrindo Azure Storage SAS + master/client deploy. Não relevante para reverse engineering da Crypto.dll.
 
+### Crypto.dll REAL capturada (2026-05-12)
+
+Usuário forneceu `exemplos/win/Crypto.dll` extraída de instalação Windows real. Análise estática via `llvm-readobj` + `strings`:
+
+| Campo | Valor |
+|:---|:---|
+| Arquitetura | PE32 i386 (32-bit) |
+| Tamanho | 373760 bytes |
+| Compile date | 2022-02-22 10:13:52 UTC |
+| Subsystem | Windows GUI 6+ |
+| SHA256 | `1b1c24c34493533995f1b988999f241d9e9d5206ee328ecb087fefa311dec424` |
+
+**7 exports confirmados** (ordinal/nome/RVA):
+
+| # | Nome | RVA | Função |
+|:---:|:---|---:|:---|
+| 1 | `Check_Crypto_Pjl` | 0x7C90 | Valida assinatura/integridade do container |
+| 2 | `Check_Model_Code` | 0x8430 | Valida que modelo bate com payload |
+| 3 | `Close_Crypto_PjlFile` | 0x7AE0 | Fecha handle |
+| 4 | `Get_Pjl_Count` | 0x8070 | N-itens dentro do container |
+| 5 | `Get_Recrypt_Pjl_Size` | 0x8390 | Tamanho do payload re-encriptado |
+| 6 | `New_Crypto_PjlFile` | 0x7AB0 | Abre/cria handle (TODO original mencionava `Open_Crypto_PjlFile`, inferência incorreta — a função real é `New_`) |
+| 7 | `Recrypt_PJL` | 0x82E0 | Re-encripta com nova chave/segredo |
+
+**Dependência crítica**: `Crypto.dll` é wrapper fino. Importa 3 funções de `CryptoUtil.dll` (não distribuída junto):
+
+```
+Import: CryptoUtil.dll
+  decryptopjl               <- decrypt do payload PJL
+  cryptopjl_challenge_ekek3 <- gera challenge string "ekek3" (key derivation salt)
+  hash_md5                  <- MD5 hash (16 bytes)
+```
+
+**Algoritmo identificado**:
+- Hash: **MD5** confirmado por nome do símbolo importado.
+- Challenge: literal `"ekek3"` no nome da função (provável magic constant Brother).
+- Cripto simétrica subjacente: ausente nas strings de `Crypto.dll`, mora em `CryptoUtil.dll`.
+
+**Classes C++ internas** (vtable type info, namespace `CryptoFileUtil`):
+
+```
+AuthItem            (base abstract)
+├── AuthDateItem
+├── AuthBinaryItem
+├── AuthStringItem
+├── AuthExpireDate
+├── AuthCustomToolID
+├── AuthBrModelCode
+└── AuthPjlHash
+```
+
+`Crypto.dll` faz **container serializer/deserializer** (lê/escreve formato EDPK Brother com items tipados Auth*). `CryptoUtil.dll` faz a criptografia/hash subjacente.
+
+**KERNEL32 imports**: apenas boilerplate MSVCRT (locale, file I/O, heap, exception handling). **Não usa BCrypt/CryptoAPI Win32 nativo**. Logo a cripto **não é AES via API Microsoft** — está totalmente em `CryptoUtil.dll` (provável OpenSSL static link conforme OSS license doc).
+
+### Próximo bloqueio: CryptoUtil.dll
+
+Sem `CryptoUtil.dll` não é possível invocar `Crypto.dll` (load falha em LoadLibrary do dependent). Para destravar análise completa, usuário precisa copiar **também**:
+
+```
+C:\Program Files (x86)\Brother\BRAdmin Professional 4\CryptoUtil.dll
+```
+
+Para o mesmo dir do projeto. Análise estática dessa segunda DLL revelará:
+- Algoritmo simétrico real (AES? RC4? proprietário?)
+- Modo de operação (CBC/GCM/ECB)
+- Derivação de chave (PBKDF2? HKDF? hardcoded?)
+- Como `ekek3` é misturado no IV/key.
+
 ## E13.1.2 fixtures — agora resolvido SEM VM Windows
 
 Originalmente o item TODO `E13.1.2` ("Capturar 10+ inputs raster + outputs Mode9 do driver Brother oficial via Wireshark/usbmon") presumia geração de fixtures sintéticas em VM Windows. Com `ADKCore.dll` extraído, podemos:

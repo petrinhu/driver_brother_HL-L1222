@@ -364,7 +364,7 @@
 | | | | | | | | |
 | **E19** | **ÉPICO** | **Crypto.dll — análise CHALLENGE / Recrypt_PJL** | Baixa | — | Difícil | 📦 bloqueado-permanente | — |
 | | | | | | | | |
-| 19.0 | Contexto | DLL nativa `Crypto.dll` (não decompilada) implementa: `New_Crypto_PjlFile`, `Open_Crypto_PjlFile(filename, rProvId)`, `Get_Pjl_Count(challenge)`, `Recrypt_PJL(idx, s)`, `Check_Model_Code`, `Get_Recrypt_Pjl_Size`. Usado para firmware update e secure print. NÃO necessário para print job comum. | — | — | — | ✅ Concluído | — |
+| 19.0 | Contexto | DLL nativa `Crypto.dll` (não decompilada) implementa: `New_Crypto_PjlFile`, `Open_Crypto_PjlFile(filename, rProvId)`, `Get_Pjl_Count(challenge)`, `Recrypt_PJL(idx, s)`, `Check_Model_Code`, `Get_Recrypt_Pjl_Size`. Usado para firmware update e secure print. NÃO necessário para print job comum. **REFINAMENTO 2026-05-12**: Crypto.dll real obtida em `exemplos/win/Crypto.dll` (PE32 i386, 373760 bytes, SHA256 1b1c24c3...). 7 exports confirmados (TODO mencionava 6; real tem 7 incluindo `Check_Crypto_Pjl`, e a 6ª é `New_` não `Open_` como inferido). Crypto.dll é wrapper fino: importa `decryptopjl` + `cryptopjl_challenge_ekek3` + `hash_md5` de `CryptoUtil.dll` (ainda ausente). Algoritmo identificado: **MD5** hash + challenge "ekek3" magic + cripto simétrica subjacente em CryptoUtil.dll (provável OpenSSL static link conforme OSS license). Classes C++ internas `CryptoFileUtil::Auth*Item` (DateItem/BinaryItem/StringItem/ExpireDate/CustomToolID/BrModelCode/PjlHash). | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
 | 19.1 | História | Como ops, quero firmware update OTA via driver. Requer Crypto.dll. | Baixa | 19.0 | Difícil | 📦 bloqueado-permanente | — |
 | | | | | | | | |
