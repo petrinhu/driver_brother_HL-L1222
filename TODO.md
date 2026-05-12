@@ -392,7 +392,9 @@
 | | | | | | | | |
 | VAL.3 | Tarefa | Executar 17.2.2 (10+ fixtures USB variadas: vazio, sólido, gradiente, multi-página, jam recovery, papel diferentes). Cada uma vira binary regression test. | Alta | 17.2.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| VAL.4 | Tarefa | Smoke print full-suite: A4/Letter/Legal/A5/B5 cada um 1 página texto + 1 página gráfica simples. Confere paridade visual com driver oficial Brother. | Média | E11 | Média | ⏳ Pendente | — |
+| VAL.4 | Tarefa | Smoke print full-suite: A4/Letter/Legal/A5/B5 cada um 1 página texto + 1 página gráfica simples. Confere paridade visual com driver oficial Brother. **CONCLUÍDO PARCIAL 2026-05-12 (escopo A4 only)**: usuário só dispõe de papel A4 no momento. A4 texto (Job 1677 ASCII, Job 1679 UTF-8 com acentos/cedilhas/símbolos) + A4 gráfico (Job 1678 retângulos cheio/borda, linhas diagonais, círculo, triângulo, halftone grid 10x10, multi-size text 6/8/10/12pt) renderizam OK fisicamente. Pipeline `texttopdf/pdftopdf → gstoraster → rastertobrother (4761x6816 bpl=596) → backend usb (libusb)` sem erros. **Follow-up VAL.4-EXT**: repetir suite quando obtiver papel Letter/Legal/A5/B5 (não bloqueia release stable). | Média | E11 | Média | 🟡 Parcial | ✓ |
+| | | | | | | | |
+| VAL.4-EXT | Tarefa | Estender VAL.4 para Letter/Legal/A5/B5 quando papel disponível. Sequência: para cada tamanho rodar texto UTF-8 + gráfico (mesma suite do VAL.4 A4). Validar render correto + margem aplicada conforme PPD. Não bloqueia release stable (A4 já cobre 95% dos casos de uso). | Baixa | VAL.4 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
 | VAL.5 | Tarefa | Bench compressão Mode9: comparar bytes/página nosso encoder vs Brother oficial em 5 inputs idênticos (texto, raster, half-tone, sólido, gradiente). Esperado: razão similar ou melhor. | Baixa | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
