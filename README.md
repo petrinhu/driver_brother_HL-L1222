@@ -1,11 +1,29 @@
 # Driver Brother HL-L1222 (Native C++20)
 
-![Version](https://img.shields.io/badge/version-v1.2.0-blue)
+[![Version](https://img.shields.io/badge/version-v1.2.0-blue)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/releases/tag/v1.2.0)
 ![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-red)
-[![CI](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml/badge.svg?branch=main)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions)
+[![CI Driver](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml/badge.svg?branch=main)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml)
+[![CI Release](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml/badge.svg)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml)
 ![C++ Standard](https://img.shields.io/badge/c++-20-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Linux%20Fedora%2043%2B-orange)
+![Tests](https://img.shields.io/badge/tests-142%20passing-success)
+[![Codeberg Release](https://img.shields.io/badge/codeberg-release%20v1.2.0-2185D0)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/releases/latest)
 
 Driver nativo de alta performance para a impressora Brother HL-L1222, escrito em C++20. Projetado para operação em ambientes Linux com integração via CUPS, utilizando compressão RLE nativa e processamento via streams (chunked) para escalabilidade.
+
+## ⚠️ Escopo de Compatibilidade
+
+Este driver é **EXCLUSIVO** para o modelo:
+
+- **Brother HL-L1222** (impressora laser monocromática USB-only, VID/PID `04f9:0738`).
+
+**NÃO funciona** em outros modelos Brother (HL-L1212, MFC-*, HL-1200 series legacy, etc.). Cada modelo Brother usa firmware com PJL/PCL diferentes; este driver foi engenheirado-reverso byte-a-byte especificamente contra o firmware da HL-L1222 (`84UN11`). Modelos diferentes precisariam de RE próprio.
+
+Tamanho de papel suportado e validado em hardware: **A4 (210×297 mm)**, 600 dpi monocromático.
+
+O PPD `cupswrapper/brhll1222.ppd` declara também Letter, Legal, Folio, Executive, A5, B5(ISO), B5(JIS) e custom 76-216 mm; estes seguem o spec do hardware mas **não foram validados fisicamente** por indisponibilidade de papel. Veja `TODO.md` item `VAL.4-EXT` para roadmap de validação dos demais tamanhos.
+
+Sem duplex (hardware é simplex puro), sem scanner, sem fax, sem rede (USB-only).
 
 ## Funcionalidades
 - **Core de Compressão:** Algoritmo RLE implementado em C++20 com suporte a PJL headers.
