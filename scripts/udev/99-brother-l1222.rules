@@ -1,0 +1,16 @@
+# Brother HL-L1222 (VID 04f9 PID 0738) - acesso sem sudo via uaccess + group lp
+# Instalar em /etc/udev/rules.d/99-brother-l1222.rules
+#
+# Substitui /etc/sudoers.d/printer-test (CLEANUP.1).
+# uaccess: systemd-logind concede ACL ao usuario logado em sessao ativa (transient,
+#          removida quando CUPS backend re-claim do device durante print job).
+# MODE 0660 GROUP lp: fallback permanente; usuario precisa estar em group lp
+#                     (usermod -aG lp $USER + relogin).
+#
+# Importante: /dev/usb/lp0 e registrado em SUBSYSTEM=usbmisc, KERNEL=lp[0-9]*
+#             (driver usblp registra em usbmisc class). Cobrir as 3 classes
+#             para garantir match em qualquer evento udev.
+
+SUBSYSTEM=="usbmisc", KERNEL=="lp[0-9]*", ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="0738", MODE="0660", GROUP="lp", TAG+="uaccess"
+SUBSYSTEM=="usb",     ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="0738", MODE="0660", GROUP="lp", TAG+="uaccess"
+SUBSYSTEM=="usblp",   ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="0738", MODE="0660", GROUP="lp", TAG+="uaccess"

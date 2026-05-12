@@ -45,6 +45,19 @@ sudo install -m 0644 scripts/brhll1222d.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now brhll1222d
 
+echo "===> Instalando udev rule (acesso sem sudo ao /dev/usb/lpN)"
+sudo install -m 0644 scripts/udev/99-brother-l1222.rules /etc/udev/rules.d/99-brother-l1222.rules
+sudo udevadm control --reload-rules
+sudo udevadm trigger --action=add --subsystem-match=usbmisc 2>/dev/null || true
+sudo udevadm trigger --action=add --subsystem-match=usb 2>/dev/null || true
+# Membership permanente em group lp (efetiva apos relogin). Imune ao
+# re-claim do device pelo CUPS backend durante print job (que remove ACL
+# uaccess transient).
+if ! id -nG "$USER" | grep -qw lp; then
+    sudo usermod -aG lp "$USER"
+    echo "  AVISO: $USER adicionado ao group lp. LOGOUT + LOGIN para efetivar."
+fi
+
 echo "===> Configurando fila CUPS 'brhll1222'"
 # Detecta URI USB; se não houver impressora, omite criação de fila
 USB_URI=$(lpinfo -v 2>/dev/null | awk '/Brother\/HL-L1222/ {print $2; exit}')
