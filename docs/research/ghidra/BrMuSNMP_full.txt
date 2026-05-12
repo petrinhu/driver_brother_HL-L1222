@@ -1,0 +1,438 @@
+=== BrMuSNMP.dll Ghidra decompile ===
+Arch: x86
+
+
+============================================================
+=== GetSetMIBs
+============================================================
+Body: 30 bytes
+
+void GetSetMIBs(undefined4 param_1)
+
+{
+                    /* 0x3f50  10  GetSetMIBs */
+  FUN_10003270(param_1,0,0,&DAT_1027914c,&DAT_1027914c);
+  return;
+}
+
+
+============================================================
+=== GetSetMIBsSnmpOrHttps
+============================================================
+Body: 27 bytes
+
+void GetSetMIBsSnmpOrHttps
+               (undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+                    /* 0x4600  13  GetSetMIBsSnmpOrHttps */
+  FUN_10003270(param_1,1,param_2,param_3,param_4);
+  return;
+}
+
+
+============================================================
+=== GetValue
+============================================================
+Body: 53 bytes
+
+undefined4 GetValue(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+
+{
+  undefined4 uVar1;
+  
+                    /* 0x4660  16  GetValue */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  uVar1 = FUN_10012560(param_1,param_2,param_3);
+  FUN_1001aa56();
+  return uVar1;
+}
+
+
+============================================================
+=== GetValueEx
+============================================================
+Body: 50 bytes
+
+undefined4 GetValueEx(undefined4 param_1,undefined4 param_2)
+
+{
+  undefined4 uVar1;
+  
+                    /* 0x46a0  17  GetValueEx */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  uVar1 = FUN_10012530(param_1,param_2);
+  FUN_1001aa56();
+  return uVar1;
+}
+
+
+============================================================
+=== SetMibViaHttps
+============================================================
+Body: 9 bytes
+
+void SetMibViaHttps(void)
+
+{
+                    /* 0x4970  31  SetMibViaHttps */
+  FUN_1000fe40();
+  return;
+}
+
+
+============================================================
+=== ConfirmPasswordViaHttps
+============================================================
+Body: 248 bytes
+
+void ConfirmPasswordViaHttps(char *param_1,char *param_2,char *param_3)
+
+{
+  char cVar1;
+  char *pcVar2;
+  uint uVar3;
+  uint uVar4;
+  undefined1 uVar5;
+  uint local_20 [4];
+  undefined4 local_10;
+  uint local_c;
+  uint local_8;
+  
+                    /* 0x3ca0  3  ConfirmPasswordViaHttps */
+  local_8 = DAT_103020a0 ^ (uint)&stack0xfffffffc;
+  local_10 = 0;
+  local_c = 0xf;
+  local_20[0] = local_20[0] & 0xffffff00;
+  pcVar2 = param_1;
+  do {
+    cVar1 = *pcVar2;
+    pcVar2 = pcVar2 + 1;
+  } while (cVar1 != '\0');
+  FUN_10003b30(param_1,(int)pcVar2 - (int)(param_1 + 1));
+  pcVar2 = param_3;
+  do {
+    cVar1 = *pcVar2;
+    pcVar2 = pcVar2 + 1;
+  } while (cVar1 != '\0');
+  FUN_10003b30(param_3,(int)pcVar2 - (int)(param_3 + 1));
+  uVar5 = 0;
+  pcVar2 = param_2;
+  do {
+    cVar1 = *pcVar2;
+    pcVar2 = pcVar2 + 1;
+  } while (cVar1 != '\0');
+  FUN_10003b30(param_2,(int)pcVar2 - (int)(param_2 + 1));
+  FUN_10010d70(local_20,uVar5);
+  if (0xf < local_c) {
+    uVar4 = local_c + 1;
+    uVar3 = local_20[0];
+    if (0xfff < uVar4) {
+      uVar3 = *(uint *)(local_20[0] - 4);
+      uVar4 = local_c + 0x24;
+      if (0x1f < (local_20[0] - uVar3) - 4) {
+                    /* WARNING: Subroutine does not return */
+        FUN_1020c578();
+      }
+    }
+    FUN_101e2cd5(uVar3,uVar4);
+  }
+  __security_check_cookie(local_8 ^ (uint)&stack0xfffffffc);
+  return;
+}
+
+
+============================================================
+=== Init
+============================================================
+Body: 92 bytes
+
+void Init(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+         undefined4 *param_5)
+
+{
+  undefined4 uVar1;
+  int iVar2;
+  
+                    /* 0x4750  20  Init */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  iVar2 = FUN_1001a836(0xca4);
+  if (iVar2 != 0) {
+    uVar1 = FUN_10011e30(param_1,param_2,param_3,param_4);
+    *param_5 = uVar1;
+    FUN_1001aa56();
+    return;
+  }
+  *param_5 = 0;
+  FUN_1001aa56();
+  return;
+}
+
+
+============================================================
+=== Load
+============================================================
+Body: 44 bytes
+
+undefined4 Load(void)
+
+{
+  undefined4 uVar1;
+  
+                    /* 0x4810  22  Load */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  uVar1 = FUN_10013370();
+  FUN_1001aa56();
+  return uVar1;
+}
+
+
+============================================================
+=== LoadSnmpOrHttps
+============================================================
+Body: 9 bytes
+
+void LoadSnmpOrHttps(void)
+
+{
+                    /* 0x4870  24  LoadSnmpOrHttps */
+  FUN_1000fe00();
+  return;
+}
+
+
+============================================================
+=== snmp_init
+============================================================
+Body: 97 bytes
+
+void snmp_init(undefined4 *param_1,int param_2)
+
+{
+  int iVar1;
+  
+                    /* 0x16320  40  snmp_init */
+  lstrcpyA(&DAT_1030d998,"public");
+  *param_1 = 0;
+  iVar1 = lstrlenA(&DAT_1030d998);
+  *(short *)(param_1 + 1) = (short)iVar1;
+  param_1[2] = &DAT_1030d998;
+  param_1[5] = 0;
+  param_1[6] = 0;
+  param_1[7] = param_2;
+  if (0 < param_2) {
+    param_1 = param_1 + 8;
+    do {
+      *param_1 = 5;
+      param_1 = param_1 + 6;
+      param_2 = param_2 + -1;
+    } while (param_2 != 0);
+  }
+  return;
+}
+
+
+============================================================
+=== BroadCastLoad
+============================================================
+Body: 50 bytes
+
+undefined4 BroadCastLoad(undefined4 param_1,undefined4 param_2)
+
+{
+  undefined4 uVar1;
+  
+                    /* 0x3c20  1  BroadCastLoad */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  uVar1 = FUN_100122a0(param_1,param_2);
+  FUN_1001aa56();
+  return uVar1;
+}
+
+
+============================================================
+=== SetOidMess
+============================================================
+Body: 50 bytes
+
+undefined4 SetOidMess(undefined4 param_1,undefined4 param_2)
+
+{
+  undefined4 uVar1;
+  
+                    /* 0x4980  32  SetOidMess */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  uVar1 = FUN_10013b10(param_1,param_2);
+  FUN_1001aa56();
+  return uVar1;
+}
+
+
+============================================================
+=== GetBroadCastSize
+============================================================
+Body: 66 bytes
+
+int GetBroadCastSize(int param_1)
+
+{
+  int iVar1;
+  int iVar2;
+  undefined4 uVar3;
+  
+                    /* 0x3da0  4  GetBroadCastSize */
+  uVar3 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar3);
+  iVar1 = *(int *)(param_1 + 0xc5c);
+  iVar2 = *(int *)(param_1 + 0xc58);
+  FUN_1001aa56();
+  return (iVar1 - iVar2) / 0x28;
+}
+
+
+============================================================
+=== GetBroadCastValue
+============================================================
+Body: 53 bytes
+
+undefined4 GetBroadCastValue(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+
+{
+  undefined4 uVar1;
+  
+                    /* 0x3df0  5  GetBroadCastValue */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  uVar1 = FUN_10012350(param_1,param_2,param_3);
+  FUN_1001aa56();
+  return uVar1;
+}
+
+
+============================================================
+=== QuickLoad
+============================================================
+Body: 44 bytes
+
+undefined4 QuickLoad(void)
+
+{
+  undefined4 uVar1;
+  
+                    /* 0x48b0  26  QuickLoad */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  uVar1 = FUN_100134e0();
+  FUN_1001aa56();
+  return uVar1;
+}
+
+
+============================================================
+=== Get_VersionInfo
+============================================================
+Body: 47 bytes
+
+undefined4 Get_VersionInfo(undefined8 *param_1)
+
+{
+  undefined4 uVar1;
+  
+                    /* 0x4720  19  Get_VersionInfo */
+  uVar1 = thunk_FUN_1001ad84();
+  FUN_1001a8f8(uVar1);
+  *param_1 = 0x4002666666666666;
+  FUN_1001aa56();
+  return 0;
+}
+
+
+============================================================
+=== gmain
+============================================================
+Body: 366 bytes
+
+void gmain(int param_1,int param_2,int param_3)
+
+{
+  ushort uVar1;
+  ushort *puVar2;
+  undefined2 *puVar3;
+  undefined4 *puVar4;
+  int iVar5;
+  undefined4 *puVar6;
+  undefined1 *puVar7;
+  uint uVar8;
+  int iVar9;
+  int local_1a4;
+  undefined1 local_198 [400];
+  uint local_8;
+  
+                    /* 0x15e70  37  gmain */
+  local_8 = DAT_103020a0 ^ (uint)&stack0xfffffffc;
+  *(undefined4 *)(param_1 + 0xc) = 0;
+  *(int *)(param_1 + 0x10) = DAT_10301268;
+  DAT_10301268 = DAT_10301268 + 1;
+  if (0 < param_3) {
+    puVar4 = (undefined4 *)&DAT_10309ea8;
+    puVar7 = &DAT_10309ef8;
+    puVar6 = (undefined4 *)(param_1 + 0x28);
+    iVar9 = param_3;
+    do {
+      puVar4[1] = puVar7;
+      *puVar4 = 0x5dc05dc;
+      puVar7 = puVar7 + 0x5dc;
+      puVar6[1] = puVar4;
+      puVar4 = puVar4 + 2;
+      *puVar6 = 0;
+      iVar9 = iVar9 + -1;
+      puVar6 = puVar6 + 6;
+    } while (iVar9 != 0);
+  }
+  Ordinal_115(0x101,local_198);
+  iVar9 = FUN_10014850(param_1);
+  if (((iVar9 == 0) && (Ordinal_116(), *(int *)(param_1 + 0x14) == 0)) &&
+     (local_1a4 = 0, 0 < param_3)) {
+    iVar9 = 0;
+    do {
+      iVar5 = *(int *)(param_1 + 0x20 + iVar9);
+      if (iVar5 != *(int *)(param_2 + 4 + iVar9)) {
+LAB_10015fc8:
+        __security_check_cookie(local_8 ^ (uint)&stack0xfffffffc);
+        return;
+      }
+      if (iVar5 == 4) {
+        puVar2 = *(ushort **)(iVar9 + 0x2c + param_1);
+        puVar3 = *(undefined2 **)(iVar9 + 0xc + param_2);
+        uVar1 = *puVar2;
+        uVar8 = (uint)uVar1;
+        if ((ushort)puVar3[1] < uVar1) goto LAB_10015fc8;
+        iVar5 = 0;
+        if (uVar1 != 0) {
+          do {
+            *(undefined1 *)(iVar5 + *(int *)(puVar3 + 2)) =
+                 *(undefined1 *)(iVar5 + *(int *)(puVar2 + 2));
+            iVar5 = iVar5 + 1;
+            uVar8 = (uint)*puVar2;
+          } while (iVar5 < (int)uVar8);
+        }
+        *puVar3 = (short)uVar8;
+        *(undefined1 *)(uVar8 + *(int *)(puVar3 + 2)) = 0;
+      }
+      else {
+        *(undefined4 *)(iVar9 + 8 + param_2) = *(undefined4 *)(iVar9 + 0x28 + param_1);
+      }
+      local_1a4 = local_1a4 + 1;
+      iVar9 = iVar9 + 0x18;
+    } while (local_1a4 < param_3);
+  }
+  __security_check_cookie(local_8 ^ (uint)&stack0xfffffffc);
+  return;
+}
+
