@@ -163,6 +163,7 @@ target_link_libraries(test_admin_job PRIVATE GTest::gtest_main Domain)
 # Codec EDPK Brother — usa OpenSSL libcrypto do sistema. Spec proprietária
 # Brother documentada em docs/research/edpk_format.md; encrypt/decrypt
 # completos aguardam Ghidra de CryptoUtil.dll (E19).
+find_package(Threads REQUIRED)
 find_package(OpenSSL REQUIRED)
 add_executable(test_br_crypto_pjl
     tests/unit/test_br_crypto_pjl.cpp
@@ -170,6 +171,15 @@ add_executable(test_br_crypto_pjl
 )
 target_link_libraries(test_br_crypto_pjl PRIVATE
     GTest::gtest_main Domain OpenSSL::Crypto)
+
+# HTTP-USB Bridge — gateway REST minimalista sobre nossa pipeline CUPS
+# (E21). Implementação raw socket POSIX, sem dependências externas.
+add_executable(test_http_bridge
+    tests/unit/test_http_bridge.cpp
+    src/infra/http/HttpToUsbBridge.cpp
+)
+target_link_libraries(test_http_bridge PRIVATE
+    GTest::gtest_main Domain Threads::Threads)
 
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
