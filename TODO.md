@@ -382,7 +382,7 @@
 | | | | | | | | |
 | AUD-PCL.4 | Tarefa | ~Investigar `LANGUAGE=HBP`~ NÃO NECESSÁRIO: PCL com mode 1030 funciona perfeitamente. HBP descartado pois seria reescrita sem ROI. | Média | AUD-PCL.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| **VAL-FINAL** | **VALIDATION** | **Testes que não travam sprints — executar em fase de release** | Média | — | Variável | ⏳ Pendente | — |
+| **VAL-FINAL** | **VALIDATION** | **Testes que não travam sprints — executar em fase de release** | Média | — | Variável | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | VAL.0 | Contexto | Bucket de validações que dependem de hardware físico, ambiente CUPS instalado, ou cobertura adicional de fixtures. Nenhuma destas BLOQUEIA o desenvolvimento de features (E11/E12/E14/etc). Executar próximo do release final. Origem: itens migrados (9.1.4, 10.1.6, 17.2.2 + futuros). | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
@@ -443,11 +443,11 @@
 | GUI-LEDS.3 | Tarefa | Alternativa: estado "transitório" preservado durante print job — quando BackchannelReader falha N vezes seguidas durante print ativo, LED entra em estado "verde piscando lento" (1 Hz) representando "PRINTING (status pollado em background)" até job terminar. UI nunca volta para Off entre polls. **CONCLUÍDO 2026-05-12**: `StatusTab::apply_snapshot()` mantém `consecutive_failures_` + `last_known_printing_`. Se query atual falha (code=0 + offline) E último estado conhecido era PRINTING/WARMING (codes 10003/10006) E falhas consecutivas < 3, preserva `LedState::GreenBlink` em vez de descer a Off. Após 3 falhas consecutivas ou retorno legítimo de Off, libera. Fallback prático sem refactor architectural (GUI-LEDS.2 fica como future work). | Média | GUI-LEDS.1 | Média | ✅ Concluído | ✓ |
 
 | | | | | | | | |
-| **E21** | **ÉPICO** | **HTTP-USB Bridge REST gateway (inspirado HttpToUsbBridge.exe Brother)** | Média | E9 | Média | ⏳ Pendente | — |
+| **E21** | **ÉPICO** | **HTTP-USB Bridge REST gateway (inspirado HttpToUsbBridge.exe Brother)** | Média | E9 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 21.0 | Contexto | Aprendido via análise estática (vide `docs/research/win_driver_analysis.md`): Brother distribui `HttpToUsbBridge.exe` no iPrint&Scan. Permite imprimir via HTTP REST sem precisar de driver CUPS instalado. Útil pra clientes remotos (mobile, IoT, headless). Implementação nossa = wrapper sobre nossa pipeline existente. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 21.1 | História | Como dev/ops, quero expor `brhll1222` como API REST para imprimir via curl/POST de qualquer host. | Média | E21 | Média | ⏳ Pendente | — |
+| 21.1 | História | Como dev/ops, quero expor `brhll1222` como API REST para imprimir via curl/POST de qualquer host. | Média | E21 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 21.1.1 | Tarefa | Criar `src/infra/http/HttpToUsbBridge.{hpp,cpp}` servidor HTTP minimalista (sem deps externas, raw socket TCP + parser stdlib). Endpoints: `POST /print` (raw bytes ou PDF→pdftoraster→rastertobrother), `GET /status` (JSON), `GET /supplies`, `GET /maintenance`. Suporte multipart/form-data + application/pdf. **CONCLUÍDO 2026-05-12 (skeleton)**: C++20 raw socket POSIX, endpoints `GET /health`, `GET /status` (handler injetável), `POST /print` (handler injetável + body bytes). 9 unit tests passando. Multipart/JSON parsing real fica para 21.1.2. | Média | 21.1 | Difícil | ✅ Concluído (skeleton) | ✓ |
 | | | | | | | | |
