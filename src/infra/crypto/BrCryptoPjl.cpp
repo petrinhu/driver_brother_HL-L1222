@@ -319,5 +319,125 @@ std::vector<std::uint8_t> BrCryptoPjl::aes_gcm_decrypt(
     return aes_gcm_op(ciphertext_with_tag, key32, iv12, aad, 0);
 }
 
+namespace {
+
+int hex_nibble(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+// Decoder hex tolerante (ignora whitespace/newlines).
+std::vector<std::uint8_t> hex_decode(std::string_view s) {
+    std::vector<std::uint8_t> out;
+    int high = -1;
+    for (char c : s) {
+        const int n = hex_nibble(c);
+        if (n < 0) {
+            continue;  // skip whitespace, newline, etc
+        }
+        if (high < 0) {
+            high = n;
+        } else {
+            out.push_back(static_cast<std::uint8_t>((high << 4) | n));
+            high = -1;
+        }
+    }
+    return out;
+}
+
+void hex_append(std::string& out, const std::vector<std::uint8_t>& data) {
+    constexpr char kHex[] = "0123456789ABCDEF";
+    for (auto b : data) {
+        out.push_back(kHex[b >> 4]);
+        out.push_back(kHex[b & 0x0F]);
+    }
+}
+
+constexpr std::string_view kEnterMarker = "@PJL ENTER LANGUAGE=CRYPTOPJL";
+
+}  // namespace
+
+BrCryptoPjl::CryptopjlWire BrCryptoPjl::parse_cryptopjl_wire(
+    const std::vector<std::uint8_t>& wire) {
+    CryptopjlWire out;
+    const std::string_view sv(reinterpret_cast<const char*>(wire.data()),
+                              wire.size());
+    const auto enter_pos = sv.find(kEnterMarker);
+    if (enter_pos == std::string_view::npos) {
+        return out;
+    }
+    // Após "@PJL ENTER LANGUAGE=CRYPTOPJL\n", esperamos "01<256 hex chars>01\n"
+    auto pos = enter_pos + kEnterMarker.size();
+    if (pos < sv.size() && sv[pos] == '\n') {
+        pos++;
+    }
+    // marker "01"
+    if (pos + 2 > sv.size() || sv.substr(pos, 2) != "01") {
+        return out;
+    }
+    pos += 2;
+    // 256 chars hex = 128 bytes
+    if (pos + 256 > sv.size()) {
+        return out;
+    }
+    out.challenge_header = hex_decode(sv.substr(pos, 256));
+    if (out.challenge_header.size() != kChallengeHeaderBytes) {
+        out.challenge_header.clear();
+        return out;
+    }
+    pos += 256;
+    // trailing "01\n"
+    if (pos + 2 > sv.size() || sv.substr(pos, 2) != "01") {
+        return out;
+    }
+    pos += 2;
+    if (pos < sv.size() && sv[pos] == '\n') {
+        pos++;
+    }
+    // Loop chunks até atingir UEL escape ou fim.
+    while (pos < sv.size()) {
+        // Cada chunk = uma linha de hex terminada por \n.
+        const auto eol = sv.find('\n', pos);
+        const auto line_end = (eol == std::string_view::npos) ? sv.size() : eol;
+        const std::string_view line = sv.substr(pos, line_end - pos);
+        // Detecta UEL fechamento (escape \x1b%-12345X)
+        if (line.find("%-12345X") != std::string_view::npos) {
+            break;
+        }
+        auto chunk = hex_decode(line);
+        if (!chunk.empty()) {
+            out.chunks.push_back(std::move(chunk));
+        }
+        if (eol == std::string_view::npos) {
+            break;
+        }
+        pos = eol + 1;
+    }
+    return out;
+}
+
+std::vector<std::uint8_t> BrCryptoPjl::build_cryptopjl_wire(
+    const CryptopjlWire& w) {
+    if (w.challenge_header.size() != kChallengeHeaderBytes) {
+        return {};
+    }
+    std::string s;
+    s.reserve(512 + (w.chunks.size() * (kChunkMaxBytes * 2 + 2)));
+    // UEL escape + ENTER + header challenge.
+    s += "\x1B%-12345X@PJL\n";
+    s += "@PJL ENTER LANGUAGE=CRYPTOPJL\n";
+    s += "01";
+    hex_append(s, w.challenge_header);
+    s += "01\n";
+    for (const auto& chunk : w.chunks) {
+        hex_append(s, chunk);
+        s += '\n';
+    }
+    s += "\x1B%-12345X\n";
+    return {s.begin(), s.end()};
+}
+
 }  // namespace crypto
 }  // namespace brhll1222

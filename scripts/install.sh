@@ -30,6 +30,12 @@ echo "===> Instalando binários"
 sudo install -m 0755 build/driver_daemon       /usr/local/bin/brhll1222d
 sudo install -m 0755 build/rastertobrother     /usr/lib/cups/filter/rastertobrother
 sudo install -m 0755 build/brhll1222-admin     /usr/local/bin/brhll1222-admin
+# HTTP-USB bridge (E21) - opt-in, não habilita por default.
+if [[ -x build/brhll1222-bridge ]]; then
+    sudo install -m 0755 build/brhll1222-bridge    /usr/local/bin/brhll1222-bridge
+    sudo install -m 0644 scripts/brhll1222-bridge.service /etc/systemd/system/
+    echo "  brhll1222-bridge instalado (opt-in: systemctl enable brhll1222-bridge)"
+fi
 sudo install -m 0644 cupswrapper/brhll1222.ppd /usr/share/cups/model/brhll1222.ppd
 
 echo "===> Systemd unit (instalado mas NÃO habilitado por default)"

@@ -181,6 +181,24 @@ add_executable(test_http_bridge
 target_link_libraries(test_http_bridge PRIVATE
     GTest::gtest_main Domain Threads::Threads)
 
+# Binary standalone brhll1222-bridge (E21.1.3) — daemon HTTP-USB.
+add_executable(brhll1222-bridge
+    src/cli/bridge_main.cpp
+    src/infra/http/HttpToUsbBridge.cpp
+)
+target_link_libraries(brhll1222-bridge PRIVATE Domain Threads::Threads)
+target_compile_options(brhll1222-bridge PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
+target_link_options(brhll1222-bridge PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
+
+# CLI brhll1222-edpk (E22.1.3) — inspect/decrypt EDPK containers.
+add_executable(brhll1222-edpk
+    src/cli/edpk_main.cpp
+    src/infra/crypto/BrCryptoPjl.cpp
+)
+target_link_libraries(brhll1222-edpk PRIVATE Domain OpenSSL::Crypto)
+target_compile_options(brhll1222-edpk PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
+target_link_options(brhll1222-edpk PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)

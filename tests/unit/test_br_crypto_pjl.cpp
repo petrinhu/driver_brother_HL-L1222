@@ -226,6 +226,51 @@ TEST(BrCryptoPjlAesGcm, RejectsShortInputForDecrypt) {
     EXPECT_TRUE(rt.empty());
 }
 
+TEST(BrCryptoPjlWire, BuildAndParseRoundtrip) {
+    BrCryptoPjl::CryptopjlWire w;
+    w.challenge_header.assign(BrCryptoPjl::kChallengeHeaderBytes, 0xAB);
+    w.chunks.push_back(std::vector<std::uint8_t>(16, 0xCD));
+    w.chunks.push_back(std::vector<std::uint8_t>(32, 0xEF));
+    const auto wire = BrCryptoPjl::build_cryptopjl_wire(w);
+    ASSERT_FALSE(wire.empty());
+    // Wire deve conter o marker ENTER + UEL escape.
+    const std::string s(wire.begin(), wire.end());
+    EXPECT_NE(s.find("@PJL ENTER LANGUAGE=CRYPTOPJL"), std::string::npos);
+    EXPECT_NE(s.find("\x1B%-12345X"), std::string::npos);
+    // Parse de volta.
+    const auto parsed = BrCryptoPjl::parse_cryptopjl_wire(wire);
+    EXPECT_EQ(parsed.challenge_header, w.challenge_header);
+    ASSERT_EQ(parsed.chunks.size(), 2U);
+    EXPECT_EQ(parsed.chunks[0], w.chunks[0]);
+    EXPECT_EQ(parsed.chunks[1], w.chunks[1]);
+}
+
+TEST(BrCryptoPjlWire, BuildRejectsBadHeaderSize) {
+    BrCryptoPjl::CryptopjlWire w;
+    w.challenge_header.assign(64, 0x00);  // wrong (deve ser 128)
+    const auto wire = BrCryptoPjl::build_cryptopjl_wire(w);
+    EXPECT_TRUE(wire.empty());
+}
+
+TEST(BrCryptoPjlWire, ParseEmptyReturnsEmpty) {
+    const auto parsed = BrCryptoPjl::parse_cryptopjl_wire({});
+    EXPECT_TRUE(parsed.challenge_header.empty());
+    EXPECT_TRUE(parsed.chunks.empty());
+}
+
+TEST(BrCryptoPjlWire, ParseMissingEnterMarkerReturnsEmpty) {
+    const std::string s = "garbage data without ENTER LANGUAGE marker";
+    const auto parsed = BrCryptoPjl::parse_cryptopjl_wire(
+        std::vector<std::uint8_t>(s.begin(), s.end()));
+    EXPECT_TRUE(parsed.challenge_header.empty());
+}
+
+TEST(BrCryptoPjlWire, ConstantsMatchSpec) {
+    EXPECT_EQ(BrCryptoPjl::kChallengeHeaderBytes, 128U);
+    EXPECT_EQ(BrCryptoPjl::kChunkMaxBytes, 0x1070U);
+    EXPECT_EQ(BrCryptoPjl::kChunkOverheadBytes, 0x70U);
+}
+
 TEST(BrCryptoPjlIntegration, EkekDeriveRoundtripEndToEnd) {
     // Simula full path: password ekek1 + SHA-256 KDF + AES-256-GCM
     // roundtrip. Não valida contra EDPK real (aguarda test vector

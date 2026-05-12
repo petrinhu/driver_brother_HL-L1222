@@ -141,6 +141,26 @@ public:
     // mesmos bytes. Detalhes em docs/research/cryptopjl_protocol.md.
     [[nodiscard]] static std::vector<std::uint8_t> ekek1_password();
 
+    // Wire format CRYPTOPJL Brother (vide docs/research/cryptopjl_protocol.md).
+    struct CryptopjlWire {
+        std::vector<std::uint8_t> challenge_header;  // 128 bytes header
+        std::vector<std::vector<std::uint8_t>> chunks;
+    };
+
+    // Parse stream `@PJL ENTER LANGUAGE=CRYPTOPJL` em estrutura tipada.
+    // Aceita PJL prefix completo (UEL+ENTER) ou inner-only.
+    [[nodiscard]] static CryptopjlWire parse_cryptopjl_wire(
+        const std::vector<std::uint8_t>& wire);
+
+    // Constrói stream CRYPTOPJL byte-exato a partir de header + chunks.
+    [[nodiscard]] static std::vector<std::uint8_t> build_cryptopjl_wire(
+        const CryptopjlWire& w);
+
+    // Constantes do wire format (vide docs/research/cryptopjl_protocol.md).
+    static constexpr std::size_t kChallengeHeaderBytes = 128;
+    static constexpr std::size_t kChunkMaxBytes = 0x1070;
+    static constexpr std::size_t kChunkOverheadBytes = 0x70;
+
     // Decrypt de container EDPK serializado (`.edpk`) com magic Brother
     // `ekek1`. Equivalente a CryptoUtil.dll::decryptopjl_ekek1.
     //

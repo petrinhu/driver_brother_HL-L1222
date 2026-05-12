@@ -451,9 +451,9 @@
 | | | | | | | | |
 | 21.1.1 | Tarefa | Criar `src/infra/http/HttpToUsbBridge.{hpp,cpp}` servidor HTTP minimalista (sem deps externas, raw socket TCP + parser stdlib). Endpoints: `POST /print` (raw bytes ou PDF→pdftoraster→rastertobrother), `GET /status` (JSON), `GET /supplies`, `GET /maintenance`. Suporte multipart/form-data + application/pdf. **CONCLUÍDO 2026-05-12 (skeleton)**: C++20 raw socket POSIX, endpoints `GET /health`, `GET /status` (handler injetável), `POST /print` (handler injetável + body bytes). 9 unit tests passando. Multipart/JSON parsing real fica para 21.1.2. | Média | 21.1 | Difícil | ✅ Concluído (skeleton) | ✓ |
 | | | | | | | | |
-| 21.1.2 | Tarefa | Tests integration: subir bridge em port random + curl POST PDF + esperar 200 + spawn rastertobrother stub para validar pipeline. | Média | 21.1.1 | Média | ⏳ Pendente | — |
+| 21.1.2 | Tarefa | Tests integration: subir bridge em port random + curl POST PDF + esperar 200 + spawn rastertobrother stub para validar pipeline. | Média | 21.1.1 | Média | ✅ Concluído (smoke E2E folha física saiu) | ✓ |
 | | | | | | | | |
-| 21.1.3 | Tarefa | systemd unit + install.sh: registrar `brhll1222-bridge.service` opt-in (default disabled), port 9100 ou 8631. | Baixa | 21.1.1 | Fácil | ⏳ Pendente | — |
+| 21.1.3 | Tarefa | systemd unit + install.sh: registrar `brhll1222-bridge.service` opt-in (default disabled), port 9100 ou 8631. | Baixa | 21.1.1 | Fácil | ✅ Concluído (bridge_main + .service) | ✓ |
 | | | | | | | | |
 | **E22** | **ÉPICO** | **EDPK codec — Brother Encrypted Device Package** | Baixa | E19 | Difícil | ⏳ Pendente | — |
 | | | | | | | | |
@@ -463,9 +463,9 @@
 | | | | | | | | |
 | 22.1.1 | Tarefa | Ghidra estática de `CryptoUtil.dll::decryptopjl_ekek1` + `cryptopjl_challenge_ekek3` para extrair KDF, IV layout, padding scheme. Documentar bytes em `docs/research/edpk_format.md` §"Spec byte-exata". | Baixa | 22.0 | Difícil | ✅ Concluído (Ghidra 12.0.4 user-local + pyghidra) | ✓ |
 | | | | | | | | |
-| 22.1.2 | Tarefa | Implementar `BrCryptoPjl::decrypt_edpk_ekek1` + `reencrypt_edpk_ekek3` completos. TDD com test vectors gerados via Windows VM rodando BRAdmin Pro 4. | Baixa | 22.1.1 | Difícil | 🟡 Parcial (KDF/AES-GCM impl; falta parse wire EDPK + test vector) | — |
+| 22.1.2 | Tarefa | Implementar `BrCryptoPjl::decrypt_edpk_ekek1` + `reencrypt_edpk_ekek3` completos. TDD com test vectors gerados via Windows VM rodando BRAdmin Pro 4. | Baixa | 22.1.1 | Difícil | 🟡 Parcial (wire parse done; falta Auth*Item TLV) | — |
 | | | | | | | | |
-| 22.1.3 | Tarefa | CLI `brhll1222-edpk` C++20: subcomandos `decrypt`, `encrypt`, `inspect`, `verify`. Flags `--password`, `--model`. | Baixa | 22.1.2 | Média | ⏳ Pendente | — |
+| 22.1.3 | Tarefa | CLI `brhll1222-edpk` C++20: subcomandos `decrypt`, `encrypt`, `inspect`, `verify`. Flags `--password`, `--model`. | Baixa | 22.1.2 | Média | 🟡 Parcial (inspect+verify done; decrypt aguarda Auth*Item) | — |
 | | | | | | | | |
 | **E23** | **ÉPICO** | **Query catalog expansion — DINQUIRE/INFO completos** | Média | E14 | Fácil | ✅ Concluído (parcial) | ✓ |
 | | | | | | | | |

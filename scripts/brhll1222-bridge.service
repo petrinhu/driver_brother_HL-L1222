@@ -1,0 +1,31 @@
+[Unit]
+Description=Brother HL-L1222 HTTP-USB Bridge (REST gateway)
+Documentation=https://codeberg.org/petrinhu/driver_brother_HL-L1222
+After=cups.service
+Wants=cups.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/brhll1222-bridge --port 9100 --bind 127.0.0.1 --queue brhll1222
+Restart=on-failure
+RestartSec=5
+User=lp
+Group=lp
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=false
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target
