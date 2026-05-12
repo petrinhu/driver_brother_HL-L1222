@@ -84,9 +84,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     queueList->setModel(queueModel);
     const int filaIdx = tabWidget->addTab(queueList, tr("Fila"));
     tabWidget->setTabToolTip(filaIdx, tr(
-        "Dica: print do Brave (ou outro navegador Chromium) pode falhar de "
-        "forma intermitente por bug upstream do navegador. Workaround: no "
-        "Brave use 'Salvar como PDF' e abra o PDF no Okular para imprimir."));
+        "Dica: print do Brave e flakey (bug Brave-specific, stack privacy/"
+        "security). Use Firefox para imprimir paginas web direto, ou no "
+        "Brave 'Salvar como PDF' + abrir no Okular para imprimir."));
 
     // Aba 1: Diagnóstico (E14.2.3) — IPrinterStatus polling.
     auto status_provider = std::make_unique<LazyPrinterStatus>(device);
