@@ -475,4 +475,4 @@
 | | | | | | | | |
 | 23.2 | Tarefa | Live-test em hardware: rodar `brhll1222-admin` (CLI) com novos comandos + capturar resposta firmware para confirmar field names esperados. Atualizar parser se firmware retornar nomes diferentes do inferido. | Média | 23.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
-| 23.3 | Tarefa | GUI: aba "Diagnóstico" expandir com `MaintenanceInfo.last_jam_place`, `next_drum_replacement_pages`, `device_datetime` mostrado. | Baixa | 23.1 | Fácil | ⏳ Pendente | — |
+| 23.3 | Tarefa | GUI: aba "Diagnóstico" expandir com `MaintenanceInfo.last_jam_place`, `next_drum_replacement_pages`, `device_datetime` mostrado. | Baixa | 23.1 | Fácil | ✅ Concluído (Capacidades + Manutenção detalhada + Metadata sections) | ✓ |

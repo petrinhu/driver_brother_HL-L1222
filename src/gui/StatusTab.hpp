@@ -63,6 +63,11 @@ private:
         PrinterIdentity identity;
         SupplyLevels supplies;
         MaintenanceAlerts alerts;
+        // E23.3: campos extras descobertos via RE de BRAppDevKitQuery2.dll.
+        FunctionCapability capability;
+        MaintenanceInfo maintenance;
+        ModelInfo model_extra;
+        DeviceDateTime datetime;
     };
     void apply_snapshot(const StatusSnapshot& s);
     bool query_in_flight_ = false;
@@ -81,6 +86,19 @@ private:
     QLabel* next_care_lbl_;
     QPushButton* refresh_btn_;
     QPushButton* toggle_poll_btn_;
+
+    // E23.3: novos labels.
+    QLabel* cap_max_res_lbl_;
+    QLabel* cap_engine_lbl_;
+    QLabel* cap_features_lbl_;
+    QLabel* mtn_total_pages_lbl_;
+    QLabel* mtn_last_jam_place_lbl_;
+    QLabel* mtn_next_drum_lbl_;
+    QLabel* mtn_next_toner_lbl_;
+    QLabel* mtn_next_pickup_lbl_;
+    QLabel* model_region_lbl_;
+    QLabel* model_lang_lbl_;
+    QLabel* datetime_lbl_;
 
     LedState classify_leds(const StatusInfo& info) const;
 };

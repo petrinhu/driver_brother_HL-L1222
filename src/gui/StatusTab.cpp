@@ -53,7 +53,18 @@ StatusTab::StatusTab(std::unique_ptr<IPrinterStatus> status,
       jam_count_lbl_(new QLabel(QStringLiteral("—"), this)),
       next_care_lbl_(new QLabel(QStringLiteral("—"), this)),
       refresh_btn_(new QPushButton(tr("Atualizar agora"), this)),
-      toggle_poll_btn_(new QPushButton(tr("Pausar polling"), this)) {
+      toggle_poll_btn_(new QPushButton(tr("Pausar polling"), this)),
+      cap_max_res_lbl_(new QLabel(QStringLiteral("—"), this)),
+      cap_engine_lbl_(new QLabel(QStringLiteral("—"), this)),
+      cap_features_lbl_(new QLabel(QStringLiteral("—"), this)),
+      mtn_total_pages_lbl_(new QLabel(QStringLiteral("—"), this)),
+      mtn_last_jam_place_lbl_(new QLabel(QStringLiteral("—"), this)),
+      mtn_next_drum_lbl_(new QLabel(QStringLiteral("—"), this)),
+      mtn_next_toner_lbl_(new QLabel(QStringLiteral("—"), this)),
+      mtn_next_pickup_lbl_(new QLabel(QStringLiteral("—"), this)),
+      model_region_lbl_(new QLabel(QStringLiteral("—"), this)),
+      model_lang_lbl_(new QLabel(QStringLiteral("—"), this)),
+      datetime_lbl_(new QLabel(QStringLiteral("—"), this)) {
 
     // Painel LEDs imitando o hardware da L1222: Ready (verde) + Status
     // (laranja). Ambos QFrame redondos via stylesheet; estado mapeado
@@ -128,7 +139,28 @@ StatusTab::StatusTab(std::unique_ptr<IPrinterStatus> status,
     auto* maint_form = new QFormLayout(maint_box);
     maint_form->addRow(tr("Atolamentos:"), jam_count_lbl_);
     maint_form->addRow(tr("Próx. cuidado (pgs):"), next_care_lbl_);
+    maint_form->addRow(tr("Total páginas impressas:"), mtn_total_pages_lbl_);
+    maint_form->addRow(tr("Último jam (local):"), mtn_last_jam_place_lbl_);
+    maint_form->addRow(tr("Troca drum (pgs):"), mtn_next_drum_lbl_);
+    maint_form->addRow(tr("Troca toner (pgs):"), mtn_next_toner_lbl_);
+    maint_form->addRow(tr("Troca pickup (pgs):"), mtn_next_pickup_lbl_);
     layout->addWidget(maint_box);
+
+    // E23.3: caixa Capacidades (FunctionCapability).
+    auto* cap_box = new QGroupBox(tr("Capacidades"), this);
+    auto* cap_form = new QFormLayout(cap_box);
+    cap_form->addRow(tr("Resolução máx (dpi):"), cap_max_res_lbl_);
+    cap_form->addRow(tr("Engine type:"), cap_engine_lbl_);
+    cap_form->addRow(tr("Features:"), cap_features_lbl_);
+    layout->addWidget(cap_box);
+
+    // E23.3: caixa Detalhes do modelo + data/hora do device.
+    auto* meta_box = new QGroupBox(tr("Metadata"), this);
+    auto* meta_form = new QFormLayout(meta_box);
+    meta_form->addRow(tr("Região:"), model_region_lbl_);
+    meta_form->addRow(tr("Idioma:"), model_lang_lbl_);
+    meta_form->addRow(tr("Data/hora device:"), datetime_lbl_);
+    layout->addWidget(meta_box);
 
     auto* btn_row = new QHBoxLayout();
     btn_row->addWidget(refresh_btn_);
@@ -282,6 +314,63 @@ void StatusTab::apply_snapshot(const StatusSnapshot& s) {
         ? QString::number(*s.alerts.jam_count) : QStringLiteral("—"));
     next_care_lbl_->setText(s.alerts.next_care_pages
         ? QString::number(*s.alerts.next_care_pages) : QStringLiteral("—"));
+
+    // E23.3: capacidades.
+    cap_max_res_lbl_->setText(s.capability.max_resolution_dpi
+        ? QString::number(*s.capability.max_resolution_dpi)
+        : QStringLiteral("—"));
+    cap_engine_lbl_->setText(s.capability.engine_type
+        ? QString::fromStdString(*s.capability.engine_type)
+        : QStringLiteral("—"));
+    QStringList feats;
+    if (s.capability.printer.value_or(false)) feats << QStringLiteral("printer");
+    if (s.capability.scanner.value_or(false)) feats << QStringLiteral("scanner");
+    if (s.capability.fax.value_or(false)) feats << QStringLiteral("fax");
+    if (s.capability.duplex.value_or(false)) feats << QStringLiteral("duplex");
+    if (s.capability.color.value_or(false)) feats << QStringLiteral("color");
+    if (s.capability.wifi.value_or(false)) feats << QStringLiteral("wifi");
+    if (s.capability.ethernet.value_or(false)) feats << QStringLiteral("ethernet");
+    cap_features_lbl_->setText(feats.isEmpty()
+        ? QStringLiteral("—") : feats.join(QStringLiteral(", ")));
+
+    // E23.3: manutenção detalhada.
+    mtn_total_pages_lbl_->setText(s.maintenance.total_pages_printed
+        ? QString::number(*s.maintenance.total_pages_printed)
+        : QStringLiteral("—"));
+    mtn_last_jam_place_lbl_->setText(s.maintenance.last_jam_place
+        ? QString::fromStdString(*s.maintenance.last_jam_place)
+        : QStringLiteral("—"));
+    mtn_next_drum_lbl_->setText(s.maintenance.next_drum_replacement_pages
+        ? QString::number(*s.maintenance.next_drum_replacement_pages)
+        : QStringLiteral("—"));
+    mtn_next_toner_lbl_->setText(s.maintenance.next_toner_replacement_pages
+        ? QString::number(*s.maintenance.next_toner_replacement_pages)
+        : QStringLiteral("—"));
+    mtn_next_pickup_lbl_->setText(s.maintenance.next_pickup_roller_replacement_pages
+        ? QString::number(*s.maintenance.next_pickup_roller_replacement_pages)
+        : QStringLiteral("—"));
+
+    // E23.3: model extras + datetime.
+    model_region_lbl_->setText(s.model_extra.region
+        ? QString::fromStdString(*s.model_extra.region)
+        : QStringLiteral("—"));
+    model_lang_lbl_->setText(s.model_extra.language
+        ? QString::fromStdString(*s.model_extra.language)
+        : QStringLiteral("—"));
+    if (s.datetime.raw) {
+        // Tenta formatar "YYYY-MM-DD HH:MM:SS" se campos preenchidos.
+        if (s.datetime.year && s.datetime.month && s.datetime.day
+            && s.datetime.hour && s.datetime.minute && s.datetime.second) {
+            datetime_lbl_->setText(QString::asprintf(
+                "%04u-%02u-%02u %02u:%02u:%02u",
+                *s.datetime.year, *s.datetime.month, *s.datetime.day,
+                *s.datetime.hour, *s.datetime.minute, *s.datetime.second));
+        } else {
+            datetime_lbl_->setText(QString::fromStdString(*s.datetime.raw));
+        }
+    } else {
+        datetime_lbl_->setText(QStringLiteral("—"));
+    }
 }
 
 void StatusTab::refresh() {
@@ -298,6 +387,12 @@ void StatusTab::refresh() {
             snap.identity = status_->printer_identity();
             snap.supplies = status_->supply_levels();
             snap.alerts = status_->maintenance_alerts();
+            // E23.3: queries extras com soft-fail (interfaces antigas
+            // retornam {} via default no IPrinterStatus).
+            snap.capability = status_->function_capability();
+            snap.maintenance = status_->maintenance_info();
+            snap.model_extra = status_->model_info();
+            snap.datetime = status_->device_datetime();
         } catch (...) {
             // Fields ficam vazios.
         }
