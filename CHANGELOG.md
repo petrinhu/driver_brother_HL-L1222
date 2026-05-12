@@ -5,6 +5,15 @@ Versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+(nada acumulado desde v1.1.0)
+
+---
+
+## [1.1.0] - 2026-05-12
+
+### Release notes
+Release stable com CUPS integration nativa + Mode9 encoder Brother + libusb-only architecture + telemetria firmware via Bulk IN + UI Qt6 expandida. Todos os 4 bloqueadores release identificados na auditoria A11 foram resolvidos: BUG-BRAVE (confirmado upstream Chromium), CLEANUP.1 (sudoers substituído por udev rule + group lp), CLEANUP.2 (blacklist usblp versionado + libusb-only doc), VAL.4 (A4 smoke validado em hardware; Letter/Legal/A5/B5 movidos para VAL.4-EXT follow-up).
+
 ### Added (Adicionado)
 - **CUPS integration nativa (E9.1)**: `cupswrapper/brhll1222.ppd` PPD independente da árvore Brother oficial; `src/infra/cups/rastertobrother.cpp` filter C++20 (PWG raster → BrotherBlockEncoder → PJL+PCL+Mode9); `scripts/install.sh` estendido com detecção URI USB e criação de fila CUPS `brhll1222`. Smoke-testado: `gs -sDEVICE=pwgraster | rastertobrother` produz 10.5 KB válidos a partir de 22 KB PWG raster.
 - **`BrotherBlockEncoder` é o único encoder suportado**. `Mode9PclEncoder` (PCL5 standard) e `BrotherL1222Encoder` (legacy RLE) removidos: ambos descartados silenciosamente pelo firmware L1222 entry-level, que aceita exclusivamente o formato proprietário Brother PCL Mode 1030. Confirmado byte-a-byte via captura USB do driver oficial e re-validado empiricamente em 2026-05-06 (89 KB output PCL standard enviado + PAGECOUNT inalterado). Encoder funcional validado em hardware físico Brother HL-L1222 plugado, 600 dpi A4. Imprime Lorem Ipsum perfeito (foto-validado 2026-05-06). Emite formato proprietário Brother decifrado: PJL header completo + PCL setup byte-exato (`\x1B"E"\x1B&l26a6d1E\x1B&l1001H\x1B&u600D\x1B*t600R\x1B&l1X\x1B&l0S\x1B*b1030m`) + bands de 128 linhas em layout `<N>w\x00<L><concat lines Mode9>` + footer `1030M\x0C` + `@PJL EOJ` + UEL. Confirmação cronológica: vertical bars (REPLACE bug) → text com artefatos (seed reset bug) → output perfeito (sem reset). Mantém seed contínuo entre bands.
@@ -88,6 +97,15 @@ Format based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 Versioning [SemVer 2.0.0](https://semver.org/).
 
 ## [Unreleased]
+
+(nothing accumulated since v1.1.0)
+
+---
+
+## [1.1.0] - 2026-05-12
+
+### Release notes
+Stable release with native CUPS integration, Brother Mode9 encoder, libusb-only USB architecture, firmware telemetry via Bulk IN, and expanded Qt6 GUI. All four release blockers identified in audit A11 are resolved: BUG-BRAVE (confirmed upstream Chromium), CLEANUP.1 (sudoers replaced by udev rule + group lp), CLEANUP.2 (usblp blacklist versioned with libusb-only documentation), VAL.4 (A4 smoke validated on hardware; Letter/Legal/A5/B5 moved to VAL.4-EXT follow-up).
 
 ### Added
 - `Mode9Codec`: encoder + decoder for PCL Compression Mode 9 / Brother BrMode1030. Delta-row algorithm reverse-engineered byte-exact from `ADKCore.dll` (Brother App Dev Kit). 11 property roundtrip tests.
