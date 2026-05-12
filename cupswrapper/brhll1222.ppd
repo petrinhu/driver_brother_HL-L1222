@@ -102,7 +102,23 @@
 *DefaultMediaType: PLAIN
 *MediaType PLAIN/Plain Paper: ""
 *MediaType RECYCLED/Recycled Paper: ""
+*MediaType THIN/Thin Paper: ""
+*MediaType THICK/Thick Paper: ""
+*MediaType THICKER/Thicker Paper: ""
+*MediaType BOND/Bond Paper: ""
+*MediaType ENVELOPE/Envelope: ""
+*MediaType LABEL/Label: ""
 *CloseUI: *MediaType
+
+*%==== Media weight (65-163 g/m^2 conforme spec HL-L1222) ====
+*OpenUI *MediaWeight/Media Weight: PickOne
+*OrderDependency: 29 AnySetup *MediaWeight
+*DefaultMediaWeight: G75_90
+*MediaWeight G65_75/65-75 g/m^2 (light): ""
+*MediaWeight G75_90/75-90 g/m^2 (standard plain): ""
+*MediaWeight G90_105/90-105 g/m^2 (mid-weight): ""
+*MediaWeight G105_163/105-163 g/m^2 (heavy/cardstock): ""
+*CloseUI: *MediaWeight
 
 *%==== Resolution =================================
 *OpenUI *Resolution/Resolution: PickOne

@@ -118,6 +118,13 @@ JobConfig parse_options(const std::string& opts, const std::string& job_name,
             cfg.paper = map_paper(val);
         } else if (key == "MediaType") {
             cfg.media_type = map_media(val);
+        } else if (key == "MediaWeight") {
+            // Buckets PPD: G65_75, G75_90, G90_105, G105_163.
+            // Toma valor médio do range, papel pesado triggera HALF feed.
+            if (val == "G65_75") cfg.media_weight = 70;
+            else if (val == "G75_90") cfg.media_weight = 82;
+            else if (val == "G90_105") cfg.media_weight = 97;
+            else if (val == "G105_163") { cfg.media_weight = 134; cfg.paper_feed_speed = "HALF"; }
         } else if (key == "InputSlot") {
             cfg.source_tray = val;
         } else if (key == "Resolution") {

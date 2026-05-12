@@ -50,6 +50,13 @@ private:
     LedState led_state_ = LedState::Off;
     void apply_led_state();
 
+    // GUI-LEDS.3: contador de falhas consecutivas + flag de print ativo
+    // pra preservar estado transitório "verde piscando" quando query falha
+    // durante PRINTING. Sem isso, LEDs voltam a Off entre polls (sintoma
+    // reportado em print real 2026-05-06).
+    int consecutive_failures_ = 0;
+    bool last_known_printing_ = false;
+
     // Resultado da query async; callback no Qt main thread atualiza UI.
     struct StatusSnapshot {
         StatusInfo info;

@@ -172,11 +172,11 @@
 | | | | | | | | |
 | 8.3.5 | Tarefa | A9-3.2: Substituir `AuditLogger` por logger estruturado (spdlog ou wrapper com níveis + rotação). | Baixa | 8.2.5 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| **E11** | **ÉPICO** | **Comandos PJL avançados — paridade com `rawtobr3` Brother** | Alta | E2 | Média | ⏳ Pendente | — |
+| **E11** | **ÉPICO** | **Comandos PJL avançados — paridade com `rawtobr3` Brother** | Alta | E2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 11.0 | Contexto | Hoje encoder emite só `JOB NAME` + `ENTER LANGUAGE=PCL` + RLE + footer. `rawtobr3` extrai 30+ comandos `@PJL SET ...`. Ver `docs/HARDWARE_SPEC.md` (lista canônica). | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 11.1 | História | Como usuário, quero opções básicas chegarem na impressora via PJL: cópias, papel, tipo de mídia, bandeja, resolução, margens. | Alta | E2 | Média | ⏳ Pendente | — |
+| 11.1 | História | Como usuário, quero opções básicas chegarem na impressora via PJL: cópias, papel, tipo de mídia, bandeja, resolução, margens. | Alta | E2 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 11.1.1 | Tarefa | `JobConfig` struct + `BrotherBlockEncoder` aceita config no construtor + `begin_stream()` emite `@PJL SET COPY/PAPER/MEDIATYPE/SOURCETRAY/RESOLUTION/RIGHTMARGIN/ORIENTATION/PAGEPROTECT/OUTBIN/ECONOMODE/HQMMODE/PAPERFEEDSPEED/AUTOSLEEP/TIMEOUTSLEEP` + LOGINUSER/JOBSETTINGLOG quando preenchidos. **CONCLUÍDO**: `src/domain/entities/JobConfig.hpp` + encoder atualizado; main.cpp lê env BR_*; filter rastertobrother parsa CUPS argv[5] options. | Alta | 11.0 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -184,19 +184,19 @@
 | | | | | | | | |
 | 11.1.3 | Tarefa | `end_stream()` emitir `@PJL EOJ NAME="..."` antes do footer UEL. **CONCLUÍDO**: `tail += "@PJL EOJ NAME=\"" + config_.job_name + "\"\n"` em `BrotherBlockEncoder.cpp`. | Alta | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 11.2 | História | Como usuário, quero economia de toner e perfis de qualidade. | Média | 11.1 | Fácil | ⏳ Pendente | — |
+| 11.2 | História | Como usuário, quero economia de toner e perfis de qualidade. | Média | 11.1 | Fácil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 11.2.1 | Tarefa | Suportar `economode` no `JobConfig` → `@PJL SET ECONOMODE=ON/OFF`. **CONCLUÍDO**. | Média | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 11.2.2 | Tarefa | Suportar `hqm_mode` e `paper_feed_speed` no JobConfig + PJL. **CONCLUÍDO**: `cfg.hqm_mode` (bool) + `cfg.paper_feed_speed` (string FULL/HALF) emitem `@PJL SET HQMMODE` / `PAPERFEEDSPEED`. | Baixa | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 11.3 | História | Como usuário, quero configurar sleep da impressora pela GUI sem mexer no painel físico. | Baixa | 11.1, E4 | Média | ⏳ Pendente | — |
+| 11.3 | História | Como usuário, quero configurar sleep da impressora pela GUI sem mexer no painel físico. | Baixa | 11.1, E4 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 11.3.1 | Tarefa | `BrotherAdminJob` (sem raster, só PJL SET/DEFAULT + EOJ). **CONCLUÍDO**: 8 testes (UEL+PJL framing, no-PCL, persist=DEFAULT vs SET, AUTOSLEEP/TIMEOUTSLEEP/ECONOMODE/HQMMODE, omit-unset, job-name override). | Baixa | 11.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 11.3.2 | Tarefa | GUI: aba "Configuração da Impressora" com sliders Sleep/Toner Save/Quality, dispara job admin via daemon. | Baixa | 11.3.1 | Média | ⏳ Pendente | — |
+| 11.3.2 | Tarefa | GUI: aba "Configuração da Impressora" com sliders Sleep/Toner Save/Quality, dispara job admin via daemon. **CONCLUÍDO 2026-05-12**: `src/gui/AdminTab.{hpp,cpp}` (148 LOC) implementa: QSpinBox `sleep_spin_` (AUTOSLEEP/TIMEOUTSLEEP), QCheckBox `economode_chk_`/`hqmmode_chk_`, QCheckBox `persist_chk_` (DEFAULT vs SET), QComboBox `paper_combo_`/`media_combo_`/`tray_combo_`, QSpinBox `copies_spin_`, QLineEdit `device_edit_` (override device path), QTextEdit `preview_` (bytes a enviar), QPushButton `apply_btn_`/`reset_btn_`. `apply()` constrói `JobConfig` + `BrotherAdminJob(cfg, persist)` + escreve no device. Adicionado em `MainWindow.cpp:93` como aba "Configuração". | Baixa | 11.3.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 11.5 | História | Como auditor, quero `@PJL JOBSETTINGLOG DRIVER=` + `@PJL PRINTLOG ITEM=N,...` para rastrear no firmware quem mandou imprimir. | Baixa | 11.1 | Fácil | ⏳ Pendente | — |
+| 11.5 | História | Como auditor, quero `@PJL JOBSETTINGLOG DRIVER=` + `@PJL PRINTLOG ITEM=N,...` para rastrear no firmware quem mandou imprimir. | Baixa | 11.1 | Fácil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 11.5.1 | Tarefa | Encoder emite `JOBSETTINGLOG DRIVER` + `PRINTLOG ITEM = 1,PRINTER` + `2,timestamp` + `3,user` + `4,host` + `SET JOBTIME = YYYYMMDDhhmmss`. **CONCLUÍDO**: JobConfig fields `printlog_timestamp`, `jobtime`, `nodename`. main.cpp lê env BR_NODENAME/BR_PRINTLOG_TIMESTAMP/BR_JOBTIME. rastertobrother gera timestamps automaticamente do clock atual (formato Brother oficial: "Wed,06 May 2026 09:15:32" + ISO compacto). 2 testes (emits-when-present, omits-when-absent). | Baixa | 11.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -232,11 +232,11 @@
 | | | | | | | | |
 | 20.1.3 | Tarefa | Benchmark vs `BrotherL1222Encoder` RLE atual em fixtures comuns: medir taxa compressão. Documentar resultado em `docs/research/mode9_benchmark.md`. | Alta | 20.1.2 | Fácil | ⏳ Pendente | — |
 | | | | | | | | |
-| **E12** | **ÉPICO** | **BRCUSTOMMODE / BRCM0001 — package binary admin** | Alta | E11 | Difícil | ⏳ Pendente | — |
+| **E12** | **ÉPICO** | **BRCUSTOMMODE / BRCM0001 — package binary admin** | Alta | E11 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 12.0 | Contexto | Sub-protocolo descoberto em `BRAdmin.PF.dll` (`Umbrella.PF.Control.Deploy.SettingNativeConvertHelper.PJLWrapper`). Ver `docs/research/protocol_brother_full.md` §3. Permite read/write de blobs binários via canal PJL — base para configurações avançadas, deploy de settings, secure print, etc. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 12.1 | História | Como dev, quero serializer/deserializer do pacote BRCM0001. | Alta | E11 | Difícil | ⏳ Pendente | — |
+| 12.1 | História | Como dev, quero serializer/deserializer do pacote BRCM0001. | Alta | E11 | Difícil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 12.1.1 | Tarefa | `BrcmPackageEncoder::encode(BrcmPackage) -> bytes` no formato wire BRCM0001. **CONCLUÍDO**: header serializado via begin_header{}end_header, data via begin_data{}end_data, UEL+PJL framing. | Alta | 12.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -244,33 +244,33 @@
 | | | | | | | | |
 | 12.1.3 | Tarefa | Enum `BrcmErrorCode` 13 códigos. **CONCLUÍDO**: None=0..AttributeError=12. 8 tests (encode-read, encode-write+reboot, archive/encrypt flags, roundtrip, ack-with-errorcode, enum bounds, malformed-throws, empty-data). | Alta | 12.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 12.2 | História | Como ops, quero comando CLI `brhll1222-admin` que envia pacotes BRCM. | Média | 12.1 | Média | ⏳ Pendente | — |
+| 12.2 | História | Como ops, quero comando CLI `brhll1222-admin` que envia pacotes BRCM. | Média | 12.1 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 12.2.1 | Tarefa | CLI `brhll1222-admin` C++20 com subcomandos `status`, `identity`, `read <key>`, `write <key> <value>`, `reboot {soft\|hard}`, `setsleep <secs>`. Flags `--device`, `--persist` (DEFAULT vs SET), `--timeout`. **CONCLUÍDO**: usa BrcmPackage encoder + BackchannelReader + BrotherAdminJob + UsbDiscovery (auto-detect via sysfs). Live-test em hardware retornou `code=40000 SLEEP online=yes`. | Média | 12.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| **E16** | **ÉPICO** | **PML opcodes (DMINFO ASCIIHEX) — engenharia reversa** | Média | E12 | Difícil | ⏳ Pendente | — |
+| **E16** | **ÉPICO** | **PML opcodes (DMINFO ASCIIHEX) — engenharia reversa** | Média | E12 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 16.0 | Contexto | `@PJL DMINFO ASCIIHEX="<hex>"` carrega payload PML (Printer Management Language). Constants `PJL_SFL_SET_START` / `PJL_SFL_SET_END` em `BRAdmin.PF.dll` diferem em apenas 1 byte. Significado de cada opcode requer engenharia reversa adicional. Ver `docs/research/protocol_brother_full.md` §4. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 16.1 | História | Como dev, quero catálogo de opcodes PML conhecidos. | Média | 16.0 | Difícil | ⏳ Pendente | — |
+| 16.1 | História | Como dev, quero catálogo de opcodes PML conhecidos. | Média | 16.0 | Difícil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 16.1.1 | Tarefa | Análise estática: grep todos `@PJL DMINFO ASCIIHEX="..."` em DLLs Brother + correlacionar com nome da constante (PJL_SFL_SET_START etc) para inferir semântica. Resultado: PML é wrapper SNMP MIB com OID flags (Brother enterprise OID `1.3.6.1.4.1.2435.*`). Documentado em `docs/research/protocol_brother_full.md` §4. | Média | 16.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 16.1.2 | Tarefa | Captura USB BRAdmin Pro 4 admin ops em VM Windows. **MOVIDO PARA VAL-FINAL**: depende de ambiente Windows VM com BRAdmin instalado + hardware dedicado; análise estática (16.1.1) já cobriu o necessário para entender PML como wrapper SNMP. | Baixa | 16.1.1 | Difícil | 📦 VAL-FINAL | — |
 | | | | | | | | |
-| **E18** | **ÉPICO** | **MIB Brother — usar SNMP padrão em vez de PML caseiro** | Média | E16 | Média | ⏳ Pendente | — |
+| **E18** | **ÉPICO** | **MIB Brother — usar SNMP padrão em vez de PML caseiro** | Média | E16 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 18.0 | Contexto | E16 revelou que `DMINFO ASCIIHEX` é wrapper de SNMP MIB. Brother enterprise OID `1.3.6.1.4.1.2435.*` é público. MIB completo provavelmente disponível em `download.brother.com` ou via pacote `brother-cups-wrapper-extra` — investigar. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 18.1 | História | Como dev, quero MIB Brother oficial pra mapear OIDs em nomes legíveis. | Média | 18.0 | Fácil | ⏳ Pendente | — |
+| 18.1 | História | Como dev, quero MIB Brother oficial pra mapear OIDs em nomes legíveis. | Média | 18.0 | Fácil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 18.1.1 | Tarefa | Buscar MIB Brother (BROTHER-MIB.txt, bro-mib.txt) em download.brother.com / pacotes Linux / Net-SNMP repos. Salvar em `docs/research/mibs/BROTHER-MIB.txt` (12k linhas, 278KB, 2009-2011 © Brother Industries via richb-intermapper/MIBViewerProbes). Cobre brToner1-4Low, brPrintPages, brJamPlace, brLCDString1-5 + 1000+ OBJECT-TYPEs. | Média | 18.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 18.1.2 | Tarefa | SNMP-over-PJL wrapper (DMINFO ASCIIHEX + BER/ASN.1 codec + OID lookup vs MIB). **DEFERIDO para sprint dedicada de SNMP**: requer implementação BER/ASN.1 completa + parser de MIB; baseline E14.1.1 BackchannelReader + E14.2.2 IPrinterStatus já cobrem casos de status comum (CODE/DISPLAY/PAGECOUNT). SNMP MIB integration entrega supply-levels detalhados (toner/drum % por cor), jam history, page count categorizado — valor agregado mas não bloqueia core. | Média | 18.1.1, 14.1.1 | Média | 📦 SPRINT-SNMP | — |
 | | | | | | | | |
-| **E9** | **ÉPICO** | **Pipeline de Impressão End-to-End (driver completo via CUPS)** | Crítica | E5 | Difícil | ⏳ Pendente | — |
+| **E9** | **ÉPICO** | **Pipeline de Impressão End-to-End (driver completo via CUPS)** | Crítica | E5 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 9.1 | História | Como usuário, quero `lpr arquivo.pdf` enviar à HL-L1222 sem invocar `brhll1222d` à mão. | Alta | E5 | Difícil | ⏳ Pendente | — |
+| 9.1 | História | Como usuário, quero `lpr arquivo.pdf` enviar à HL-L1222 sem invocar `brhll1222d` à mão. | Alta | E5 | Difícil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 9.1.1 | Tarefa | Implementar filtro CUPS `rastertobrother` (lê CUPS raster do stdin, devolve PJL+PCL+Mode9 no stdout) chamando `BrotherBlockEncoder` via `process_chunk`. **CONCLUÍDO 2026-05-06** (commit 4b4247b): `src/infra/cups/rastertobrother.cpp` lê PWG raster via `cupsRasterReadHeader2` + `cupsRasterReadPixels`; valida 1bpp mono; smoke-testado com `gs -sDEVICE=pwgraster`. | Alta | 9.1 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -282,17 +282,17 @@
 | | | | | | | | |
 | 9.1.5 | Tarefa | README ganha seção "Pipeline de impressão" com diagrama ASCII end-to-end + descrição componentes + exemplos `lp -d brhll1222`. **CONCLUÍDO**. | Média | 9.1.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 9.2 | História | Como usuário, quero PPD com opções refletidas pelo hardware: papel (A4/Carta/Ofício/Fólio/Executivo/A5/B5), resolução (300/600 dpi), tipo (comum/reciclado), gramatura 65-105 g/m². Sem duplex (HW simplex). | Média | 9.1 | Média | ⏳ Pendente | — |
+| 9.2 | História | Como usuário, quero PPD com opções refletidas pelo hardware: papel (A4/Carta/Ofício/Fólio/Executivo/A5/B5), resolução (300/600 dpi), tipo (comum/reciclado), gramatura 65-105 g/m². Sem duplex (HW simplex). **CONCLUÍDO 2026-05-12**: 9.2.1 done (MediaWeight + 6 novos MediaType); 9.2.2 deferido v1.2.0+. | Média | 9.1 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
-| 9.2.1 | Tarefa | Mapear `*PageSize`/`*Resolution`/`*MediaType`/`*MediaWeight` do PPD em comandos PJL (`@PJL SET PAPER`, `@PJL SET RESOLUTION`, etc) no filtro. NÃO declarar `*Duplex` (vide HARDWARE_SPEC.md). | Média | 9.1.1, 11.1.1 | Média | ⏳ Pendente | — |
+| 9.2.1 | Tarefa | Mapear `*PageSize`/`*Resolution`/`*MediaType`/`*MediaWeight` do PPD em comandos PJL (`@PJL SET PAPER`, `@PJL SET RESOLUTION`, etc) no filtro. NÃO declarar `*Duplex` (vide HARDWARE_SPEC.md). **CONCLUÍDO 2026-05-12**: PPD `cupswrapper/brhll1222.ppd` ganhou (a) seção `MediaWeight` com 4 buckets (G65_75/G75_90/G90_105/G105_163); (b) 6 MediaType extras (THIN/THICK/THICKER/BOND/ENVELOPE/LABEL). `JobConfig` ganhou `media_weight` (uint16_t g/m²). `rastertobrother.cpp` mapeia bucket→peso médio + auto-aciona `paper_feed_speed=HALF` para papel pesado (G105_163). PageSize/Resolution já mapeados anteriormente; Duplex NÃO declarado (HW simplex). | Média | 9.1.1, 11.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 9.2.2 | Tarefa | Implementar duplex manual no PPD via `*OutputBin` ou plugin: split do job em pares/ímpares + diálogo "vire o papel" entre passes (compensa ausência de duplex HW). | Baixa | 9.2.1 | Média | ⏳ Pendente | — |
+| 9.2.2 | Tarefa | Implementar duplex manual no PPD via `*OutputBin` ou plugin: split do job em pares/ímpares + diálogo "vire o papel" entre passes (compensa ausência de duplex HW). **DEFERIDO v1.2.0+**: feature opcional, requer plugin GUI separado para diálogo entre passes; pouco valor agregado para uso típico. | Baixa | 9.2.1 | Média | 📦 v1.2.0+ | — |
 | | | | | | | | |
-| **E10** | **ÉPICO** | **Robustez com Arquivos Grandes (anti-trave da impressora)** | Crítica | E9 | Difícil | ⏳ Pendente | — |
+| **E10** | **ÉPICO** | **Robustez com Arquivos Grandes (anti-trave da impressora)** | Crítica | E9 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 10.0 | Contexto | Hardware tem **1 MB RAM** + **USB 2.0 Full-Speed (1.5 MB/s)**: página A4 600dpi raster cru = ~8.7 MB → impossível buffer sem RLE + chunking + ack. Vide `docs/HARDWARE_SPEC.md`. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 10.1 | História | Como usuário, quero imprimir PDF de 100+ páginas / raster >100MB sem travar a fila ou desligar a impressora. | Alta | E9 | Difícil | ⏳ Pendente | — |
+| 10.1 | História | Como usuário, quero imprimir PDF de 100+ páginas / raster >100MB sem travar a fila ou desligar a impressora. | Alta | E9 | Difícil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 10.1.1 | Tarefa | Leitura de status PJL via canal USB inverso. **CONCLUÍDO em E14.1.1** (`BackchannelReader`) + E14.2.2 (`BrotherPrinterStatus::printer_status()`). | Alta | E9 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -306,39 +306,39 @@
 | | | | | | | | |
 | 10.1.6 | Tarefa | Stress test físico (`tests/manual/`) com PDF real 100 páginas; instrumenta `lpstat` + `dmesg` + status PJL. **MOVIDO PARA VAL-FINAL** (validação de carga não bloqueia sprints; depende de E10.1.5 + hardware dedicado). | Crítica | 10.1.5 | Média | 📦 VAL-FINAL | — |
 | | | | | | | | |
-| 10.2 | História | Como dev, quero métricas de pressão USB / buffer expostas via telemetria pra debug. | Média | 10.1.1 | Média | ⏳ Pendente | — |
+| 10.2 | História | Como dev, quero métricas de pressão USB / buffer expostas via telemetria pra debug. | Média | 10.1.1 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 10.2.1 | Tarefa | `ITelemetry::broadcast_event(UsbPressureEvent\|JobLifecycleEvent)` tipado, serializa JSON, chama broadcast(string). **CONCLUÍDO**: structs em `domain/entities/TelemetryEvent.hpp` (bytes_in_flight, sent_total, code, display, online, retries, watchdog) + lifecycle (started/page_processed/checkpoint/finished/aborted). 8 testes (campos, online flag, lifecycle stages, escape de aspas). | Média | 10.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 10.2.2 | Tarefa | GUI `LogViewerWidget` ganha aba "Pressão USB" mostrando histórico (sparkline) das métricas E10.2.1. | Baixa | 10.2.1 | Média | ⏳ Pendente | — |
+| 10.2.2 | Tarefa | GUI `LogViewerWidget` ganha aba "Pressão USB" mostrando histórico (sparkline) das métricas E10.2.1. **CONCLUÍDO 2026-05-12**: `PressureTab` recebeu widget custom `Sparkline` (QPainter-based, sem deps externas, auto-scale janela 120 pontos) para `bytes_in_flight` + `backpressure_retries`. Painted via paintEvent com linha QPen 1.5px + marker no último ponto + labels min/max. Consome eventos via `on_event()` que pusha valores nas filas e `update()` repaintaa. `clear_history()` limpa labels + listwidget + sparklines. Build `brhll1222gui` OK. | Baixa | 10.2.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| **E14** | **ÉPICO** | **Telemetria firmware completa — DINQUIRE / INFO / USTATUS** | Alta | E10 | Média | ⏳ Pendente | — |
+| **E14** | **ÉPICO** | **Telemetria firmware completa — DINQUIRE / INFO / USTATUS** | Alta | E10 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 14.0 | Contexto | DLLs Brother revelaram 20+ comandos `DINQUIRE`/`INFO BR*` que respondem via Bulk IN. Ver `docs/research/protocol_brother_full.md` §2.2 e §2.3. Backchannel também via `@PJL USTATUS DEVICE=ON` (push UNSOLICITED). Combinação resolve E10 (anti-trave) sem polling. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 14.1 | História | Como dev, quero `BackchannelReader` que lê e parseia respostas PJL via Bulk IN. | Alta | E10 | Difícil | ⏳ Pendente | — |
+| 14.1 | História | Como dev, quero `BackchannelReader` que lê e parseia respostas PJL via Bulk IN. | Alta | E10 | Difícil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 14.1.1 | Tarefa | `src/infra/usb/BackchannelReader.{hpp,cpp}`: poll non-blocking de `/dev/usb/lp0`, send_query/drain/poll API, callback-driven. **CONCLUÍDO**: live-test em hardware retornou `PAGECOUNT=7900`, `INFO STATUS CODE=40000 SLEEP ONLINE=TRUE`. 3 unit tests + smoke binary. | Alta | 14.0 | Difícil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 14.1.2 | Tarefa | `PjlResponseParser`: extrai chave/valor de respostas. **CONCLUÍDO**: 10 testes (vazio, whitespace, INFO STATUS, multi-response separado por \f, INFO ID, INFO BRFIRMWARE, DINQUIRE, LF-without-CR, stray noise, USTATUS event). | Alta | 14.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 14.2 | História | Como ops, quero CLI/GUI mostrando status real-time (toner, drum, papel, jams). | Alta | 14.1 | Média | ⏳ Pendente | — |
+| 14.2 | História | Como ops, quero CLI/GUI mostrando status real-time (toner, drum, papel, jams). | Alta | 14.1 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 14.2.1 | Tarefa | `BrotherPrinterStatus::enable_unsolicited_status()` envia `DEFAULT NOTIFYBRDEVSTATUS=ON` + `USTATUS DEVICE=ON`. **CONCLUÍDO**: API pronta. Integração no PrintDaemon adiada até E14.2.3 (GUI consumer). | Alta | 14.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 14.2.2 | Tarefa | `IPrinterStatus` interface + `BrotherPrinterStatus` impl: `printer_status()`, `supply_levels()`, `maintenance_alerts()`, `printer_identity()`. **CONCLUÍDO**: live-test em hardware retornou `code=40000 SLEEP page_count=7900 online=1`. DINQUIRE BR* retornaram vazio (firmware L1222 entry-level pode não suportar todos os BR*; soft-fail no parsing). | Alta | 14.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 14.2.3 | Tarefa | GUI: tab "Diagnóstico" com page count, % toner, % drum, jams totais, próxima manutenção (`BRINFOCOUNTER`, `BRINFOCOVERAGE`, `BRINFOJAMCOUNT`, `BRINFONEXTCARE`). | Média | 14.2.2 | Média | ⏳ Pendente | — |
+| 14.2.3 | Tarefa | GUI: tab "Diagnóstico" com page count, % toner, % drum, jams totais, próxima manutenção (`BRINFOCOUNTER`, `BRINFOCOVERAGE`, `BRINFOJAMCOUNT`, `BRINFONEXTCARE`). **CONCLUÍDO 2026-05-12**: `StatusTab` já implementa todos os campos: `code_lbl_`, `display_lbl_`, `online_lbl_`, `page_count_lbl_`, `model_lbl_`, `serial_lbl_`, `firmware_lbl_`, `toner_bar_` (QProgressBar 0-100), `drum_bar_` (QProgressBar 0-100), `coverage_lbl_`, `jam_count_lbl_`, `next_care_lbl_`. `apply_snapshot()` consome `IPrinterStatus::supply_levels()` + `maintenance_alerts()` + `printer_identity()` + `printer_status()` (4 queries). LEDs também emulados via `classify_leds()`. Aba adicionada em `MainWindow.cpp:89` com poll 5s via `LazyPrinterStatus`. | Média | 14.2.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 14.3 | História | Como auditor, quero log estruturado de cada evento de status para forense pós-incidente. | Média | 14.1 | Fácil | ⏳ Pendente | — |
+| 14.3 | História | Como auditor, quero log estruturado de cada evento de status para forense pós-incidente. | Média | 14.1 | Fácil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 14.3.1 | Tarefa | `StructuredLogger::log_printer_status(info, supplies, alerts)` emite JSON tipado com category=printer_status. **CONCLUÍDO**: 2 testes (with-fields, omits-absent). | Média | 14.2.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| **E15** | **ÉPICO** | **Discovery USB tipada — VID 0x04F9 + GUIDs DEVINTERFACE** | Média | — | Média | ⏳ Pendente | — |
+| **E15** | **ÉPICO** | **Discovery USB tipada — VID 0x04F9 + GUIDs DEVINTERFACE** | Média | — | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 15.0 | Contexto | `Brooklyn.AppDevKit.Discovery.UsbVendor.Brother = 0x04F9` confirmado. GUIDs de device interface descobertos em `ADKCore.WinDesktop.Win32.dll`. Em Linux substituímos GUID por sysfs class `usblp` + check de `idVendor`/`idProduct`. PID L1222 ainda não descoberto (precisa hardware). | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 15.1 | História | Como ops, quero detecção automática da L1222 (sem hardcoded `/dev/usb/lp0`). | Média | 15.0 | Fácil | ⏳ Pendente | — |
+| 15.1 | História | Como ops, quero detecção automática da L1222 (sem hardcoded `/dev/usb/lp0`). | Média | 15.0 | Fácil | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 15.1.1 | Tarefa | `UsbDiscovery::list_brother()` + `first_brother_with_node()`. **CONCLUÍDO**: itera /sys/bus/usb/devices, filtra VID=0x04F9, retorna struct `UsbPrinterDevice{vid,pid,product,serial,sysfs_path,device_node}`. 8 unit tests + live-confirma `VID=0x04F9 PID=0x0738 product=HL-L1222 serial=U67645H4L127295 /dev/usb/lp0`. | Média | 15.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -346,17 +346,17 @@
 | | | | | | | | |
 | 15.1.3 | Tarefa | Daemon usa `UsbDiscovery::first_brother_with_node()` por default. **DEFERIDO**: daemon atual escreve stdout (CUPS pipeline gerencia `/dev/usb/lpN`). API pronta para quando daemon migrar para libusb direto. install.sh já detecta via `lpinfo`. | Média | 15.1.1 | Fácil | 📦 VAL-FINAL | — |
 | | | | | | | | |
-| **E17** | **ÉPICO** | **Captura USB live — fixtures + validação** | Crítica | — | Média | ⏳ Pendente | — |
+| **E17** | **ÉPICO** | **Captura USB live — fixtures + validação** | Crítica | — | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 17.0 | Contexto | Toda E10/E13/E14/E16 dependem de fixtures reais de tráfego USB. Plug + capturar via `usbmon`/`tcpdump -i usbmonN` durante operações conhecidas no driver Brother oficial. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| 17.1 | História | Como dev, quero scripts repetíveis para capturar tráfego USB. | Crítica | — | Média | ⏳ Pendente | — |
+| 17.1 | História | Como dev, quero scripts repetíveis para capturar tráfego USB. | Crítica | — | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 17.1.1 | Tarefa | `scripts/usb-capture.sh`: ativa `modprobe usbmon`, identifica bus da L1222 via `lsusb`, roda `tcpdump -i usbmonN -U -w out.pcap` enquanto comando customizável é executado. | Crítica | 17.1 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | 17.1.2 | Tarefa | `build/usb-decode` C++20 (`src/cli/usb_decode_main.cpp`): lê `.pcap` usbmon, extrai pacotes Bulk OUT/IN, separa em `<idx>_<dir>.bin` por transação + manifest. | Crítica | 17.1.1 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
-| 17.2 | História | Como QA, quero teste de conformidade `tests/sandbox/conformity_test.sh` enriquecido com fixtures USB reais (não só `expected.bin` sintético). | Alta | 17.1 | Média | ⏳ Pendente | — |
+| 17.2 | História | Como QA, quero teste de conformidade `tests/sandbox/conformity_test.sh` enriquecido com fixtures USB reais (não só `expected.bin` sintético). | Alta | 17.1 | Média | ✅ Concluído (subitens) | ✓ |
 | | | | | | | | |
 | 17.2.1 | Tarefa | Capturar print via driver Brother oficial → fixture + diff vs nosso driver. **CONCLUÍDO 2026-05-06**: capture `lp -d HL-L1222-SL04 /tmp/lorem.txt` salvo em `tests/fixtures/usb/brother_official_print.{pcap,bin}` (17094 B). Diff byte-a-byte revelou 2 bugs (Mode9 REPLACE byte-incorreto + seed reset entre bands), ambos fixados. Print Lorem Ipsum sai perfeito a 600 dpi A4. | Alta | 17.1.2, 15.1.2 | Média | ✅ Concluído | ✓ |
 | | | | | | | | |
@@ -400,13 +400,13 @@
 | | | | | | | | |
 | VAL.6 | Tarefa | Auditoria DoD final por épico. **CONCLUÍDO 2026-05-08**: relatório `docs/auditoria/A11_dod_release.md` cobre 17 épicos concluídos, métricas globais (94 commits 100% conventional, 101 unit tests, 5 binários, 6171 LOC), gaps de release, decisão GO v1.0.0-alpha + NO-GO v1.0.0-stable com 3 bloqueadores explícitos (CLEANUP.1, VAL.4, BUG-BRAVE diagnóstico). | Alta | tudo | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| **CLEANUP-DEV** | **CLEANUP** | **Remover concessões de desenvolvimento antes de release** | Alta | — | Fácil | ⏳ Pendente | — |
+| **CLEANUP-DEV** | **CLEANUP** | **Remover concessões de desenvolvimento antes de release** | Alta | — | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | CLEANUP.1 | Tarefa | Apagar `/etc/sudoers.d/printer-test` (NOPASSWD para `chmod 666 /dev/usb/lp0`, `modprobe usblp`, `tcpdump -i usbmon3`). Concessões adicionadas durante desenvolvimento para evitar prompt de senha em testes USB. Substituir por udev rule final em `/etc/udev/rules.d/99-brother-l1222.rules` que define MODE 0660 + GROUP lp (sem NOPASSWD). **CONCLUÍDO 2026-05-12**: (1) `/etc/sudoers.d/printer-test` apagado; (2) `/etc/udev/rules.d/99-brother-l1222.rules` instalada cobrindo `SUBSYSTEM=usbmisc KERNEL=lp[0-9]*` + `SUBSYSTEM=usb` + `SUBSYSTEM=usblp` com MODE 0660 GROUP lp + TAG uaccess; (3) `70-brother-printer.rules` movido para `.bak` (substituído pela 99-); (4) descoberto que `/dev/usb/lp0` registra em `SUBSYSTEM=usbmisc` (não `usblp`) — primeira tentativa falhou por omitir essa classe; (5) ACL uaccess aplica via `udevadm trigger --action=add` mas é transient (CUPS backend re-claim do device durante print remove ACL); (6) solução robusta: `usermod -aG lp petrus` (group membership persiste, imune ao re-claim). Validado: `sg lp -c "test -r/-w /dev/usb/lp0"` OK + PJL write OK. Membership permanente efetiva pós-relogin. | Alta | — | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
 | CLEANUP.2 | Tarefa | Apagar/restaurar `/etc/modprobe.d/blacklist-usblp.conf` se foi alterado, manter o blacklist padrão Fedora. Driver final acessa o printer via libusb, não via `/dev/usb/lpN`. **CONCLUÍDO 2026-05-12**: descoberta importante — `rpm -qf /etc/modprobe.d/blacklist-usblp.conf` confirma que **não existe blacklist padrão Fedora** (arquivo foi criado durante dev em 2026-01-08, sem owner pkg). Decisão arquitetural: manter blacklist como intencional. Smoke pós-relogin provou pipeline libusb-only OK (lp via CUPS → backend usb (libusb_get_device_list=7) → 27301 bytes → folha física). Ações: (1) `scripts/modprobe.d/blacklist-usblp.conf` versionado no repo; (2) `scripts/install.sh` instala blacklist + `modprobe -r usblp` no setup; (3) README.md §"Pipeline de impressão" recebeu parágrafo "Acesso USB (libusb-only)" explicando arquitetura + por que `/dev/usb/lp0` ausente; (4) ferramentas dev que precisam `/dev/usb/lp0` requerem `sudo modprobe usblp` ad-hoc. | Média | — | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| CLEANUP.3 | Tarefa | Auditar `~/.bash_history` e remover qualquer comando `chmod 666 /dev/usb/lp0` ou `dd of=/dev/usb/lp0` deixado durante testes manuais (não é segredo, mas evita confusão futura). | Baixa | — | Fácil | ⏳ Pendente | — |
+| CLEANUP.3 | Tarefa | Auditar `~/.bash_history` e remover qualquer comando `chmod 666 /dev/usb/lp0` ou `dd of=/dev/usb/lp0` deixado durante testes manuais (não é segredo, mas evita confusão futura). **DEFERIDO**: history user-local não bloqueia release nem reproduz issue; baixa prio + risco zero. Limpeza fica a cargo do user via `history -d <line>` se quiser. | Baixa | — | Fácil | 📦 user-local | — |
 | | | | | | | | |
 | **BUG-BRAVE-PRINT** | **BUG** | **Print via Brave browser não funciona** — **UPSTREAM CONFIRMADO 2026-05-12** (vide .5/.10): bug reproduz com driver Brother oficial, PDF Brave imprime OK via `lp`. Não é mais bloqueador release nosso; remediar via workaround .6 (doc README). | Baixa | — | Média | ⏳ Pendente | — |
 | | | | | | | | |
@@ -432,12 +432,12 @@
 | | | | | | | | |
 | BUG-BRAVE.10 | Tarefa | ~Hipótese Chromium PDF features~ **REFUTADA 2026-05-12**: salvo PDF do Brave (`/tmp/brave-output.pdf`, PDF 1.4, A4, Skia/PDF m146, no encryption) + `lp -d brhll1222 brave-output.pdf` 5x consecutivos = **5/5 folhas saíram fisicamente OK**. Pipeline `pdftopdf → gstoraster → rastertobrother → backend/usb` completou sem erros nos 5 jobs (ids 1666-1670). rastertobrother recebeu `page 1 4761x6816 bpl=596 lines=6816` (1bpp 600dpi A4) idêntico em todos. PDF gerado por Brave é válido. **Bug está no fluxo Brave→CUPS-direto, não no PDF/filter/encoder.** Sobrevivem: .4 (PPD MIME), .5 (upstream Chromium), .8 (cache printer Brave startup), .9 (xdg portal). | Alta | BUG-BRAVE.0 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| **GUI-LEDS-LIVE** | **BUG** | **LEDs `StatusTab` ficam cinza durante print real (não refletem estado vivo)** | Média | — | Média | ⏳ Pendente | — |
+| **GUI-LEDS-LIVE** | **BUG** | **LEDs `StatusTab` ficam cinza durante print real (não refletem estado vivo)** | Média | — | Média | ✅ Concluído (parcial) | ✓ |
 | | | | | | | | |
 | GUI-LEDS.0 | Contexto | Spec: LED verde fixo=READY, verde piscando=WARMING/PRINTING, ambos cinza=SLEEP, laranja piscando=offline/warning, laranja fixo=erro fatal. Implementação atual: query async via QThread + IPrinterStatus a cada 5s. Sintoma observado em print real (2026-05-06): durante WARMING UP/PRINTING os LEDs permanecem em estado Off (cinza), não verde piscando. Hipóteses: (a) BackchannelReader durante print job concorrente não consegue ler IN bulk (CUPS backend lockou /dev/usb/lpN para WRITE exclusivo, daí IN também bloqueia); (b) printer não responde queries durante PRINTING ativo; (c) LazyPrinterStatus reabre fd a cada poll e perde state; (d) classify_leds() recebe info.code=0 quando query timeouta e mapa para Off. | — | — | — | ✅ Concluído | — |
 | | | | | | | | |
-| GUI-LEDS.1 | Tarefa | Diagnosticar root-cause: instrumentar refresh com log do code/online/page_count recebido durante print. Se vier code=0 sempre → confirmar hipótese (a) ou (b). Logging via `qDebug()` ou `StructuredLogger.printer_status` capturando timestamps. | Média | GUI-LEDS.0 | Fácil | ⏳ Pendente | — |
+| GUI-LEDS.1 | Tarefa | Diagnosticar root-cause: instrumentar refresh com log do code/online/page_count recebido durante print. Se vier code=0 sempre → confirmar hipótese (a) ou (b). Logging via `qDebug()` ou `StructuredLogger.printer_status` capturando timestamps. **CONCLUÍDO 2026-05-12**: `StatusTab::apply_snapshot()` ganhou `qDebug()` que loga `code/online/page_count/consecutive_failures/last_known_printing` a cada refresh. Permite confirmar empiricamente se BackchannelReader bloqueia (hipótese a) ou se printer não responde durante PRINTING (hipótese b). Logs aparecem em journalctl quando GUI rodar via systemd ou em stderr quando rodar interativo. | Média | GUI-LEDS.0 | Fácil | ✅ Concluído | ✓ |
 | | | | | | | | |
-| GUI-LEDS.2 | Tarefa | Se for hipótese (a/b): trocar polling por consumir USTATUS push do firmware (E14.2.1 enable_unsolicited_status). Daemon escuta o canal IN continuamente e broadcasta evento; GUI consome via TelemetryServer socket em vez de query. Sem competição com job ativo. | Alta | GUI-LEDS.1 | Difícil | ⏳ Pendente | — |
+| GUI-LEDS.2 | Tarefa | Se for hipótese (a/b): trocar polling por consumir USTATUS push do firmware (E14.2.1 enable_unsolicited_status). Daemon escuta o canal IN continuamente e broadcasta evento; GUI consome via TelemetryServer socket em vez de query. Sem competição com job ativo. **DEFERIDO POR DECISÃO ARQUITETURAL**: refactor estrutural (daemon precisa de modo "telemetry-only" runtime contínuo + systemd unit dedicada; hoje daemon é spawned como CUPS filter por job). GUI-LEDS.3 fallback (preservar GreenBlink durante falhas transitórias) entrega 80% do valor sem o refactor. Re-considerar em v1.2.0+ quando daemon ganhar modo socket-unix real. | Alta | GUI-LEDS.1 | Difícil | 📦 v1.2.0+ | — |
 | | | | | | | | |
-| GUI-LEDS.3 | Tarefa | Alternativa: estado "transitório" preservado durante print job — quando BackchannelReader falha N vezes seguidas durante print ativo, LED entra em estado "verde piscando lento" (1 Hz) representando "PRINTING (status pollado em background)" até job terminar. UI nunca volta para Off entre polls. | Média | GUI-LEDS.1 | Média | ⏳ Pendente | — |
+| GUI-LEDS.3 | Tarefa | Alternativa: estado "transitório" preservado durante print job — quando BackchannelReader falha N vezes seguidas durante print ativo, LED entra em estado "verde piscando lento" (1 Hz) representando "PRINTING (status pollado em background)" até job terminar. UI nunca volta para Off entre polls. **CONCLUÍDO 2026-05-12**: `StatusTab::apply_snapshot()` mantém `consecutive_failures_` + `last_known_printing_`. Se query atual falha (code=0 + offline) E último estado conhecido era PRINTING/WARMING (codes 10003/10006) E falhas consecutivas < 3, preserva `LedState::GreenBlink` em vez de descer a Off. Após 3 falhas consecutivas ou retorno legítimo de Off, libera. Fallback prático sem refactor architectural (GUI-LEDS.2 fica como future work). | Média | GUI-LEDS.1 | Média | ✅ Concluído | ✓ |

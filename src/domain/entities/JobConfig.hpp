@@ -31,6 +31,11 @@ struct JobConfig {
     // ENVTHIN, ENVTHICK.
     std::optional<std::string> media_type;
 
+    // Gramatura do papel (g/m^2). Brother HL-L1222 spec: 65-163 g/m^2.
+    // Bucket mapeado para PJL: 65-75 light, 75-90 standard, 90-105 mid,
+    // 105-163 heavy. Influencia velocidade alimentação + fuser temp.
+    std::optional<std::uint16_t> media_weight;
+
     // Bandeja: AUTO, TRAY1, MPTRAY, MANUAL.
     std::optional<std::string> source_tray;
 

@@ -8,6 +8,27 @@
 #include <QTimer>
 #include <QWidget>
 
+#include <deque>
+
+// Widget de sparkline (mini-gráfico) sem deps externas. Desenha linha
+// simples dos últimos N valores via QPainter. Auto-scale para janela.
+class Sparkline : public QWidget {
+    Q_OBJECT
+public:
+    explicit Sparkline(QWidget* parent = nullptr);
+    void push(quint64 value);
+    void clear();
+
+protected:
+    void paintEvent(QPaintEvent* event) override;
+    QSize sizeHint() const override { return {300, 60}; }
+    QSize minimumSizeHint() const override { return {200, 50}; }
+
+private:
+    std::deque<quint64> values_;
+    static constexpr std::size_t MAX_POINTS = 120;
+};
+
 // Aba "Pressão USB" (E10.2.2): consome eventos UsbPressureEvent
 // emitidos pelo daemon via TelemetryServer (Unix socket /tmp/brhll1222.sock).
 // Mostra histórico simples + valor atual.
@@ -33,6 +54,8 @@ private:
     QLabel* current_watchdog_lbl_;
     QListWidget* history_;
     QPushButton* clear_btn_;
+    Sparkline* sparkline_bytes_;
+    Sparkline* sparkline_retries_;
 
     QTimer* fake_timer_ = nullptr;  // gerador de eventos sintéticos quando
                                      // socket não estiver disponível

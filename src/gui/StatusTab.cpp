@@ -1,5 +1,6 @@
 #include "StatusTab.hpp"
 
+#include <QDebug>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -224,6 +225,34 @@ void StatusTab::set_polling(bool on) {
 }
 
 void StatusTab::apply_snapshot(const StatusSnapshot& s) {
+    // GUI-LEDS.1 instrumentation: log code/online/page_count recebido para
+    // diagnosticar LEDs cinza durante print real. Print ativo concorrente
+    // pode bloquear backchannel Bulk IN; refresh retorna code=0/online=false
+    // e classify_leds() mapeia para Off (cinza). Log permite confirmar.
+    const bool query_failed = (s.info.code == 0 && !s.info.online);
+    qDebug().nospace() << "StatusTab refresh: code=" << s.info.code
+                       << " online=" << s.info.online
+                       << " page_count=" << (s.info.page_count
+                            ? QString::number(*s.info.page_count) : QStringLiteral("(none)"))
+                       << " consecutive_failures=" << consecutive_failures_
+                       << " last_known_printing=" << last_known_printing_;
+
+    // GUI-LEDS.3: se query falhou mas estavamos PRINTING/WARMING (codes
+    // 10003/10006) no ultimo refresh sucedido, preservar GreenBlink ate
+    // 3 falhas consecutivas. Evita "Off entre polls" durante print real.
+    constexpr int MAX_FAILURES_PRESERVE = 3;
+    if (query_failed && last_known_printing_
+        && consecutive_failures_ < MAX_FAILURES_PRESERVE) {
+        consecutive_failures_++;
+        led_state_ = LedState::GreenBlink;
+        qDebug() << "StatusTab: preserve GreenBlink (query fail #"
+                 << consecutive_failures_ << " during print)";
+        apply_led_state();
+        return;  // skip rest dos updates, info vazia
+    }
+
+    consecutive_failures_ = 0;
+    last_known_printing_ = (s.info.code == 10003 || s.info.code == 10006);
     led_state_ = classify_leds(s.info);
     apply_led_state();
     code_lbl_->setText(fmt_code(s.info.code));
