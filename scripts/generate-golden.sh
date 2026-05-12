@@ -24,14 +24,24 @@ RES="${3:-600}"
 PAPER="${4:-A4}"
 
 REPO="$(dirname "$(realpath "$0")")/.."
-RAWTOBR3="$REPO/exemplos/rpm/lpd/x86_64/rawtobr3"
-RC_FILE="$REPO/exemplos/rpm/inf/brHLL1222rc"
-FUNC_FILE="$REPO/exemplos/rpm/inf/brHLL1222func"
+# NOTA: rawtobr3 + rc/func files do driver Brother oficial foram removidos
+# do repo (eram material RE em exemplos/rpm/). Para regenerar golden binary,
+# obter cópia local do RPM Brother oficial e exportar paths via env:
+#   BR_RAWTOBR3=/path/rawtobr3 BR_RC=/path/rc BR_FUNC=/path/func ./generate-golden.sh ...
+RAWTOBR3="${BR_RAWTOBR3:-$REPO/exemplos/rpm/lpd/x86_64/rawtobr3}"
+RC_FILE="${BR_RC:-$REPO/exemplos/rpm/inf/brHLL1222rc}"
+FUNC_FILE="${BR_FUNC:-$REPO/exemplos/rpm/inf/brHLL1222func}"
 OUT_DIR="$REPO/tests/fixtures/golden"
+
+if [[ ! -x "$RAWTOBR3" ]]; then
+    echo "ERROR: rawtobr3 não encontrado em $RAWTOBR3"
+    echo "Exporte BR_RAWTOBR3=/path/rawtobr3 (Brother RPM oficial)"
+    exit 1
+fi
 
 mkdir -p "$OUT_DIR"
 
-# Tabela de papéis (extraída de exemplos/rpm/lpd/lpdfilter @ 600dpi)
+# Tabela de papéis (extraída de lpdfilter Brother @ 600dpi, valores fixos)
 declare -A PAPER_W PAPER_H
 PAPER_W[A4]=4961;     PAPER_H[A4]=7016
 PAPER_W[Letter]=5100; PAPER_H[Letter]=6600

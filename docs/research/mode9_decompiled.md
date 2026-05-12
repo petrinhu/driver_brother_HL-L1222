@@ -364,8 +364,9 @@ Sem fixtures USB reais (E17), validação possível:
 
 ## 9. Referências
 
-- IL fonte: `exemplos/win/firmware_novo/Y23E_C1_U-inst-C1.EXE`
+- IL fonte (path histórico, pasta removida em 2026-05-12): `exemplos/win/firmware_novo/Y23E_C1_U-inst-C1.EXE`
   → `setup/Install/ADKCore.dll`
   → classe `Brooklyn.DataBuilder.BrMode1030Compression`
+  → reimplementado em `src/infra/encoders/Mode9Codec.{hpp,cpp}`
 - HP Adaptive Compression Mode 9 (Bilbo de PCL5 / spec genérica) é
   similar mas Brother usa essa variante customizada (1030).

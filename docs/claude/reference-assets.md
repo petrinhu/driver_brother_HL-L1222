@@ -1,22 +1,10 @@
 # Reference assets
 
-## `exemplos/`
+## `exemplos/` (removida)
 
-Vendored upstream Brother driver materials:
-- PPD original
-- Cupswrapper original Brother
+Pasta vendored upstream Brother (PPD, cupswrapper, RPM lpd, firmware Windows, DLLs proprietárias) **removida do repo em 2026-05-12**. ~1.6 GB total, totalmente gitignored desde sempre + parte tracked migrada para `cupswrapper/brhll1222.ppd` (PPD final do projeto, não cópia Brother).
 
-**Read-only.** Material para reverse engineering trackeado em épico E1. **Nunca apagar sem confirmação.**
-
-## `exemplos/win/`
-
-Driver Windows oficial Brother + DLLs proprietárias (gitignored, ~890 MB total):
-- `iPrintScan-Setup-15_1_0_46.exe` (596 MB)
-- `Setup_BRAdminPro4_1.22.0000.exe` (36 MB)
-- `firmware_novo/Y23E_C1_U-inst-C1.EXE` (218 MB)
-- `Brother/` (instalação Windows real do user com 21 subpastas — Crypto.dll, CryptoUtil.dll, ADKCore.dll, BRAdmin.UsbNative.dll, BrMuSNMP.dll, brlm04a.dll, etc).
-
-**APENAS para reverse engineering estático.** Nenhum binário Brother é linkado/carregado/distribuído pelo nosso código.
+Material original ficou apenas no backup local do usuário (não no git). Análise RE preservada em `docs/research/` (textual, sem binários Brother).
 
 ### Policy RE
 
@@ -39,6 +27,15 @@ Artifacts próprios já gerados (PolyForm-NC):
 
 Detalhes RE em [`docs/research/win_driver_analysis.md`](../../docs/research/win_driver_analysis.md) §"Policy de Reverse Engineering".
 
+### Para refazer RE (se necessário)
+
+Material Brother original disponível em:
+- iPrint&Scan: https://support.brother.com/
+- Firmware HL-L1222: portal Brother (login)
+- BRAdmin Pro 4: setup oficial Brother
+
+Re-download local, análise textual, **não comitar binários Brother no repo**.
+
 ## Outros assets
 
 - `expected.bin` — golden binary output para `tests/sandbox/conformity_test.sh`.
@@ -47,4 +44,4 @@ Detalhes RE em [`docs/research/win_driver_analysis.md`](../../docs/research/win_
 
 ## Ghidra outputs
 
-`docs/research/ghidra/` contém decompiles textuais de 5 DLLs Brother native (CryptoUtil, Crypto, BRAdmin.UsbNative, BrMuSNMP, brlm04a). Inadequado para ADKCore (.NET CIL).
+`docs/research/ghidra/` contém decompiles textuais de 5 DLLs Brother native (CryptoUtil, Crypto, BRAdmin.UsbNative, BrMuSNMP, brlm04a). Inadequado para ADKCore (.NET CIL). Textual apenas, sem bytes Brother.

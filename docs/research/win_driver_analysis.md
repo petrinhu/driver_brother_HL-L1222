@@ -1,6 +1,8 @@
 # Análise estática do driver Windows Brother HL-L1222
 
-Análise de 2026-05-12, pós-release v1.1.0. Driver Windows oficial baixado pelo usuário em `exemplos/win/`. Análise **estática apenas** (Linux, sem rodar binários Windows), via `binwalk`, `7z`, `strings`, `dnfile` (Python parser .NET).
+> **NOTA HISTÓRICA (2026-05-12)**: pasta `exemplos/win/` removida do repo após esta análise. Refs a paths `exemplos/win/...` neste documento são históricas; o material Brother original está fora do git. Conhecimento extraído permanece neste doc + reimplementações em `src/`.
+
+Análise de 2026-05-12, pós-release v1.1.0. Driver Windows oficial baixado pelo usuário em `exemplos/win/` (depois removida). Análise **estática apenas** (Linux, sem rodar binários Windows), via `binwalk`, `7z`, `strings`, `dnfile` (Python parser .NET).
 
 ## Policy de Reverse Engineering
 

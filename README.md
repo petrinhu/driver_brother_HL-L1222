@@ -142,7 +142,7 @@ BR_PAGES_PER_JOB=10 lp -d brhll1222 livro_100pgs.pdf   # checkpoint a cada 10
 2.  Clique na aba **Administração** e depois em **Adicionar Impressora**.
 3.  Se solicitado, entre com seu nome de usuário e senha do computador.
 4.  Selecione a **Brother HL-L1222 (USB)** na lista de dispositivos.
-5.  Em "Modelo", selecione o arquivo PPD fornecido na pasta `exemplos/rpm/cupswrapper/brother-HLL1222-cups-en.ppd`.
+5.  Em "Modelo", selecione o PPD nativo do projeto em `cupswrapper/brhll1222.ppd` (ou `/usr/share/cups/model/brhll1222.ppd` após instalar o RPM).
 6.  Finalize e imprima uma página de teste.
 
 ### Solução de Problemas

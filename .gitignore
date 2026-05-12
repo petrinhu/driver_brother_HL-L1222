@@ -38,7 +38,7 @@ AGILE.md
 runner/
 
 # Reverse engineering reference materials (large vendored binaries)
-exemplos/win/
+exemplos/
 
 # Test fixtures - generated raster bytes (.bit) descartáveis
 tests/fixtures/golden/

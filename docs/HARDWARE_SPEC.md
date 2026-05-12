@@ -219,7 +219,7 @@ Sem esse envelopamento, qualquer teste físico vai aparentar sucesso (sem erro d
 
 ## Comandos PJL aceitos (extraídos de `rawtobr3` Brother oficial)
 
-Lista canônica obtida via `strings exemplos/rpm/lpd/x86_64/rawtobr3`. Driver
+Lista canônica obtida via `strings exemplos/rpm/lpd/x86_64/rawtobr3` (path histórico, exemplos/ removida 2026-05-12). Driver
 deve emitir o subset relevante para HL-L1222 (sem duplex/wi-fi/output bins
 físicos extras):
 
@@ -267,8 +267,9 @@ PCL/raster macros internos do binário que valem investigar quando otimizar:
 - **brlaser** (https://github.com/pdewacht/brlaser) NÃO suporta HL-L1222.
   Issue documentada: LED pisca laranja, nada imprime. Discrepância de
   protocolo entre L1222 e os modelos suportados (HL-1110/1112/1202/etc).
-  A `flags1=0000000000000500` em `exemplos/rpm/inf/brHLL1222func` codifica
-  particularidades do firmware L1222 que brlaser não envia.
+  A `flags1=0000000000000500` em `exemplos/rpm/inf/brHLL1222func` (path
+  histórico, exemplos/ removida 2026-05-12) codifica particularidades do
+  firmware L1222 que brlaser não envia.
 
 - **HL-1202** (modelo anterior) funciona com brlaser; bom referencial mas
   não substitui driver L1222-específico.
@@ -276,7 +277,8 @@ PCL/raster macros internos do binário que valem investigar quando otimizar:
 ## Comandos PJL Brother proprietários (BR*)
 
 Extraídos de `exemplos/win/brmain/BRAdmin.PF.dll` (BRAdmin Pro 4) e
-`exemplos/win/brmain/FirmwareUpdater.exe` (.PDB com símbolos completos).
+`exemplos/win/brmain/FirmwareUpdater.exe` (.PDB com símbolos completos)
+(paths históricos, exemplos/ removida 2026-05-12).
 Estes comandos têm **resposta via canal USB inverso** — são a chave do
 backchannel necessário para E10 (anti-trave).
 

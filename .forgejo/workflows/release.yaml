@@ -47,7 +47,7 @@ jobs:
           TMPDIR=$(mktemp -d)
           mkdir -p "$TMPDIR/brhll1222-${VERSION}"
           cp -a . "$TMPDIR/brhll1222-${VERSION}/"
-          rm -rf "$TMPDIR/brhll1222-${VERSION}"/{build,.git,exemplos/win,runner,.claude}
+          rm -rf "$TMPDIR/brhll1222-${VERSION}"/{build,.git,exemplos,runner,.claude}
           tar czf "$HOME/rpmbuild/SOURCES/brhll1222-${VERSION}.tar.gz" \
               -C "$TMPDIR" "brhll1222-${VERSION}/"
 
