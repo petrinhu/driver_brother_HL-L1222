@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           brhll1222
-Version:        1.2.0
+Version:        1.2.1
 Release:        1%{?dist}
 Summary:        Driver nativo Brother HL-L1222 (C++20, CUPS, libusb, Qt6)
 
@@ -134,6 +134,14 @@ echo "  sudo systemctl enable --now brhll1222-bridge.service"
 %config(noreplace) %{_sysconfdir}/modprobe.d/blacklist-usblp.conf
 
 %changelog
+* Wed May 13 2026 Petrus Silva Costa <petrinhu@yahoo.com.br> - 1.2.1-1
+- Patch release: housekeeping repo + CI infra. Remove exemplos/
+  (~1.6 GB material RE Brother) e runner/ (Forgejo Runner vendored)
+  do tracking. CI Codeberg: runs-on docker (runner local) em vez
+  de codeberg-small (cancelamentos por quota shared pool).
+- Refatoracao CLAUDE.md hub-and-spoke (3 niveis: global/vault/projeto).
+- Sem mudancas funcionais no driver. 142 tests passing.
+
 * Tue May 12 2026 Petrus Silva Costa <petrinhu@yahoo.com.br> - 1.2.0-1
 - Release v1.2.0: HTTP-USB Bridge, EDPK skeleton, query catalog
   expansion, RE outputs Ghidra (CryptoUtil/Crypto/BRAdmin.UsbNative/

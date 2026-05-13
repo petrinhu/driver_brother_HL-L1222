@@ -5,7 +5,29 @@ Versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
-(nada acumulado desde v1.2.0)
+(nada acumulado desde v1.2.1)
+
+---
+
+## [1.2.1] - 2026-05-13
+
+### Release notes
+Patch release: housekeeping de repositório e infraestrutura CI. Remoção de `exemplos/` (~1.6 GB material RE Brother) e `runner/` (~32 MB Forgejo Runner upstream) do repo, com refs históricas anotadas em docs/. Refatoração CLAUDE.md em hub-and-spoke (3 níveis: global/vault/projeto + 19 docs separados). CI Codeberg estabilizado: switch `runs-on: codeberg-small -> docker` para usar runner local registrado (resolve cancelamentos por quota do pool shared). Sem mudanças de funcionalidade no driver.
+
+### Changed
+- `.gitignore`: cobertura total `exemplos/` (era `exemplos/win/` apenas) + `runner/`.
+- `README.md` PPD path: `cupswrapper/brhll1222.ppd` (era `exemplos/rpm/cupswrapper/...`).
+- `scripts/generate-golden.sh`: paths Brother RPM via env vars `BR_RAWTOBR3/BR_RC/BR_FUNC` com fail-fast se ausentes.
+- `.forgejo/workflows/{driver,release}.yaml`: `runs-on: docker` (runner local).
+
+### Removed
+- `exemplos/` (23 arquivos tracked: brlaser upstream + rpm Brother oficial).
+- `runner/` (Forgejo Runner Go vendored, redundante).
+
+### Documentation
+- `CLAUDE.md` (global, vault, projeto): refatorados em índice puro + `docs/` separados (hub-and-spoke).
+- `~/.claude/memory/`: 3 memórias globais novas (forgejo, forgejo-mcp, woodpecker-ci).
+- `docs/research/{win_driver_analysis,mode9_decompiled}.md`, `docs/HARDWARE_SPEC.md`, `docs/claude/reference-assets.md`: refs a `exemplos/` anotadas como históricas.
 
 ---
 
