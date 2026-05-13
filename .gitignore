@@ -23,6 +23,9 @@ brhll1222gui
 *.bin
 /tmp/*.sock
 .DS_Store
+data/
+include/
+logs/
 
 # IDE configs
 .vscode/
