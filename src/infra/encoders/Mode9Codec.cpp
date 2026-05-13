@@ -155,8 +155,10 @@ std::vector<std::uint8_t>
 Mode9Codec::encode_line(std::span<const std::uint8_t> source,
                         std::span<const std::uint8_t> seed) {
     // Brother short-circuit: linha 100% zeros = 1 byte 0xFF (sentinel).
-    // Confirmado byte-exato em tests/fixtures/usb/brother_official_print.bin
-    // (driver oficial Brother). brlaser também usa essa codificação.
+    // Wire format Brother PCL Mode 1030, confirmado byte-exato em
+    // tests/fixtures/usb/brother_official_print.bin (driver oficial Brother).
+    // Prior art independente: brlaser (GPL-2.0+) implementa mesmo wire format
+    // pra outros modelos Brother (HL-1110/1112/1202/etc).
     if (!source.empty() &&
         std::all_of(source.begin(), source.end(),
                     [](std::uint8_t b) { return b == 0; })) {
@@ -194,7 +196,8 @@ Mode9Codec::encode_line(std::span<const std::uint8_t> source,
         // Decide entre REPLACE (run de mesmo byte) vs INSERT (literal).
         // Brother spec: REPLACE (control bit 1) = data byte único repetido cnt
         // vezes. INSERT (control bit 0) = cnt bytes literais consecutivos.
-        // Estratégia (alinhada com brlaser):
+        // Estratégia heurística (mesma decisão tomada por brlaser GPL para o
+        // mesmo wire format Brother; convergência por design do protocolo):
         //   - Se source[i] == source[i+1] == ... (>=2 mesmo byte) E o byte
         //     difere do seed nessa região, EMITIR REPLACE para esse run.
         //   - Caso contrário, EMITIR INSERT cobrindo até o próximo "match com

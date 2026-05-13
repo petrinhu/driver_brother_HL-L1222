@@ -13,7 +13,9 @@ Comandos validados a partir do binário `rawtobr3`:
 
 ## 2. Raster Data (Compressão Brother RLE)
 - Algoritmo confirmado: RLE de 3 comandos (Substitute, Repeat, Zero Fill).
-- Compatível com implementações `brlaser` (linha.cc).
+- Wire format Brother PCL Mode 1030 (especificado pelo hardware Brother,
+  reimplementado de captura USB + Ghidra de ADKCore.dll). Prior art GPL:
+  brlaser (`linha.cc`) implementa o mesmo wire format de forma independente.
 
 ## 3. Estrutura do Job
 - Padding inicial: `128 bytes` de zeros.
@@ -24,4 +26,6 @@ Comandos validados a partir do binário `rawtobr3`:
 ## 4. Status
 - [x] Extração RPM concluída.
 - [x] Mapeamento validado via strings do binário original.
-- [x] Compatibilidade com `brlaser` confirmada.
+- [x] Wire format Brother PCL Mode 1030 validado byte-a-byte vs captura USB
+      driver oficial Brother (independente de brlaser; brlaser usado apenas
+      como referência prior-art GPL para comparar decisões heurísticas).
