@@ -6,11 +6,12 @@
 > Dentro de cada épico, tarefas em ordem de dependência interna.
 >
 > **Cadeias de trabalho pendente:**
-> 1. Encoder avançado: E11 → E13 → E20
-> 2. Admin / settings: E11 → E12 → E16 → E18
-> 3. CUPS end-to-end: E9 → E10 → E14
-> 4. Captura/Discovery USB: E15, E17 (independentes)
-> 5. Firmware update: E19 (independente, futuro distante)
+> 1. **BUG-MEM (ATIVO, crítico): página densa estoura RAM 1 MB — Onda 1 (diagnóstico) → 2 (decisão arq.) → 3 (backpressure) → 4 (mitigações) → 5 (validação).** Vide incidente CRM.pdf 2026-06-02.
+> 2. Encoder avançado: E11 → E13 → E20 (cancelado)
+> 3. Admin / settings: E11 → E12 → E16 → E18
+> 4. CUPS end-to-end: E9 → E10 → E14
+> 5. Captura/Discovery USB: E15, E17 (independentes)
+> 6. Firmware update: E19 (independente, futuro distante)
 
 | ID | Grupo | Descrição Técnica | Prioridade | Pré-requisito | Dificuldade | Status | Estado Auditado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -476,3 +477,49 @@
 | 23.2 | Tarefa | Live-test em hardware: rodar `brhll1222-admin` (CLI) com novos comandos + capturar resposta firmware para confirmar field names esperados. Atualizar parser se firmware retornar nomes diferentes do inferido. | Média | 23.1 | Média | ✅ Concluído (live-test HL-L1222: só STATUS responde; firmware entry-level subset reduzido) | ✓ |
 | | | | | | | | |
 | 23.3 | Tarefa | GUI: aba "Diagnóstico" expandir com `MaintenanceInfo.last_jam_place`, `next_drum_replacement_pages`, `device_datetime` mostrado. | Baixa | 23.1 | Fácil | ✅ Concluído (Capacidades + Manutenção detalhada + Metadata sections) | ✓ |
+| | | | | | | | |
+| **BUG-MEM** | **ÉPICO** | **Falha de impressão em página densa (anti-trave / backpressure real NÃO integrado ao data path)** | Crítica | E10, E14 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.0 | Contexto | **Incidente 2026-06-02**: `/home/petrus/IDrive/Documentos/Docs/CRM.pdf` (1 pág A4, 83 KB, texto/tabela densos, iLovePDF) **falhou** na fila `brhll1222` (pipeline nosso: `pdftoraster → rastertobrother → backend usb`). Desenho simples (só contorno) imprime OK; página densa falha = sintoma clássico de saturação dos **1 MB de RAM** da impressora (vide `docs/HARDWARE_SPEC.md` §35,§184). **Smoking gun**: `UsbFlowController` (E10.1.x) existe mas é **dead code** — só referenciado por si mesmo + `tests/unit/test_flow_controller.cpp`, NUNCA ligado a nenhum caminho de impressão. `rastertobrother.cpp` e `PrintDaemon.cpp` ambos só fazem `fwrite`/`cout.write` sem ler back-channel nem aplicar backpressure. E10.1.2 marcou "✅ Concluído" deferindo a integração com a premissa "downstream pipeline gerencia USB" — premissa **FALSA**: backend CUPS `usb` despeja bytes sem consciência do estado da impressora. Anti-trave nunca foi efetivo no path real. | — | — | — | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.0.1 | Contexto | **Hipóteses — VEREDITO PÓS-ONDA 1 (2026-06-02):** **H1 CONFIRMADA (causa raiz):** página densa comprimida ~1,28 MB > 1 MB RAM → firmware `CODE=30016 MEMORY FULL`, ejeta parciais, não imprime. **Driver OFICIAL Brother falha IDÊNTICO no mesmo CRM.pdf** (MEM.1.4) — não é defeito nosso, é limite físico do hardware. **H5 CONFIRMADA (secundária):** `BackchannelReader` busca `/dev/usb/lpN` inexistente (usblp blacklisted) → back-channel nosso é dead code; relevante só pra DETECTAR/reportar o MEMORY FULL, não pra evitá-lo. **H3 REFUTADA:** oficial é fire-and-forget PCL+`ESC*b1030m` (idêntico ao nosso), sem handshake credit-based/band-request; EP IN só carrega USTATUS assíncrono. **Premissa "só HBP nunca PCL" REFUTADA.** **H2 (overrun) improvável** (firmware reporta MEMORY FULL, não overrun). **H4 (Mode9 subótimo) descartada como causa** (nosso output 1,23 MB ≈ oficial 1,29 MB; compressão equivalente). **Implicação:** o fix NÃO é backpressure (não há protocolo de crédito) nem HBP. É reduzir footprint de RAM/página + reportar MEMORY FULL honestamente em vez de silent-discard. | — | — | — | ✅ Concluído | — |
+| | | | | | | | |
+| MEM.1 | **ONDA 1** | **Diagnóstico / instrumentação (read-only, não-invasivo)**: reproduzir o incidente e confirmar a hipótese antes de qualquer fix. | Crítica | MEM.0 | Média | ✅ Concluído (2026-06-02, 2 sprints: 1.1+1.2+1.3 / 1.4). **Veredito: H1 confirmada (limite físico 1 MB RAM, atinge driver OFICIAL também). H5 confirmada (back-channel nosso é dead code, secundário). H2/H3/H4 refutadas/improváveis.** | ✓ |
+| | | | | | | | |
+| MEM.1.1 | Tarefa | Reproduzir: `lp -d brhll1222 CRM.pdf` capturando `journalctl`/`/var/log/cups/error_log` (linhas `rastertobrother: page N WxH bpl= lines=`), `dmesg` (USB), e `lpstat`. Registrar mensagem de erro exata. | Crítica | MEM.1 | Fácil | ✅ Concluído (2026-06-02): CUPS reportou `Job completed` para ambos os jobs (CRM denso e hello simples). Filtro `rastertobrother` saiu sem erros. Backend USB enviou 1.234.345 bytes para CRM vs 10.320 bytes para hello. **Zero mensagens de erro no software.** Falha é **silenciosa no hardware**: CRM não saiu fisicamente (confirmado usuário "imprimiu hello"), hello saiu. Classe "filtro aborta em PDF denso" descartada. Falha ocorre na renderização interna da impressora.) | — |
+| | | | | | | | |
+| MEM.1.2 | Tarefa | Medir volume: rodar o pipeline até `rastertobrother` e medir bytes comprimidos totais do job denso vs job simples. Quantificar razão de compressão e pico de band. Confirmar se excede teto prático do buffer 1 MB. | Crítica | MEM.1 | Média | ✅ Concluído (2026-06-02): Dimensões reais: 4958×7017px, bpl=620, lines=7017. CRM comprimido=1.290.993 B (1,23 MB = 123% do 1 MB RAM) — não cabe se bufferizar página inteira. Hello=10.779 B. Compressão Mode9: CRM=29,7%, Hello=99,8%. Pico band comprimida CRM=38,2 KB; band descomprimida=77,5 KB. Regime streaming band-a-band obrigatório (página inteira overflow garantido). Filter já é streaming (write_all por band de 128 linhas). | — |
+| | | | | | | | |
+| MEM.1.3 | Tarefa | Capturar back-channel durante o print denso (via `BackchannelReader` standalone ou `brhll1222-admin` em paralelo, ou `usbmon`) para flagrar código BUFFER FULL / BUSY / overrun. Distingue H1 (buffer full) de H2 (overrun) de H3 (espera handshake). | Crítica | MEM.1 | Difícil | 🟡 Parcial (2026-06-02): **H5 CONFIRMADO estruturalmente**: `BackchannelReader` busca `/dev/usb/lpN` (inexistente, usblp blacklisted) — back-channel via nosso código está morto por construção. **H3 forte suporte**: IEEE-1284 verbatim `CMD:PJL,HBP` confirma firmware declara HBP, nunca PCL. PAGECOUNT=8815 (era 7855). Back-channel via libusb direto demonstrou resposta bufferizada/assíncrona: EP 0x82 IN tem lag — watchdog de UsbFlowController precisaria poll iterativo com tolerância a janelas mudas. Captura during-job bloqueada: usbmon requer `sudo modprobe usbmon`; build/ ausente. Discriminante final: MEM.1.4 (baseline oficial + PAGECOUNT antes/após nosso job). | — |
+| | | | | | | | |
+| MEM.1.4 | Tarefa | Baseline oficial: imprimir o MESMO `CRM.pdf` pela fila `HL-L1222` (driver Brother `brother_lpdwrapper_HLL1222`) e capturar via `usbmon` o tráfego. Comparar com nosso output: presença de handshake HBP / pacing / band-request que nos falta. Decide H3. | Alta | MEM.1 | Difícil | ✅ Concluído (2026-06-02, usbmon3 + tshark): **VEREDITO QUE MUDA O ÉPICO.** Driver OFICIAL Brother (`brother_lpdwrapper_HLL1222`, fila `HL-L1222-SL04` mesmo serial físico bus 003/007) imprimindo o MESMO CRM.pdf **FALHA IDÊNTICO**: `CODE=30016 MEMORY FULL`, ONLINE=FALSE, só ejeta parciais, não imprime o doc. **Não é bug nosso — é limite físico do 1 MB RAM.** Oficial usa `@PJL ENTER LANGUAGE=PCL` + `ESC*b1030m` (idêntico ao nosso). Payload oficial=1.285.646 B vs nosso=1.234.345 B (ambos ~125% da RAM). **H3 REFUTADA**: oficial é fire-and-forget PCL, 157 blocos OUT de 8 KB contínuos sem ACK/credit no EP IN; os 2 IN são USTATUS assíncrono (JOB START + WARMING UP), não flow-control. Premissa "só HBP nunca PCL" REFUTADA. pcaps em /tmp/crm_{official,ours}.pcap + payloads /tmp/{official,ours}_pcl.bin. | ✓ |
+| | | | | | | | |
+| MEM.1.5 | Tarefa | **EXPERIMENTO H6 (paced-send / FIFO)** — proposto pelo usuário 2026-06-02: mandar CRM.pdf band-a-band com delay + poll de status (USTATUS via libusb EP 0x82) entre bands, dando tempo da engine drenar. **Discrimina H6a (input-FIFO overflow → pacing RESOLVE, mantém 600 dpi full quality) de H6b (engine real-time underrun → pacing NÃO ajuda, papel não pausa mid-página → só downscale resolve)**. Barato, decisivo. Se imprimir fisicamente → FIFO/backpressure é a melhor solução. Se MEMORY FULL de novo → confirma underrun, vai pra downscale. | Crítica | MEM.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.2 | **ONDA 2** | **REFRAME PÓS-ONDA 1**: como o oficial também estoura, o objetivo deixa de ser "onde pôr backpressure" e vira **decisão de produto: reduzir footprint de RAM/página E/OU reportar MEMORY FULL honestamente**. Mas H6 (MEM.1.5) pode reabrir o caminho FIFO/pacing com qualidade total. REQUER APROVAÇÃO DO USUÁRIO (trade-off qualidade vs capacidade). | Crítica | MEM.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.2.1 | Tarefa | Apresentar opções com prós/contras/esforço/trade-off, decidir via AskUserQuestion: **(A) PAGEPROTECT=ON + segmentação**: forçar `@PJL SET PAGEPROTECT=ON` + investigar se firmware aceita banding/strip que caiba em 1 MB (oficial manda AUTO e falha; ON pode mudar). **(B) Downscale adaptativo**: detectar página densa (volume comprimido > limiar) e cair pra 300 dpi ou compressão mais agressiva, cortando payload abaixo de ~800 KB (headroom RAM). Trade-off de qualidade. **(C) Erro honesto (obrigatório, barato)**: consertar `BackchannelReader` (libusb EP 0x82 em vez de `/dev/usb/lpN`), detectar `CODE=30016 MEMORY FULL` e **falhar o job no CUPS com erro claro** em vez de silent-discard. Não imprime denso, mas elimina "completou e nada saiu". | Crítica | MEM.2 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.3 | **ONDA 3** | **Implementar a estratégia escolhida na MEM.2** (não é mais "backpressure"). C é baseline; A/B sob teste empírico. | Crítica | MEM.2 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.3.1 | Tarefa | **(C) Detecção + erro honesto**: refatorar `BackchannelReader` pra usar libusb EP 0x82 (não `/dev/usb/lpN`); durante/após job ler USTATUS; ao ver `CODE=30016 MEMORY FULL` reportar falha ao CUPS (exit code de filtro/backend) + log claro. Reaproveita `/tmp/pjl_query.py` (prova de conceito libusb da Onda 1). Mata o silent-discard. | Crítica | MEM.3 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.3.2 | Tarefa | **(A/B) Redução de footprint** (a escolhida): implementar PAGEPROTECT=ON+segmentação OU downscale adaptativo. Medir empiricamente se CRM.pdf passa a imprimir físicamente sem MEMORY FULL. | Alta | MEM.3 | Difícil | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.3.X | Tarefa | ~~Handshake HBP credit-based~~ **CANCELADO (H3 refutada na MEM.1.4)**: oficial é fire-and-forget PCL, não existe protocolo credit-based/band-request neste device. Não perseguir. | — | — | — | ❌ Cancelado | — |
+| | | | | | | | |
+| MEM.4 | **ONDA 4** | **Mitigações de volume** (REFRAME: maioria absorvida pela Onda 2/3 A/B ou descartada pela Onda 1). | Baixa | MEM.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.4.1 | Tarefa | ~~`lines_per_band` adaptativo~~ **MOOT (Onda 1)**: pico de band = 38 KB comprimido / 77 KB descomprimido, longe do teto. O estouro é da **página inteira** (1,28 MB), não de band individual. Reduzir band não ajuda. | — | — | — | ❌ Cancelado | — |
+| | | | | | | | |
+| MEM.4.2 | Tarefa | Fallback de resolução/compressão (300 dpi / ECONOMODE / mode1030 agressivo) — **MOVIDO para MEM.3.2 (opção B)**. Oficial NÃO faz isso (manda 600 dpi e falha), então é diferencial nosso possível. | — | — | — | 📦 Movido p/ MEM.3.2 | — |
+| | | | | | | | |
+| MEM.4.3 | Tarefa | ~~Auditar eficiência Mode9 vs oficial~~ **DESCARTADO (H4 refutada na MEM.1.4)**: nosso output 1,23 MB ≈ oficial 1,29 MB; compressão equivalente. Não é gargalo. | — | — | — | ❌ Cancelado | — |
+| | | | | | | | |
+| MEM.5 | **ONDA 5** | **Validação / regressão**. Reusa stress tests já no backlog (E10.1.5, E10.1.6, VAL.2). | Crítica | MEM.3 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.5.1 | Tarefa | Re-imprimir `CRM.pdf` + suite de páginas densas (texto cheio, tabelas, imagem raster full-page, halftone denso). Confirmar 100% sucesso físico. | Crítica | MEM.5 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.5.2 | Tarefa | Executar stress tests deferidos: E10.1.5 (sintético 500 MB) + E10.1.6/VAL.2 (PDF 100 páginas físico, instrumenta `lpstat`+`dmesg`+status PJL). Promover de 📦 VAL-FINAL agora que há driver pra exercitar o backpressure. | Crítica | MEM.5.1 | Média | ⏳ Pendente | — |
+| | | | | | | | |
+| MEM.5.3 | Tarefa | Teste de regressão: garantir que páginas simples (contorno, gráfico VAL.4) continuam OK e sem perda de throughput perceptível com o pacing ligado. | Alta | MEM.5.1 | Fácil | ⏳ Pendente | — |
