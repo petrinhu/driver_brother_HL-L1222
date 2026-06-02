@@ -19,6 +19,8 @@
 #include "domain/entities/JobConfig.hpp"
 #include "infra/cups/MemoryFullDetector.hpp"
 #include "infra/encoders/BrotherBlockEncoder.hpp"
+#include "infra/encoders/PageDownscaler.hpp"
+#include "infra/encoders/RasterDownscale.hpp"
 
 #include <cups/raster.h>
 #include <cups/sidechannel.h>
@@ -239,7 +241,29 @@ int main(int argc, char* argv[]) {
         }
     }
 
+    // MEM.3.1 — downscale adaptativo 600 -> 300 dpi. Limiar configuravel via
+    // env (calibravel sem recompilar; rede de seguranca MEM.3.2 cobre erro
+    // de calibracao para mais). BR_DOWNSCALE=off desliga o adaptativo
+    // (two-way door do ADR-001): mantem o caminho 600 dpi byte-exato.
+    std::size_t downscale_limit = LIMIAR_DOWNSCALE_BYTES;
+    if (const char* env = std::getenv("BR_DOWNSCALE_LIMIT_BYTES"); env != nullptr) {
+        try { downscale_limit = std::stoul(env); } catch (...) {}
+    }
+    bool downscale_enabled = true;
+    if (const char* env = std::getenv("BR_DOWNSCALE"); env != nullptr) {
+        const std::string v(env);
+        downscale_enabled = !(v == "off" || v == "0" || v == "OFF");
+    }
+    const PageDownscaler downscaler(downscale_limit);
+
+    // Resolucao por-JOB unica (decisao travada no ADR-001 / tarefa MEM.3.1):
+    // a PRIMEIRA pagina decide a resolucao do job inteiro (evita header PJL
+    // misto). Paginas seguintes herdam a mesma resolucao: se o job e 300,
+    // todas decimam; se e 600, nenhuma decima. A pagina densa que ainda assim
+    // estoure e capturada pela rede de seguranca MEM.3.2 (poll depois).
     std::unique_ptr<BrotherBlockEncoder> encoder;
+    bool job_resolution_decidida = false;
+    std::uint16_t job_resolucao = 600;
     cups_page_header2_t header;
     int page = 0;
 
@@ -256,49 +280,132 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        const std::size_t line_bytes = header.cupsBytesPerLine;
-        const std::size_t lines = header.cupsHeight;
+        const std::size_t src_line_bytes = header.cupsBytesPerLine;
+        const std::size_t src_width = header.cupsWidth;
+        const std::size_t src_lines = header.cupsHeight;
 
         ++page;
         std::fprintf(stderr,
                      "INFO: rastertobrother: page %d  %ux%u  bpl=%zu  lines=%zu\n",
-                     page, header.cupsWidth, header.cupsHeight, line_bytes, lines);
+                     page, header.cupsWidth, header.cupsHeight,
+                     src_line_bytes, src_lines);
 
-        if (!encoder) {
-            // Header NumCopies override se config não tem.
-            if (!cfg.copies && header.NumCopies > 0) {
-                cfg.copies = static_cast<std::uint16_t>(header.NumCopies);
-            }
-            // Resolução do header se não veio em opts.
-            if (!cfg.resolution && header.HWResolution[0] > 0) {
-                cfg.resolution = static_cast<std::uint16_t>(header.HWResolution[0]);
-            }
-            encoder = std::make_unique<BrotherBlockEncoder>(line_bytes, cfg, 128);
-            write_all(encoder->begin_stream());
-        } else if (pages_per_job > 0
-                   && static_cast<std::size_t>(page - 1) % pages_per_job == 0) {
-            // Checkpoint: fecha job atual e reabre antes desta página.
-            std::fprintf(stderr,
-                         "INFO: rastertobrother: checkpoint at page %d "
-                         "(every %zu pages)\n", page, pages_per_job);
-            write_all(encoder->end_stream());
-            encoder = std::make_unique<BrotherBlockEncoder>(line_bytes, cfg, 128);
-            write_all(encoder->begin_stream());
-        } else {
-            // Boundary normal entre páginas dentro do mesmo PJL JOB:
-            // form feed + reabrir compression para nova página.
-            write_all(encoder->page_break());
-        }
-
-        std::vector<std::uint8_t> line(line_bytes, 0);
-        for (std::size_t i = 0; i < lines; ++i) {
-            const auto read = cupsRasterReadPixels(ras, line.data(),
-                                                   static_cast<unsigned>(line_bytes));
-            if (read != line_bytes) {
+        // MEM.3.1 — bufferiza a pagina inteira (custo de host trivial, ~4 MB)
+        // ANTES de encodar, para estimar footprint e decidir 600 vs 300.
+        std::vector<std::uint8_t> page_buf(src_lines * src_line_bytes, 0);
+        for (std::size_t i = 0; i < src_lines; ++i) {
+            const auto read = cupsRasterReadPixels(
+                ras, page_buf.data() + i * src_line_bytes,
+                static_cast<unsigned>(src_line_bytes));
+            if (read != src_line_bytes) {
                 std::fprintf(stderr,
                              "ERROR: rastertobrother: short read line %zu\n", i);
                 cupsRasterClose(ras);
                 return 1;
+            }
+        }
+
+        // Resolucao do job e config base (decididas na primeira pagina).
+        if (!job_resolution_decidida) {
+            // Header NumCopies override se config nao tem.
+            if (!cfg.copies && header.NumCopies > 0) {
+                cfg.copies = static_cast<std::uint16_t>(header.NumCopies);
+            }
+            // Resolucao base do header se nao veio em opts (entrada do filtro
+            // e sempre 600 dpi no pipeline; o downscale pode rebaixar).
+            if (!cfg.resolution && header.HWResolution[0] > 0) {
+                cfg.resolution =
+                    static_cast<std::uint16_t>(header.HWResolution[0]);
+            }
+        }
+
+        // Decide a resolucao desta pagina via estimativa de footprint.
+        // O resultado contem o raster FINAL (intacto a 600; decimado a 300).
+        DecisaoPagina dec;
+        if (downscale_enabled) {
+            dec = downscaler.decide(page_buf, src_width, src_lines,
+                                    src_line_bytes, cfg, 128);
+        } else {
+            dec.decimou = false;
+            dec.resolucao = cfg.resolution.value_or(600);
+            dec.largura = src_width;
+            dec.altura = src_lines;
+            dec.bytes_por_linha = src_line_bytes;
+            dec.raster = std::move(page_buf);
+        }
+
+        // Resolucao por-JOB: a primeira pagina fixa a resolucao do job.
+        if (!job_resolution_decidida) {
+            job_resolucao = dec.resolucao;
+            cfg.resolution = job_resolucao;
+            job_resolution_decidida = true;
+        } else if (dec.resolucao != job_resolucao) {
+            // Pagina seguinte divergiu da resolucao do job. Resolucao unica
+            // por job (decisao travada): forca esta pagina para a resolucao
+            // do job para manter o header PJL coerente.
+            if (job_resolucao == 300 && !dec.decimou) {
+                // Job e 300 mas esta pagina nao decimou: decima agora.
+                auto d2 = raster_downscale::decima_2x2_or(
+                    page_buf.empty() ? dec.raster : page_buf,
+                    src_width, src_lines, src_line_bytes);
+                dec.decimou = true;
+                dec.resolucao = 300;
+                dec.largura = d2.largura;
+                dec.altura = d2.altura;
+                dec.bytes_por_linha = d2.bytes_por_linha;
+                dec.raster = std::move(d2.dados);
+            } else if (job_resolucao == 600 && dec.decimou) {
+                // Job e 600 mas esta pagina queria 300: mantem 600 (raster
+                // original). A rede de seguranca MEM.3.2 cobre se estourar.
+                std::fprintf(stderr,
+                             "WARNING: rastertobrother: page %d densa em job "
+                             "600 dpi; mantida 600 (resolucao unica por job)\n",
+                             page);
+                dec.decimou = false;
+                dec.resolucao = 600;
+                dec.largura = src_width;
+                dec.altura = src_lines;
+                dec.bytes_por_linha = src_line_bytes;
+                dec.raster = std::move(page_buf);
+            }
+        }
+
+        if (dec.decimou) {
+            // UX hibrido (ADR-001): auto-fallback silencioso para o usuario,
+            // mas com rastro no log do CUPS. Sem em-dash (regra do projeto).
+            std::fprintf(stderr, "INFO: rastertobrother: %s\n",
+                         MSG_FALLBACK_DOWNSCALE);
+        }
+
+        const std::size_t enc_line_bytes = dec.bytes_por_linha;
+
+        if (!encoder) {
+            encoder =
+                std::make_unique<BrotherBlockEncoder>(enc_line_bytes, cfg, 128);
+            write_all(encoder->begin_stream());
+        } else if (pages_per_job > 0
+                   && static_cast<std::size_t>(page - 1) % pages_per_job == 0) {
+            // Checkpoint: fecha job atual e reabre antes desta pagina.
+            std::fprintf(stderr,
+                         "INFO: rastertobrother: checkpoint at page %d "
+                         "(every %zu pages)\n", page, pages_per_job);
+            write_all(encoder->end_stream());
+            encoder =
+                std::make_unique<BrotherBlockEncoder>(enc_line_bytes, cfg, 128);
+            write_all(encoder->begin_stream());
+        } else {
+            // Boundary normal entre paginas dentro do mesmo PJL JOB:
+            // form feed + reabrir compression para nova pagina.
+            write_all(encoder->page_break());
+        }
+
+        // Alimenta o raster FINAL (intacto a 600; decimado a 300) ao encoder.
+        std::vector<std::uint8_t> line(enc_line_bytes, 0);
+        for (std::size_t i = 0; i < dec.altura; ++i) {
+            const std::size_t off = i * enc_line_bytes;
+            for (std::size_t b = 0; b < enc_line_bytes; ++b) {
+                line[b] = (off + b < dec.raster.size()) ? dec.raster[off + b]
+                                                        : 0;
             }
             write_all(encoder->process_chunk(line));
         }

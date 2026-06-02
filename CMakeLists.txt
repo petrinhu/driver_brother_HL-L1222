@@ -79,6 +79,8 @@ add_executable(rastertobrother
     src/infra/usb/UsbFlowController.cpp
     src/infra/encoders/BrotherBlockEncoder.cpp
     src/infra/encoders/Mode9Codec.cpp
+    src/infra/encoders/RasterDownscale.cpp
+    src/infra/encoders/PageDownscaler.cpp
 )
 # cups (nao so cupsimage): cupsBackChannelRead vive em libcups. O filtro
 # le o back-channel via API CUPS, NAO via libusb (backend detem o claim).
@@ -121,6 +123,23 @@ add_executable(test_brother_block_encoder
     src/infra/encoders/Mode9Codec.cpp
 )
 target_link_libraries(test_brother_block_encoder PRIVATE GTest::gtest_main Domain)
+
+# MEM.3.1 — kernel de decimacao 2x2 OR (raster 1bpp 600 -> 300 dpi).
+add_executable(test_raster_downscale
+    tests/unit/test_raster_downscale.cpp
+    src/infra/encoders/RasterDownscale.cpp
+)
+target_link_libraries(test_raster_downscale PRIVATE GTest::gtest_main Domain)
+
+# MEM.3.1 — estimador de footprint + decisao adaptativa 600/300 por pagina.
+add_executable(test_page_downscaler
+    tests/unit/test_page_downscaler.cpp
+    src/infra/encoders/PageDownscaler.cpp
+    src/infra/encoders/RasterDownscale.cpp
+    src/infra/encoders/BrotherBlockEncoder.cpp
+    src/infra/encoders/Mode9Codec.cpp
+)
+target_link_libraries(test_page_downscaler PRIVATE GTest::gtest_main Domain)
 
 add_executable(test_pjl_parser
     tests/unit/test_pjl_parser.cpp

@@ -141,6 +141,42 @@ TEST(BrotherBlockEncoderJobConfigTest, EmitsResolution300) {
     EXPECT_TRUE(contains_seq(bytes, "@PJL SET RESOLUTION = 300"));
 }
 
+// MEM.3.1 — coerencia PCL/PJL a 300 dpi. O PJL ja respeitava
+// config_.resolution; os comandos PCL (&u..D / *t..R) eram hardcoded 600.
+// Sem este fix, cair pra 300 produz PJL=300 + PCL=600 = stream incoerente.
+TEST(BrotherBlockEncoderJobConfigTest, EmitsPclResolution300) {
+    JobConfig cfg;
+    cfg.resolution = 300;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "\x1B&u300D"));
+    EXPECT_TRUE(contains_seq(bytes, "\x1B*t300R"));
+    // E NAO os de 600 (coerencia: so um par de comandos de resolucao no PCL).
+    EXPECT_FALSE(contains_seq(bytes, "\x1B&u600D"));
+    EXPECT_FALSE(contains_seq(bytes, "\x1B*t600R"));
+}
+
+// MEM.3.1 — protege o golden: default (sem config) e 600 explicito devem
+// emitir EXATAMENTE os bytes PCL atuais (&u600D / *t600R), sem regressao.
+TEST(BrotherBlockEncoderJobConfigTest, EmitsPclResolution600ByDefault) {
+    BrotherBlockEncoder enc(8, "test.txt");  // sem resolution -> default 600
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "\x1B&u600D"));
+    EXPECT_TRUE(contains_seq(bytes, "\x1B*t600R"));
+    EXPECT_FALSE(contains_seq(bytes, "\x1B&u300D"));
+    EXPECT_FALSE(contains_seq(bytes, "\x1B*t300R"));
+}
+
+TEST(BrotherBlockEncoderJobConfigTest, EmitsPclResolution600WhenExplicit) {
+    JobConfig cfg;
+    cfg.resolution = 600;
+    BrotherBlockEncoder enc(8, cfg, 128);
+    auto bytes = enc.begin_stream();
+    EXPECT_TRUE(contains_seq(bytes, "\x1B&u600D"));
+    EXPECT_TRUE(contains_seq(bytes, "\x1B*t600R"));
+    EXPECT_FALSE(contains_seq(bytes, "\x1B&u300D"));
+}
+
 TEST(BrotherBlockEncoderJobConfigTest, EmitsPaperLetter) {
     JobConfig cfg;
     cfg.paper = "LETTER";

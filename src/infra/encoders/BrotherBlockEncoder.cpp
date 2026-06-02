@@ -153,8 +153,17 @@ std::vector<std::uint8_t> BrotherBlockEncoder::begin_stream() {
     s += "\x1B" "E";
     s += "\x1B&l26a6d1E";
     s += "\x1B&l1001H";
-    s += "\x1B&u600D";
-    s += "\x1B*t600R";
+    // Unit of measure + raster resolution: resolucao-aware (MEM.3.1). O PJL
+    // ja respeita config_.resolution; o PCL precisa ser COERENTE, senao PJL
+    // diz 300 e PCL diz 600 = stream incoerente (firmware renderiza errado).
+    // Default (sem config) = 600, bytes EXATOS preservando o golden.
+    if (config_.resolution.has_value() && *config_.resolution == 300) {
+        s += "\x1B&u300D";
+        s += "\x1B*t300R";
+    } else {
+        s += "\x1B&u600D";
+        s += "\x1B*t600R";
+    }
     s += "\x1B&l1X";
     s += "\x1B&l0S";
     s += "\x1B*b1030m";
