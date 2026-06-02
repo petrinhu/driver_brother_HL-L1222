@@ -516,9 +516,9 @@
 | | | | | | | | |
 | MEM.4.3 | Tarefa | ~~Auditar eficiência Mode9 vs oficial~~ **DESCARTADO (H4 refutada na MEM.1.4)**: nosso output 1,23 MB ≈ oficial 1,29 MB; compressão equivalente. Não é gargalo. | — | — | — | ❌ Cancelado | — |
 | | | | | | | | |
-| MEM.5 | **ONDA 5** | **Validação / regressão**. Reusa stress tests já no backlog (E10.1.5, E10.1.6, VAL.2). | Crítica | MEM.3 | Média | ⏳ Pendente | — |
+| MEM.5 | **ONDA 5** | **Validação / regressão**. Reusa stress tests já no backlog (E10.1.5, E10.1.6, VAL.2). | Crítica | MEM.3 | Média | 🟡 Parcial (MEM.5.1 ✅ CRM.pdf imprimiu físico 2026-06-02; faltam suite densa estendida MEM.5.2 + regressão MEM.5.3) | ✓ |
 | | | | | | | | |
-| MEM.5.1 | Tarefa | Re-imprimir `CRM.pdf` + suite de páginas densas (texto cheio, tabelas, imagem raster full-page, halftone denso). Confirmar 100% sucesso físico. | Crítica | MEM.5 | Média | ⏳ Pendente | — |
+| MEM.5.1 | Tarefa | Re-imprimir `CRM.pdf` + suite de páginas densas (texto cheio, tabelas, imagem raster full-page, halftone denso). Confirmar 100% sucesso físico. | Crítica | MEM.5 | Média | ✅ **VALIDADO FÍSICO (2026-06-02): CRM.pdf IMPRIMIU!** Job 2031 via fila `brhll1222` (filtro novo reinstalado): downscale 600→300dpi disparou automático, backend enviou **503.666 bytes** (vs 1.234.345 B do 600dpi original = 41%, cabe no 1 MB RAM), **zero MEMORY FULL**, job `completed`, folha saiu fisicamente (confirmado pelo usuário). Driver oficial Brother NÃO consegue (trava em 600dpi). Falta estender suite a outras páginas densas (halftone/imagem full-page) + calibrar limiar fino. | ✓ |
 | | | | | | | | |
 | MEM.5.2 | Tarefa | Executar stress tests deferidos: E10.1.5 (sintético 500 MB) + E10.1.6/VAL.2 (PDF 100 páginas físico, instrumenta `lpstat`+`dmesg`+status PJL). Promover de 📦 VAL-FINAL agora que há driver pra exercitar o backpressure. | Crítica | MEM.5.1 | Média | ⏳ Pendente | — |
 | | | | | | | | |
