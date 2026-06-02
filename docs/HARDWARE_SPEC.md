@@ -181,9 +181,17 @@ Sem esse envelopamento, qualquer teste físico vai aparentar sucesso (sem erro d
 
 ## Implicações de engenharia
 
-1. **Buffer da impressora ≈ 1 MB**. Driver MUST aplicar backpressure: a 600 dpi
-   uma página A4 raster crua = ~8.7 MB → impossível enviar inteira sem
-   compressão + chunking + ack.
+1. **RAM da impressora = 1 MB**. **CORREÇÃO 2026-06-02 (épico BUG-MEM, exp. H6)**:
+   a premissa original "aplicar backpressure resolve" foi **REFUTADA empiricamente**.
+   O gargalo NÃO é o FIFO de entrada (o firmware engole ≥1,18 MB de stream
+   comprimido sem erro), e sim a **RAM de framebuffer de página**: A4 600dpi 1bpp
+   = ~4,15 MiB descomprimido = 4× a RAM. MEMORY FULL (`CODE=30016`) dispara no
+   RENDER/page-eject, não na recepção. Pacing/chunking/ack NÃO contornam (papel
+   laser não pausa mid-página). **O driver oficial Brother falha idêntico a
+   600dpi.** Único caminho que imprime página densa: **downscale para 300 dpi**
+   (A4 300dpi 1bpp = ~1,04 MiB, cabe na fronteira). Páginas esparsas (texto leve,
+   contorno) imprimem a 600dpi porque o working-set comprimido + bands renderizadas
+   ficam abaixo de 1 MB. Detalhes: `TODO.md` épico BUG-MEM (MEM.1.1-1.5).
 2. **USB 2.0 Full-Speed (1.5 MB/s)**. Página comprimida (RLE) típica
    100-300 KB → ~0.1-0.2 s/página de transmissão pura. Stress tests devem
    calibrar throughput a esse teto.
