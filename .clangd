@@ -1,0 +1,13 @@
+# Workaround: clangd 22.1.6 (Fedora 22.1.6-1.fc44) crasha com SIGILL durante o
+# --background-index ao computar exception-spec de membros especiais defaulted
+# (Sema: SpecialMemberExceptionSpecInfo / ComputeDefaultedSpecialMemberExceptionSpec /
+#  DefaultedComparisonAnalyzer) em headers/templates C++20 deste projeto.
+#
+# "Background: Skip" desliga SOMENTE o indexador de fundo (o gatilho do crash),
+# mantendo o LSP funcional em foreground para arquivos abertos. O build real
+# (gcc + ninja) e independente do clangd e nao e afetado.
+#
+# Remover este arquivo quando houver clangd com o bug corrigido upstream
+# (sem update pendente no Fedora 44 em 2026-06-02).
+Index:
+  Background: Skip

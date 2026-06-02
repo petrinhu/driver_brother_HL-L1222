@@ -22,6 +22,53 @@ TEST(UsbFlowControllerTest, AbortCodeClassification) {
     EXPECT_TRUE(UsbFlowController::is_abort_code(99999));
 }
 
+// MEM.3.2: MEMORY FULL (CODE=30016) deve ABORTAR o job, não apenas pausar.
+// A página densa já estourou 1 MB de RAM da impressora; repetir a mesma
+// página só re-falha. Diferente da faixa warning genérica (paper low, etc.)
+// que é soft-pause recuperável.
+TEST(UsbFlowControllerTest, MemoryFullIsAbortNotPause) {
+    EXPECT_TRUE(UsbFlowController::is_memory_full(30016));
+    EXPECT_FALSE(UsbFlowController::is_memory_full(30001));
+    EXPECT_FALSE(UsbFlowController::is_memory_full(10001));
+
+    // 30016 classifica como abort (fatal pro job), não como pause.
+    EXPECT_TRUE(UsbFlowController::is_abort_code(30016));
+    EXPECT_FALSE(UsbFlowController::is_pause_code(30016));
+
+    // Outros códigos da faixa warning continuam soft-pause.
+    EXPECT_TRUE(UsbFlowController::is_pause_code(30001));
+    EXPECT_FALSE(UsbFlowController::is_abort_code(30001));
+}
+
+// Regressão: a reclassificação de 30016 não pode quebrar a semântica
+// existente de pause/abort das outras faixas.
+TEST(UsbFlowControllerTest, ReclassificationKeepsExistingBands) {
+    // READY / transient continuam ok.
+    EXPECT_FALSE(UsbFlowController::is_pause_code(10001));
+    EXPECT_FALSE(UsbFlowController::is_abort_code(10001));
+    // Faixa warning (exceto MEMORY FULL) = pause.
+    EXPECT_TRUE(UsbFlowController::is_pause_code(35000));
+    EXPECT_FALSE(UsbFlowController::is_abort_code(35000));
+    // SLEEP segue não-pause/não-abort.
+    EXPECT_FALSE(UsbFlowController::is_pause_code(40000));
+    EXPECT_FALSE(UsbFlowController::is_abort_code(40000));
+    // Faixa fatal >=50000 = abort.
+    EXPECT_TRUE(UsbFlowController::is_abort_code(50100));
+}
+
+// tick() deve setar should_abort()=true e reason contendo "memory full"
+// quando o status reportar 30016 durante o envio.
+TEST(UsbFlowControllerTest, TickAbortsOnMemoryFull) {
+    StatusInfo s;
+    s.code = 30016;
+    s.display = "MEMORY FULL     ";
+    s.online = true;
+    UsbFlowController fc([&]{ return s; });
+    EXPECT_FALSE(fc.tick(70000));
+    EXPECT_TRUE(fc.should_abort());
+    EXPECT_NE(fc.last_reason().find("memory full"), std::string::npos);
+}
+
 TEST(UsbFlowControllerTest, AbortsOnFatalCode) {
     StatusInfo s;
     s.code = 50100;

@@ -41,8 +41,19 @@ public:
     [[nodiscard]] const std::string& last_reason() const noexcept { return reason_; }
     [[nodiscard]] const StatusInfo& last_status() const noexcept { return last_status_; }
 
+    // CODE PJL emitido pela HL-L1222 quando uma página densa 600dpi
+    // excede ~1 MB de RAM da impressora (MEM.3.2). É fatal pro job
+    // corrente: a página já foi descartada internamente, repetir não
+    // recupera. Confirmado via libusb POC (@PJL USTATUS DEVICE).
+    static constexpr std::uint32_t MEMORY_FULL_CODE = 30016;
+
     static bool is_pause_code(std::uint32_t code) noexcept;
     static bool is_abort_code(std::uint32_t code) noexcept;
+
+    // True somente para MEMORY FULL (30016). Helper explícito pra quem
+    // precisa distinguir esta condição das demais aborts fatais
+    // (cover open, jam) — mensagem de erro user-facing é específica.
+    static bool is_memory_full(std::uint32_t code) noexcept;
 
 private:
     StatusFetcher fetcher_;

@@ -14,14 +14,29 @@
 // Para L1222 entry-level a tabela exata varia; usamos heurística por
 // faixa. Códigos exatos podem ser refinados em VAL.x conforme novos
 // fixtures.
+bool UsbFlowController::is_memory_full(std::uint32_t code) noexcept {
+    return code == MEMORY_FULL_CODE;
+}
+
 bool UsbFlowController::is_pause_code(std::uint32_t code) noexcept {
     if (code == 10001 || code == 10003 || code == 10006 || code == 40000) {
         return false;  // ok / transient — não pausar.
+    }
+    // MEMORY FULL está na faixa warning (30xxx) mas NÃO é recuperável por
+    // pausa: a página já estourou a RAM da impressora. Trata como abort.
+    if (is_memory_full(code)) {
+        return false;
     }
     return code >= 30000 && code < 50000;  // warning band → pausa.
 }
 
 bool UsbFlowController::is_abort_code(std::uint32_t code) noexcept {
+    // MEMORY FULL (30016) aborta o job apesar de estar abaixo da faixa
+    // fatal genérica (>=50000). Erro honesto: melhor falhar o job que
+    // reportar "completed" e descartar silenciosamente (silent-discard).
+    if (is_memory_full(code)) {
+        return true;
+    }
     return code >= 50000;
 }
 
@@ -59,6 +74,13 @@ bool UsbFlowController::tick(std::uint64_t bytes_sent_total) {
         abort_ = true;
         reason_ = "printer offline (CODE=" + std::to_string(last_status_.code)
                   + " DISPLAY=" + last_status_.display + ")";
+        return false;
+    }
+    if (is_memory_full(last_status_.code)) {
+        abort_ = true;
+        reason_ = "memory full CODE=" + std::to_string(last_status_.code)
+                  + " DISPLAY=" + last_status_.display
+                  + " (pagina densa excede 1 MB RAM)";
         return false;
     }
     if (is_abort_code(last_status_.code)) {

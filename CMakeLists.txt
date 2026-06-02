@@ -61,21 +61,28 @@ add_executable(brhll1222-admin
     src/infra/brcustom/BrcmPackage.cpp
     src/infra/encoders/BrotherAdminJob.cpp
     src/infra/usb/BackchannelReader.cpp
+    src/infra/usb/LibusbBackchannel.cpp
     src/infra/usb/BrotherPrinterStatus.cpp
     src/infra/usb/PjlResponseParser.cpp
     src/infra/usb/UsbDiscovery.cpp
 )
-target_link_libraries(brhll1222-admin PRIVATE Domain)
+# CMAKE_DL_LIBS: dlopen/dlsym (libusb carregado em runtime, sem dep de build).
+target_link_libraries(brhll1222-admin PRIVATE Domain ${CMAKE_DL_LIBS})
 target_compile_options(brhll1222-admin PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
 target_link_options(brhll1222-admin PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
 
-# CUPS filter rastertobrother (E9.1.2)
+# CUPS filter rastertobrother (E9.1.2 + MEM.3.2 deteccao MEMORY FULL)
 add_executable(rastertobrother
     src/infra/cups/rastertobrother.cpp
+    src/infra/cups/MemoryFullDetector.cpp
+    src/infra/usb/PjlResponseParser.cpp
+    src/infra/usb/UsbFlowController.cpp
     src/infra/encoders/BrotherBlockEncoder.cpp
     src/infra/encoders/Mode9Codec.cpp
 )
-target_link_libraries(rastertobrother PRIVATE Domain cupsimage)
+# cups (nao so cupsimage): cupsBackChannelRead vive em libcups. O filtro
+# le o back-channel via API CUPS, NAO via libusb (backend detem o claim).
+target_link_libraries(rastertobrother PRIVATE Domain cupsimage cups)
 target_compile_options(rastertobrother PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
 target_link_options(rastertobrother PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
 
@@ -124,17 +131,37 @@ target_link_libraries(test_pjl_parser PRIVATE GTest::gtest_main Domain)
 add_executable(test_backchannel_reader
     tests/unit/test_backchannel_reader.cpp
     src/infra/usb/BackchannelReader.cpp
+    src/infra/usb/LibusbBackchannel.cpp
     src/infra/usb/PjlResponseParser.cpp
 )
-target_link_libraries(test_backchannel_reader PRIVATE GTest::gtest_main Domain)
+target_link_libraries(test_backchannel_reader PRIVATE GTest::gtest_main Domain ${CMAKE_DL_LIBS})
 
 add_executable(test_printer_status
     tests/unit/test_printer_status.cpp
     src/infra/usb/BrotherPrinterStatus.cpp
     src/infra/usb/BackchannelReader.cpp
+    src/infra/usb/LibusbBackchannel.cpp
     src/infra/usb/PjlResponseParser.cpp
 )
-target_link_libraries(test_printer_status PRIVATE GTest::gtest_main Domain)
+target_link_libraries(test_printer_status PRIVATE GTest::gtest_main Domain ${CMAKE_DL_LIBS})
+
+# MEM.3.2 — detector de MEMORY FULL (oraculo do filtro CUPS, sem hardware).
+add_executable(test_memory_full_detector
+    tests/unit/test_memory_full_detector.cpp
+    src/infra/cups/MemoryFullDetector.cpp
+    src/infra/usb/PjlResponseParser.cpp
+    src/infra/usb/UsbFlowController.cpp
+)
+target_link_libraries(test_memory_full_detector PRIVATE GTest::gtest_main Domain)
+
+# MEM.3.2 — transporte libusb do back-channel + fallback do reader.
+add_executable(test_libusb_backchannel
+    tests/unit/test_libusb_backchannel.cpp
+    src/infra/usb/LibusbBackchannel.cpp
+    src/infra/usb/BackchannelReader.cpp
+    src/infra/usb/PjlResponseParser.cpp
+)
+target_link_libraries(test_libusb_backchannel PRIVATE GTest::gtest_main Domain ${CMAKE_DL_LIBS})
 
 add_executable(test_flow_controller
     tests/unit/test_flow_controller.cpp
@@ -238,13 +265,14 @@ add_executable(brhll1222gui
     src/gui/PressureTab.hpp
     src/gui/PressureTab.cpp
     src/infra/usb/BackchannelReader.cpp
+    src/infra/usb/LibusbBackchannel.cpp
     src/infra/usb/BrotherPrinterStatus.cpp
     src/infra/usb/PjlResponseParser.cpp
     src/infra/usb/UsbDiscovery.cpp
     src/infra/encoders/BrotherAdminJob.cpp
     ${GUI_RESOURCES}
 )
-target_link_libraries(brhll1222gui PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
+target_link_libraries(brhll1222gui PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network ${CMAKE_DL_LIBS})
 set_target_properties(brhll1222gui PROPERTIES AUTOMOC ON)
 
 # i18n — translations (lupdate / lrelease)

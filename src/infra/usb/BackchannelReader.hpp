@@ -6,8 +6,11 @@
 #include <chrono>
 #include <cstddef>
 #include <functional>
+#include <memory>
 #include <string>
 #include <string_view>
+
+class LibusbBackchannel;  // fwd: backend opcional via dlopen
 
 // Lê o canal Bulk IN da impressora HL-L1222 via /dev/usb/lpN, parseia
 // respostas PJL e despacha por callback.
@@ -27,7 +30,16 @@ class BackchannelReader {
 public:
     using ResponseCallback = std::function<void(const PjlResponse&)>;
 
-    explicit BackchannelReader(const std::string& device_path = "/dev/usb/lp0");
+    // Transporte do back-channel:
+    //   LpNodeOnly      — comportamento legado: só /dev/usb/lpN (usblp).
+    //                     Default, preserva semântica histórica.
+    //   LibusbFallback  — se /dev/usb/lpN não abrir, tenta libusb
+    //                     (EP 0x82 IN) via LibusbBackchannel. Necessário
+    //                     neste setup pois usblp está blacklisted (MEM.3.2).
+    enum class Transport { LpNodeOnly, LibusbFallback };
+
+    explicit BackchannelReader(const std::string& device_path = "/dev/usb/lp0",
+                               Transport transport = Transport::LpNodeOnly);
     ~BackchannelReader();
 
     BackchannelReader(const BackchannelReader&) = delete;
@@ -35,9 +47,10 @@ public:
     BackchannelReader(BackchannelReader&&) = delete;
     BackchannelReader& operator=(BackchannelReader&&) = delete;
 
-    [[nodiscard]] bool is_open() const noexcept { return device_path_valid_; }
+    // Aberto se há transporte ativo: /dev/usb/lpN OU fallback libusb.
+    [[nodiscard]] bool is_open() const noexcept;
 
-    void on_response(ResponseCallback cb) { callback_ = std::move(cb); }
+    void on_response(ResponseCallback cb);
 
     // Envia query PJL. Formato: UEL + @PJL\r\n + @PJL <cmd>\r\n + UEL.
     // Abre `/dev/usb/lpN` apenas durante o write e fecha imediatamente
@@ -63,6 +76,13 @@ private:
     bool device_path_valid_ = false;
     std::string raw_buf_;
     ResponseCallback callback_;
+
+    // Backend libusb opcional. Não-nulo só quando Transport::LibusbFallback
+    // e o /dev/usb/lpN não estava disponível mas o device existe via libusb.
+    std::unique_ptr<LibusbBackchannel> libusb_;
+    [[nodiscard]] bool using_libusb() const noexcept {
+        return libusb_ != nullptr;
+    }
 
     [[nodiscard]] int open_op() const;
     static void close_op(int fd);

@@ -17,11 +17,16 @@
 // com form feeds; manter um único job PJL agrupando todas.)
 
 #include "domain/entities/JobConfig.hpp"
+#include "infra/cups/MemoryFullDetector.hpp"
 #include "infra/encoders/BrotherBlockEncoder.hpp"
 
 #include <cups/raster.h>
+#include <cups/sidechannel.h>
 #include <fcntl.h>
 
+#include <sys/types.h>  // ssize_t
+
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -31,6 +36,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -39,6 +45,47 @@ namespace {
 void write_all(const std::vector<std::uint8_t>& bytes) {
     if (bytes.empty()) return;
     (void)std::fwrite(bytes.data(), 1, bytes.size(), stdout);
+}
+
+// MEM.3.2 — após enviar o stream, faz poll do back-channel via
+// cupsBackChannelRead (o backend `usb` repassa o EP 0x82 IN da impressora)
+// procurando CODE=30016 (MEMORY FULL). Retorna true se detectou.
+//
+// Por que cupsBackChannelRead e NÃO libusb: durante o job o backend detém
+// o claim exclusivo do device; um claim_interface libusb concorrente
+// falharia (LIBUSB_ERROR_BUSY). cupsBackChannelRead é a API CUPS para o
+// filtro ler o que o backend recebeu — sem contenção.
+//
+// O back-channel é assíncrono/laggy: pollamos até `budget` segundos com
+// reads curtos. Desabilitável via BR_MEMFULL_POLL_SECS=0 (ex.: backends
+// sem bidi). Default conservador (3s) pra não atrasar jobs OK.
+bool poll_memory_full(double budget_secs) {
+    if (budget_secs <= 0.0) return false;
+
+    std::fflush(stdout);  // garante que o stream chegou ao backend.
+
+    MemoryFullDetector det;
+    const auto deadline = std::chrono::steady_clock::now()
+                          + std::chrono::duration_cast<std::chrono::milliseconds>(
+                                std::chrono::duration<double>(budget_secs));
+
+    std::array<char, 512> buf{};
+    while (std::chrono::steady_clock::now() < deadline) {
+        // Read curto (0.5s); cupsBackChannelRead retorna >0 com bytes,
+        // 0 em timeout, <0 em erro/sem-bidi. Em erro, paramos (não há
+        // back-channel a ler).
+        const ssize_t n = cupsBackChannelRead(buf.data(), buf.size(), 0.5);
+        if (n > 0) {
+            if (det.feed(std::string_view(buf.data(),
+                                          static_cast<std::size_t>(n)))) {
+                return true;  // detectou agora.
+            }
+        } else if (n < 0) {
+            break;  // backend sem bidi ou erro: nada a fazer.
+        }
+        // n == 0: timeout do read, segue tentando até o deadline global.
+    }
+    return det.memory_full();
 }
 
 // Mapeia nomes PPD/CUPS -> nomes PJL Brother.
@@ -270,5 +317,25 @@ int main(int argc, char* argv[]) {
 
     cupsRasterClose(ras);
     std::fflush(stdout);
+
+    // MEM.3.2 — erro honesto de MEMORY FULL. Sem isto, uma página densa
+    // 600dpi que estoura 1 MB de RAM da impressora resulta em CUPS
+    // reportando "Job completed" e nada sai (silent-discard). Pollamos o
+    // back-channel; se a impressora reportou CODE=30016, falhamos o job
+    // com mensagem clara que o CUPS captura no stderr.
+    double memfull_budget = 3.0;  // segundos
+    if (const char* env = std::getenv("BR_MEMFULL_POLL_SECS"); env != nullptr) {
+        try {
+            memfull_budget = std::stod(env);
+        } catch (...) {
+            memfull_budget = 3.0;
+        }
+    }
+    if (poll_memory_full(memfull_budget)) {
+        std::fprintf(stderr, "ERROR: %s\n",
+                     MemoryFullDetector::error_message().c_str());
+        return 1;
+    }
+
     return 0;
 }
