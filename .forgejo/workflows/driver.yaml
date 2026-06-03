@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: codeberg-small
+    runs-on: docker
     container:
       image: registry.fedoraproject.org/fedora-minimal:43
     steps:
