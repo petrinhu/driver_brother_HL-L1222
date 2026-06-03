@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           brhll1222
-Version:        1.2.1
+Version:        1.3.0
 Release:        1%{?dist}
 Summary:        Driver nativo Brother HL-L1222 (C++20, CUPS, libusb, Qt6)
 
@@ -134,6 +134,17 @@ echo "  sudo systemctl enable --now brhll1222-bridge.service"
 %config(noreplace) %{_sysconfdir}/modprobe.d/blacklist-usblp.conf
 
 %changelog
+* Mon Jun 02 2026 Petrus Silva Costa <petrinhu@yahoo.com.br> - 1.3.0-1
+- Release v1.3.0: downscale adaptativo 600->300dpi para paginas
+  densas (MEMORY FULL em firmware 1 MB RAM). PageDownscaler estima
+  footprint por encode-to-memory; se > ~900 KB, decima 2x2 OR antes
+  de encodar. CRM.pdf: 503 KB (era 1,23 MB), imprime sem MEMORY FULL.
+  MemoryFullDetector via cupsBackChannelRead() para erro honesto
+  (exit!=0 + ERROR: no stderr em vez de silent-discard).
+  LibusbBackchannel via dlopen (zero dep nova de build/RPM).
+  Fix BrotherBlockEncoder: PCL &u..D/*t..R hardcoded 600 -> condicional
+  a resolution. 174 testes verdes (era 142). Validado em hardware.
+
 * Wed May 13 2026 Petrus Silva Costa <petrinhu@yahoo.com.br> - 1.2.1-1
 - Patch release: housekeeping repo + CI infra. Remove exemplos/
   (~1.6 GB material RE Brother) e runner/ (Forgejo Runner vendored)

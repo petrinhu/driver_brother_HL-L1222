@@ -1,13 +1,13 @@
 # Driver Brother HL-L1222 (Native C++20)
 
-[![Version](https://img.shields.io/badge/version-v1.2.1-blue)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/releases/tag/v1.2.1)
+[![Version](https://img.shields.io/badge/version-v1.3.0-blue)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/releases/tag/v1.3.0)
 ![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-red)
 [![CI Driver](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml/badge.svg?branch=main)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml)
 [![CI Release](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml/badge.svg)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml)
 ![C++ Standard](https://img.shields.io/badge/c++-20-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Linux%20Fedora%2043%2B-orange)
 ![Tests](https://img.shields.io/badge/tests-174%20passing-success)
-[![Codeberg Release](https://img.shields.io/badge/codeberg-release%20v1.2.1-2185D0)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/releases/latest)
+[![Codeberg Release](https://img.shields.io/badge/codeberg-release%20v1.3.0-2185D0)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/releases/latest)
 
 Driver nativo de alta performance para a impressora Brother HL-L1222, escrito em C++20. Projetado para operação em ambientes Linux com integração via CUPS, utilizando compressão RLE nativa e processamento via streams (chunked) para escalabilidade.
 

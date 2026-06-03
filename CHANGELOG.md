@@ -5,7 +5,38 @@ Versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
-(nada acumulado desde v1.2.1)
+(nada acumulado desde v1.3.0)
+
+---
+
+## [1.3.0] - 2026-06-02
+
+### Release notes
+
+Release estavel que resolve o problema critico de impressao de paginas densas (textos cheios, tabelas, PDFs densos) na Brother HL-L1222. O firmware da impressora tem apenas 1 MB de RAM; paginas densas a 600 dpi geram um framebuffer de ~4,15 MiB, causando `CODE=30016 MEMORY FULL` e descarte silencioso do job (CUPS reportava "completed" mas nada saia). O driver oficial Windows Brother falha identicamente neste hardware. Esta versao resolve o problema com duas camadas de protecao:
+
+1. **Downscale adaptativo automatico**: quando o footprint comprimido estimado excede ~900 KB, o driver decima o raster 600dpi para 300dpi (kernel OR 2x2, preserva tracos finos) antes de encodar. Resultado: CRM.pdf (pagina A4 densa) = 503 KB (antes 1,23 MB), imprime sem MEMORY FULL, zero acao do usuario. Log no CUPS: `fallback 600->300 dpi (pagina densa, limite de RAM)`.
+2. **Deteccao de MEMORY FULL e erro honesto**: `MemoryFullDetector` (parser PJL + varredura cru fail-safe) lida `CODE=30016` via `cupsBackChannelRead()`; o job falha com `ERROR:` claro em vez de silent-discard.
+
+Tambem: fix critico em `BrotherBlockEncoder` (comandos PCL `&u..D`/`*t..R` eram hardcoded em 600; agora condicionam a `config_.resolution`). Total: 174 testes (era 142), 18 binarios, 0 falhas.
+
+### Added
+- `src/infra/encoders/RasterDownscale.{hpp,cpp}`: kernel de decimacao 2x2 OR (1bpp MSB-first, trata dimensoes impares).
+- `src/infra/encoders/PageDownscaler.{hpp,cpp}`: estimador de footprint por encode-to-memory + decisao 600 vs 300 dpi por job. Limiar configuravel `BR_DOWNSCALE_LIMIT_BYTES` (default ~900 KB). Two-way door: `BR_DOWNSCALE=off` desabilita sem recompilar.
+- `src/infra/cups/MemoryFullDetector.{hpp,cpp}`: detector stateful de `CODE=30016` (sticky latch, frame fragmentado seguro).
+- `src/infra/usb/LibusbBackchannel.{hpp,cpp}`: back-channel via dlopen libusb-1.0 (zero dep nova de build/RPM). `BackchannelReader` ganha enum `Transport` + fallback opcional; API publica preservada.
+- `docs/adr/ADR-001-downscale-adaptativo-memory-full.md`: decisao arquitetural completa do downscale.
+- `AGENTS.md`: instrucoes para IA criar wiki Codeberg.
+- Wiki Codeberg publicada (10 paginas pt-br, estilo iniciante).
+
+### Fixed
+- `BrotherBlockEncoder::begin_stream()`: comandos PCL `&u..D` e `*t..R` eram hardcoded em 600; agora condicionam a `config_.resolution` (300 emite `&u300D`/`*t300R`; 600 byte-exato preservado).
+- `UsbFlowController`: `CODE=30016 MEMORY FULL` reclassificado de pause para abort.
+- `rastertobrother`: integra PageDownscaler (buffer-then-decide por pagina, resolucao por-job unica) + MemoryFullDetector pos end_stream via `cupsBackChannelRead()`.
+- `HARDWARE_SPEC.md` corrigida: premissa "backpressure resolve o 1 MB" era factualmente errada (gargalo e framebuffer, nao FIFO de entrada; pacing nao ajuda na fisica laser).
+
+### Changed
+- README.md: badge tests 142 -> 174.
 
 ---
 
