@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-rpm:
-    runs-on: docker
+    runs-on: codeberg-small
     container:
       image: registry.fedoraproject.org/fedora-minimal:43
     steps:
