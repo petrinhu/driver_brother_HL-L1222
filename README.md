@@ -1,7 +1,7 @@
 # Driver Brother HL-L1222 (Native C++20)
 
 [![Version](https://img.shields.io/badge/version-v1.3.0-blue)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/releases/tag/v1.3.0)
-![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-red)
+![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 [![CI Driver](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml/badge.svg?branch=main)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml)
 [![CI Release](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml/badge.svg)](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml)
 ![C++ Standard](https://img.shields.io/badge/c++-20-brightgreen)
@@ -164,4 +164,4 @@ sudo systemctl daemon-reload
 ---
 
 ## Licença
-Este software está licenciado sob a **PolyForm Noncommercial License 1.0.0**. Consulte o arquivo `LICENSE` para mais detalhes.
+Este software está licenciado sob a **GNU Affero General Public License v3.0 (AGPL-3.0)**. Consulte o arquivo `LICENSE` para mais detalhes.
