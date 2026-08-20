@@ -6,7 +6,7 @@ Release:        1%{?dist}
 Summary:        Driver nativo Brother HL-L1222 (C++20, CUPS, libusb, Qt6)
 
 License:        PolyForm-Noncommercial-1.0.0
-URL:            https://codeberg.org/petrinhu/driver_brother_HL-L1222
+URL:            https://github.com/petrinhu/driver_brother_HL-L1222
 Source0:        %{name}-%{version}.tar.gz
 
 BuildRequires:  gcc-c++ >= 13

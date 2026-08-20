@@ -136,7 +136,7 @@ PDF/PS
 
 ### Objetivo
 
-Criar uma Wiki publica no repo `codeberg.org/petrinhu/driver_brother_HL-L1222` que explique o projeto para **usuarios iniciantes em computacao** - sem assumir conhecimento previo de Linux, CUPS, drivers ou impressoras.
+Criar uma Wiki publica no repo `github.com/petrinhu/driver_brother_HL-L1222` que explique o projeto para **usuarios iniciantes em computacao** - sem assumir conhecimento previo de Linux, CUPS, drivers ou impressoras.
 
 ### Estrutura de paginas sugerida
 
@@ -193,7 +193,7 @@ curl -H "Authorization: token $FORGEJO_TOKEN" \
 
 ```bash
 # O wiki Codeberg e um repo git separado:
-git clone https://codeberg.org/petrinhu/driver_brother_HL-L1222.wiki.git
+git clone https://github.com/petrinhu/driver_brother_HL-L1222.wiki.git
 # Criar arquivos .md (um por pagina), commit, push
 # Titulo da pagina = nome do arquivo sem .md (espacos -> -)
 ```
@@ -250,6 +250,6 @@ git clone https://codeberg.org/petrinhu/driver_brother_HL-L1222.wiki.git
 
 `technical-writer` - possui ferramentas de leitura, escrita e busca. Instrua-o a:
 1. Ler os arquivos listados em "Fontes para cada secao".
-2. Criar os arquivos `.md` clonando `https://codeberg.org/petrinhu/driver_brother_HL-L1222.wiki.git`.
+2. Criar os arquivos `.md` clonando `https://github.com/petrinhu/driver_brother_HL-L1222.wiki.git`.
 3. Um arquivo por pagina, em pt-br, estilo iniciante.
 4. Push para o wiki repo.

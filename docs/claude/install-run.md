@@ -26,7 +26,7 @@ Requer sudo.
 
 ```bash
 sudo dnf install \
-  https://codeberg.org/petrinhu/driver_brother_HL-L1222/releases/download/v1.2.0/brhll1222-1.2.0-1.fc43.x86_64.rpm
+  https://github.com/petrinhu/driver_brother_HL-L1222/releases/download/v1.2.0/brhll1222-1.2.0-1.fc43.x86_64.rpm
 ```
 
 `packaging/brhll1222.spec` no repo é a fonte canônica. Build local:

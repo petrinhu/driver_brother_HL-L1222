@@ -41,8 +41,8 @@ Decisão: steps de validação adicional toleram falha (warning) em vez de bloqu
 ## Badges README
 
 ```
-[![CI Driver](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml/badge.svg?branch=main)]
-[![CI Release](https://codeberg.org/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml/badge.svg)]
+[![CI Driver](https://github.com/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml/badge.svg?branch=main)]
+[![CI Release](https://github.com/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml/badge.svg)]
 ```
 
 ## Forgejo Actions vs alternativas

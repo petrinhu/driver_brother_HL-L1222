@@ -10,7 +10,7 @@
 | Nome | Driver Brother HL-L1222 |
 | Stack | C++20, Qt6 (GUI), CMake, GTest, libFuzzer |
 | Domínio | Driver de impressão Linux (CUPS filter + daemon) |
-| Repositório | `codeberg.org/petrinhu/driver_brother_HL-L1222` |
+| Repositório | `github.com/petrinhu/driver_brother_HL-L1222` |
 | License | PolyForm-Noncommercial-1.0.0 |
 
 ## 2. Inventário de arquivos por camada

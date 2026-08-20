@@ -1,6 +1,6 @@
 [Unit]
 Description=Brother HL-L1222 HTTP-USB Bridge (REST gateway)
-Documentation=https://codeberg.org/petrinhu/driver_brother_HL-L1222
+Documentation=https://github.com/petrinhu/driver_brother_HL-L1222
 After=cups.service
 Wants=cups.service
 
