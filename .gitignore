@@ -36,6 +36,7 @@ TESTES.md
 CONTRACT.md
 AUDITORIAS.md
 AGILE.md
+DEPLOY_CHECKLIST.md
 
 # Vendored Forgejo runner (tem .git/ próprio — submódulo se for versionar)
 runner/
