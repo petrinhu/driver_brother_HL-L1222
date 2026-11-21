@@ -1,51 +1,25 @@
 # CI
 
-## Workflows
+Estado medido em 20/11/2026.
 
-| Arquivo | Trigger | Função |
-|:---|:---|:---|
-| `.forgejo/workflows/driver.yaml` | push/PR main, workflow_dispatch | Build + tests + Sanitize + lint + secrets scan + CVE scan + checksec |
-| `.forgejo/workflows/release.yaml` | push tag `v*`, workflow_dispatch | Build RPM (`rpmbuild -bb`) + criar release Codeberg + upload assets |
-| `.forgejo/workflows/fuzz.yaml` | workflow_dispatch only | libFuzzer opt-in, 60s, UBSan only |
+## Estado atual
 
-## Runner
+- O repositório não tem CI ativo.
+- Host único: GitHub (`github.com/petrinhu/driver_brother_HL-L1222`).
+- Não existe `.github/workflows/` na árvore, e a API do GitHub lista 0 workflows para o repositório.
+- O README não tem badge de CI. Os badges atuais são estáticos: versão, licença, padrão C++, plataforma, testes e release.
 
-Codeberg Forgejo Actions, label `codeberg-small` inside container `fedora-minimal:43`.
+## Histórico
 
-Self-hosted runner registration:
-- `scripts/auto_register.sh`
-- `scripts/register_runner.sh`
+- O commit `71c7849` (20/08/2026) removeu os workflows e os scripts de registro de runner do host anterior e deixou o porte do CI pendente.
+- O que o CI anterior verificava continua no histórico: `git show --stat 71c7849` lista os arquivos removidos, e `git show 71c7849^:<caminho>` mostra cada um.
 
-Token: `$FORGEJO_TOKEN` em `~/.config/secrets/forgejo.env`. **Nunca commit**.
+## Ao portar o CI
 
-## runner/
+- Os workflows ficam em `.github/workflows/`.
+- Decisão do líder de 04/05/2026, registrada como paráfrase na memória do projeto: o CI roda só no host remoto, e não no disco local.
+- Depois do porte, atualizar esta página e pôr os badges de CI no README.
 
-`runner/` subdir é Forgejo Runner vendored (Go). README, Makefile, Dockerfile próprios. **Não editar** a menos que atualizando versão do runner upstream.
+## Ver também
 
-## Steps strict vs continue-on-error
-
-| Step | Comportamento |
-|:---|:---|
-| Setup and Build | strict (build fail = job fail) |
-| Tests (unit + integration) | strict |
-| Sanitized Build+Tests (ASan/UBSan) | strict |
-| Static Analysis (cppcheck) | continue-on-error |
-| Static Analysis (clang-tidy) | continue-on-error |
-| Coverage Report (lcov) | continue-on-error |
-| Secrets Scan (gitleaks) | continue-on-error |
-| CVE Scan (trivy) | continue-on-error |
-| Binary Hardening Check (checksec) | continue-on-error |
-
-Decisão: steps de validação adicional toleram falha (warning) em vez de bloquear merge — logs Forgejo Actions sem API REST acessível dificulta diagnose remoto.
-
-## Badges README
-
-```
-[![CI Driver](https://github.com/petrinhu/driver_brother_HL-L1222/actions/workflows/driver.yaml/badge.svg?branch=main)]
-[![CI Release](https://github.com/petrinhu/driver_brother_HL-L1222/actions/workflows/release.yaml/badge.svg)]
-```
-
-## Forgejo Actions vs alternativas
-
-- Vide `~/.claude/memory/forgejo.md` para spec API + Actions context completo.
-- `~/.claude/memory/woodpecker-ci.md` documenta alternativa Woodpecker (Go, leve, OAuth Codeberg).
+- [`build-test.md`](build-test.md): build e testes.
