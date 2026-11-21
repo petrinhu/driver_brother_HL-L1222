@@ -1,10 +1,10 @@
-# LLM.md
+# AGENTS.md
 
 Instruções para agentes de IA que leem este repositório.
 
 ## Quando usar este arquivo
 
-Leia LLM.md antes de qualquer tarefa de documentação, wiki, resumo ou análise do repo. Ele define o contexto, os arquivos autoritativos e o que NÃO inferir sem ler.
+Leia AGENTS.md antes de qualquer tarefa de documentação, wiki, resumo ou análise do repo. Ele define o contexto, os arquivos autoritativos e o que NÃO inferir sem ler.
 
 ---
 
