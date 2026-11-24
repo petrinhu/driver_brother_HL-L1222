@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Índice de docs para Claude Code (claude.ai/code) ao trabalhar nesse repo. Cada seção tem arquivo dedicado em `docs/claude/`, e as regras do projeto moram nesses arquivos: leia o do tema antes de agir.
+Índice de docs para Claude Code (claude.ai/code) ao trabalhar nesse repo. Cada seção tem arquivo dedicado em `docs/claude/`, e as regras do projeto moram nesses arquivos.
 
 ## Docs
 
