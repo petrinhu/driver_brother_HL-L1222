@@ -1,3 +1,6 @@
+[extend]
+useDefault = true
+
 [allowlist]
 description = "Falsos positivos: exemplos de documentação"
 paths = [
