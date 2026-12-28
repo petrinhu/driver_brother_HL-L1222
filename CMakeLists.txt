@@ -245,6 +245,18 @@ target_link_libraries(brhll1222-edpk PRIVATE Domain OpenSSL::Crypto)
 target_compile_options(brhll1222-edpk PRIVATE -fstack-protector-strong -fPIE -D_FORTIFY_SOURCE=2 -O2)
 target_link_options(brhll1222-edpk PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
 
+# CTest: every executable named test_* above registers its own cases, so a new one needs no list.
+include(GoogleTest)
+get_property(ALL_TARGETS DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+list(FILTER ALL_TARGETS INCLUDE REGEX "^test_")
+foreach(TEST_TARGET IN LISTS ALL_TARGETS)
+    gtest_discover_tests(${TEST_TARGET})
+endforeach()
+add_test(NAME driver_daemon_pipeline
+    COMMAND bash ${CMAKE_SOURCE_DIR}/tests/integration/test_driver_tdd.sh)
+set_tests_properties(driver_daemon_pipeline PROPERTIES
+    ENVIRONMENT "DRIVER_DAEMON_BIN=$<TARGET_FILE:driver_daemon>")
+
 # Fuzz harness (T3 — libFuzzer; requer Clang com -fsanitize=fuzzer)
 option(ENABLE_FUZZ "Enable libFuzzer encoder harness (requires Clang)" OFF)
 if(ENABLE_FUZZ)

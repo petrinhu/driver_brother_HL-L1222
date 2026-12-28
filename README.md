@@ -5,6 +5,7 @@
 ![C++ Standard](https://img.shields.io/badge/c++-20-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Linux%20Fedora%2043%2B-orange)
 ![Tests](https://img.shields.io/badge/tests-174%20passing-success)
+[![CI](https://github.com/petrinhu/driver_brother_HL-L1222/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/petrinhu/driver_brother_HL-L1222/actions/workflows/ci.yml)
 [![GitHub Release](https://img.shields.io/badge/github-release%20v1.3.0-181717)](https://github.com/petrinhu/driver_brother_HL-L1222/releases/latest)
 
 Driver nativo de alta performance para a impressora Brother HL-L1222, escrito em C++20. Projetado para operação em ambientes Linux com integração via CUPS, utilizando compressão RLE nativa e processamento via streams (chunked) para escalabilidade.

@@ -1,0 +1,101 @@
+name: CI
+
+# One run per push, on any branch or tag. A pull request runs only when it comes from a fork,
+# because a branch of this repository was already tested on push.
+#
+# No vulnerability check: the project pins no third-party code. Qt, OpenSSL, CUPS and libusb come
+# from the user's distribution, and GoogleTest never reaches who uses the driver.
+#
+# Not covered: whatever needs the printer, CUPS or files that are not in the repository. The list
+# is in docs/claude/ci.md.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read # finds the green runs (job "scope")
+
+# A new push cancels the old run of the same branch, never one on main or on a tag.
+concurrency:
+  group: ci-${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) && github.run_id || github.ref }}
+  cancel-in-progress: ${{ !(github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Builds unless a green run already had this same content, text aside (no test reads it).
+  # So text after a red push still builds. In doubt, or by hand, it builds.
+  scope:
+    name: Scope
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      proven: ${{ steps.scope.outputs.proven }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Look for a green run of the same content
+        id: scope
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&status=success&per_page=100" --jq '.workflow_runs[].head_sha'); do
+            # The branch of a squashed pull request may be gone already.
+            git cat-file -e "$sha" 2>/dev/null || git fetch -q --depth=1 origin "$sha" || continue
+            if git diff --quiet "$sha" HEAD -- . ':(exclude)*.md' ':(exclude)docs'; then
+              echo "same content as $sha, already green" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo proven=true >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+
+  linux:
+    name: Fedora (gcc, ASan and UBSan)
+    needs: scope
+    if: needs.scope.outputs.proven != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CCACHE_DIR: /var/tmp/ccache
+      CCACHE_MAXSIZE: 200M
+    container: registry.fedoraproject.org/fedora:45@sha256:41860454cf28c8c6a5b4196c2c828efecd5dec39ece2969a295dbb700d11895c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Dependencies
+        run: >-
+          dnf install -y --setopt=install_weak_deps=False
+          gcc-c++ cmake ninja-build ccache libasan libubsan
+          qt6-qtbase-devel cups-devel openssl-devel gtest-devel
+      # Only what changed is compiled again.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /var/tmp/ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Sanitize -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+      - name: Build
+        run: cmake --build build
+      # No test found is a failure: a suite that ran nothing proves nothing.
+      - name: Test
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          rc=0
+          ctest --test-dir build --output-on-failure --no-tests=error --parallel "$(nproc)" --timeout 60 | tee ctest.log || rc=$?
+          skipped="$(grep -E '\((Skipped|Disabled)\)$' ctest.log || true)"
+          {
+            grep -E 'tests passed' ctest.log || echo "No test result."
+            echo
+            echo "Tests that skipped themselves: $(grep -c . <<< "$skipped" || true)"
+            echo "$skipped"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
