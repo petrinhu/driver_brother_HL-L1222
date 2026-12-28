@@ -8,7 +8,7 @@
 - [`docs/claude/install-run.md`](docs/claude/install-run.md): scripts/install.sh, RPM v1.2.0+, lp, HTTP bridge, CLIs admin/edpk, IPC.
 - [`docs/claude/architecture.md`](docs/claude/architecture.md): 4 camadas (gui/daemon/domain/infra), regras de fluxo, anti-leaks.
 - [`docs/claude/conventions.md`](docs/claude/conventions.md): C++20, TDD, docs autoritativas, commits conventional, anti-patterns.
-- [`docs/claude/ci.md`](docs/claude/ci.md): estado do CI (o repo não tem CI ativo) e como portá-lo para `.github/workflows/`.
+- [`docs/claude/ci.md`](docs/claude/ci.md): o que o CI de `.github/workflows/` roda, reaproveita e não cobre.
 - [`docs/claude/reference-assets.md`](docs/claude/reference-assets.md): exemplos/, RE policy, Ghidra outputs, fixtures USB.
 
 ## Docs autoritativas do projeto (linkadas de cima)
