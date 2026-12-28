@@ -4,6 +4,8 @@
 
 #include <filesystem>
 #include <fstream>
+#include <string>
+#include <unistd.h>
 
 namespace fs = std::filesystem;
 
@@ -12,7 +14,9 @@ namespace {
 class TempSysfs {
 public:
     TempSysfs() {
-        root_ = fs::temp_directory_path() / "brhll1222_sysfs_test";
+        // One folder per process: CTest runs the cases in parallel.
+        root_ = fs::temp_directory_path() /
+                ("brhll1222_sysfs_test_" + std::to_string(::getpid()));
         fs::remove_all(root_);
         fs::create_directories(root_);
     }
