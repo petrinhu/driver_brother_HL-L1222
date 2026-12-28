@@ -62,16 +62,25 @@ jobs:
     if: needs.scope.outputs.proven != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      CCACHE_DIR: /var/tmp/ccache
+      CCACHE_MAXSIZE: 200M
     container: registry.fedoraproject.org/fedora:45@sha256:41860454cf28c8c6a5b4196c2c828efecd5dec39ece2969a295dbb700d11895c
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Dependencies
         run: >-
           dnf install -y --setopt=install_weak_deps=False
-          gcc-c++ cmake ninja-build libasan libubsan
+          gcc-c++ cmake ninja-build ccache libasan libubsan
           qt6-qtbase-devel cups-devel openssl-devel gtest-devel
+      # Only what changed is compiled again.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /var/tmp/ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Sanitize
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Sanitize -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
       - name: Build
         run: cmake --build build
       # No test found is a failure: a suite that ran nothing proves nothing.
