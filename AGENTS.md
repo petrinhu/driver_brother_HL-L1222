@@ -76,7 +76,7 @@ src/
   cli/          admin_main, bridge_main, edpk_main, usb_decode_main
 
 tests/
-  unit/         GTest (174 testes, 18 binarios - 2026-06-02)
+  unit/         GTest (contagem atual, depois do build: `ctest --test-dir build -N`)
   fixtures/     golden (hello.prn/hello_raster.bit), usb (brother_official_print.bin)
 
 cupswrapper/    brhll1222.ppd (PPD CUPS customizado)
