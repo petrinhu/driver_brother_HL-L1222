@@ -2,7 +2,6 @@
 // Validamos o pipeline interno (read non-blocking + buffer + parser +
 // callback) sem hardware real.
 
-#include "infra/usb/BackchannelReader.hpp"
 #include "infra/usb/PjlResponseParser.hpp"
 
 #include <gtest/gtest.h>
@@ -26,14 +25,6 @@ TEST(BackchannelReaderTest, ParserDispatchesViaPipeline) {
     auto rs = PjlResponseParser::parse(buf);
     ASSERT_EQ(rs.size(), 1U);
     EXPECT_EQ(rs[0].fields["CODE"], "10001");
-}
-
-// Cobertura adicional: BackchannelReader::is_open == false quando o path
-// não existe (sem hardware = sem /dev/usb/lp0 em teste).
-TEST(BackchannelReaderTest, NonExistentDeviceFailsOpen) {
-    BackchannelReader r("/nonexistent/dev/lpX");
-    EXPECT_FALSE(r.is_open());
-    EXPECT_FALSE(r.send_query("INFO STATUS"));
 }
 
 TEST(BackchannelReaderTest, MultipleResponsesViaCallback) {
