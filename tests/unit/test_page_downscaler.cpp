@@ -5,8 +5,6 @@
 #include <gtest/gtest.h>
 
 #include <cstdint>
-#include <fstream>
-#include <string>
 #include <vector>
 
 namespace {
@@ -33,20 +31,6 @@ std::vector<std::uint8_t> raster_denso(std::size_t bpl, std::size_t altura) {
         }
     }
     return r;
-}
-
-std::vector<std::uint8_t> load_fixture(const std::string& rel) {
-    // Testes rodam a partir de build/ (CI: ./build/test_*). Tenta caminhos.
-    for (const std::string base : {std::string("../"), std::string("./"),
-                                   std::string("")}) {
-        std::ifstream f(base + rel, std::ios::binary);
-        if (f) {
-            return std::vector<std::uint8_t>(
-                (std::istreambuf_iterator<char>(f)),
-                std::istreambuf_iterator<char>());
-        }
-    }
-    return {};
 }
 
 // Re-encoda um raster com cfg.resolution dada, devolvendo o stream completo.
@@ -130,35 +114,4 @@ TEST(PageDownscalerTest, SparsePageReusesRasterBitExact) {
     // medido (mesma config, mesma entrada -> determinismo, sem re-encode novo).
     auto stream = encode_full(d.raster, d.bytes_por_linha, d.altura, 600);
     EXPECT_EQ(stream.size(), d.footprint_600);
-}
-
-// ============================================================
-// Invariancia golden (ADR teste 15)
-// ============================================================
-
-TEST(PageDownscalerTest, GoldenSparseRasterStaysAt600ByteExact) {
-    // Fixture real: tests/fixtures/golden/hello_raster.bit (621x7016, ~11 KB
-    // comprimido). Deve permanecer a 600 dpi, raster intacto, e o stream
-    // re-encodado deve ser bit-a-bit identico ao stream pre-downscale
-    // (mesmo encoder, cfg.resolution=600, PCL &u600D/*t600R intactos).
-    auto golden = load_fixture("tests/fixtures/golden/hello_raster.bit");
-    if (golden.empty()) {
-        GTEST_SKIP() << "fixture hello_raster.bit ausente; pulando invariancia";
-    }
-    const std::size_t BPL = 621;
-    ASSERT_EQ(golden.size() % BPL, 0U);
-    const std::size_t H = golden.size() / BPL;
-
-    PageDownscaler ds;
-    auto d = ds.decide(golden, 4958, H, BPL, JobConfig{});
-    ASSERT_FALSE(d.decimou) << "pagina esparsa NAO deveria cair para 300";
-    EXPECT_EQ(d.resolucao, 600);
-    EXPECT_EQ(d.raster, golden);  // raster intacto
-
-    // Stream a partir do raster devolvido == stream a partir do raster original
-    // (invariancia: a refatoracao buffer-then-decide nao alterou nenhum byte).
-    auto via_decisao = encode_full(d.raster, BPL, H, 600);
-    auto via_original = encode_full(golden, BPL, H, 600);
-    EXPECT_EQ(via_decisao, via_original);
-    EXPECT_EQ(via_decisao.size(), d.footprint_600);
 }

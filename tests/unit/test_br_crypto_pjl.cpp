@@ -3,8 +3,6 @@
 //   - MD5 hash via libcrypto (resultado conhecido).
 //   - AES-256-CBC encrypt/decrypt roundtrip.
 //   - check_model_code helper.
-//   - decrypt/encrypt EDPK retornam NotImplemented enquanto spec
-//     byte-exata não estiver disponível.
 
 #include "../../src/infra/crypto/BrCryptoPjl.hpp"
 
@@ -16,7 +14,6 @@
 #include <vector>
 
 using brhll1222::crypto::BrCryptoPjl;
-using brhll1222::crypto::CryptoError;
 using brhll1222::crypto::EdpkContainer;
 
 namespace {
@@ -88,21 +85,6 @@ TEST(BrCryptoPjlModelCheck, MatchAndMismatch) {
     c.model_code = "HL-L1222";
     EXPECT_TRUE(BrCryptoPjl::check_model_code(c, "HL-L1222"));
     EXPECT_FALSE(BrCryptoPjl::check_model_code(c, "MFC-L9570CDW"));
-}
-
-TEST(BrCryptoPjlSkeleton, DecryptReturnsNotImplemented) {
-    BrCryptoPjl codec;
-    EdpkContainer out;
-    const auto rc = codec.decrypt_edpk_ekek1({0x00, 0x01, 0x02}, "pwd", out);
-    EXPECT_EQ(rc, CryptoError::NotImplemented);
-}
-
-TEST(BrCryptoPjlSkeleton, ReencryptReturnsNotImplemented) {
-    BrCryptoPjl codec;
-    EdpkContainer in;
-    std::vector<std::uint8_t> out;
-    const auto rc = codec.reencrypt_edpk_ekek3(in, "new", out);
-    EXPECT_EQ(rc, CryptoError::NotImplemented);
 }
 
 TEST(BrCryptoPjlIntegrity, EmptyHashFailsCheck) {
