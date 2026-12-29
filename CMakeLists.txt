@@ -149,11 +149,9 @@ target_link_libraries(test_pjl_parser PRIVATE GTest::gtest_main Domain)
 
 add_executable(test_backchannel_reader
     tests/unit/test_backchannel_reader.cpp
-    src/infra/usb/BackchannelReader.cpp
-    src/infra/usb/LibusbBackchannel.cpp
     src/infra/usb/PjlResponseParser.cpp
 )
-target_link_libraries(test_backchannel_reader PRIVATE GTest::gtest_main Domain ${CMAKE_DL_LIBS})
+target_link_libraries(test_backchannel_reader PRIVATE GTest::gtest_main Domain)
 
 add_executable(test_printer_status
     tests/unit/test_printer_status.cpp
